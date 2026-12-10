@@ -40,9 +40,25 @@ async function sendFlashCardEmail(opts: { to: string; heading: string; body: str
 const FH: React.CSSProperties = { fontFamily: "'Ranchers', cursive", fontWeight: 400, letterSpacing: "0.02em" }
 const FB: React.CSSProperties = { fontFamily: "'Noto Sans', sans-serif" }
 const FM: React.CSSProperties = { fontFamily: "monospace" }
-const FN: React.CSSProperties = { fontFamily: "'Baloo 2', cursive" }
+const FN: React.CSSProperties = { fontFamily: "'Noto Sans', sans-serif", fontWeight: 800 }
 
-const FONT_IMPORT = `@import url('https://fonts.googleapis.com/css2?family=Ranchers&family=Baloo+2:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800;900&family=Quicksand:wght@400;500;600;700&family=Comic+Neue:wght@400;700&display=swap'); .rich-text-edit:empty::before{content:attr(data-placeholder);color:#9ca3af;pointer-events:none;} .rich-text-edit ol{list-style:decimal;margin-left:1.2em;padding-left:0.5em;} .rich-text-edit ul{list-style:disc;margin-left:1.2em;padding-left:0.5em;} .rich-text-edit li{display:list-item;}`
+const FONT_IMPORT = `@import url('https://fonts.googleapis.com/css2?family=Ranchers&family=Baloo+2:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800;900&family=Quicksand:wght@400;500;600;700&family=Comic+Neue:wght@400;700&display=swap'); .rich-text-edit:empty::before{content:attr(data-placeholder);color:#9ca3af;pointer-events:none;} .rich-text-edit ol{list-style:decimal;margin-left:1.2em;padding-left:0.5em;} .rich-text-edit ul{list-style:disc;margin-left:1.2em;padding-left:0.5em;} .rich-text-edit li{display:list-item;} @keyframes cc-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}} .cc-shake{animation:cc-shake .4s ease-in-out;} @keyframes cc-float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(12px,-16px) scale(1.06)}} .cc-float{animation:cc-float 9s ease-in-out infinite;} .cc-float-slow{animation:cc-float 13s ease-in-out infinite reverse;} @keyframes cc-pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}} .cc-pop{animation:cc-pop .25s ease-out;} .cc-chips::-webkit-scrollbar{display:none;} .cc-chips{scrollbar-width:none;} .cc-tile{transition:transform .15s ease, box-shadow .15s ease;} button.cc-tile:not(:disabled):hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 #433D7B !important;} button.cc-tile:not(:disabled):active{transform:translate(3px,3px);box-shadow:2px 2px 0 #433D7B !important;} .cc-tile:focus-visible{outline:3px solid #C31C6C;outline-offset:4px;} @media (prefers-reduced-motion: reduce){.cc-tile{transition:none;} button.cc-tile:hover{transform:none;}} .cc-app input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),.cc-app textarea,.cc-app select{border:2.5px solid #433D7B;border-radius:14px;} .cc-app input:not([type=checkbox]):not([type=radio]):focus,.cc-app textarea:focus,.cc-app select:focus,.cc-app .rich-text-edit:focus{outline:none;box-shadow:3px 3px 0 #21B8C9;} .cc-app input[type=checkbox]{accent-color:#C31C6C;width:16px;height:16px;} .cc-app button[class*="bg-"][class*="text-white"]:not(.cc-tile):not(.cc-plain){border:2.5px solid #433D7B;border-radius:999px;box-shadow:3px 3px 0 #433D7B;font-weight:800;transition:transform .12s ease,box-shadow .12s ease;} .cc-app button[class*="bg-"][class*="text-white"]:not(.cc-tile):not(.cc-plain):not(:disabled):hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #433D7B;} .cc-app button[class*="bg-"][class*="text-white"]:not(.cc-tile):not(.cc-plain):not(:disabled):active{transform:translate(2px,2px);box-shadow:1px 1px 0 #433D7B;} .cc-app main .rounded-xl.border,.cc-app main .rounded-2xl.border,.cc-app main .rounded-lg.border,.cc-app main .rounded-xl.border-2,.cc-app main .rounded-2xl.border-2,.cc-app .cc-panel .rounded-xl.border,.cc-app .cc-panel .rounded-2xl.border{border:2.5px solid #433D7B;box-shadow:3px 3px 0 #433D7B;} .cc-panel{border:3px solid #433D7B;box-shadow:8px 8px 0 #433D7B !important;} .cc-app button[class*="bg-emerald-"],.cc-app button[class*="bg-green-"],.cc-app button[class*="bg-lime-"]{background-color:#A0BB42 !important;color:#433D7B !important;} .cc-app button[class*="bg-rose-"],.cc-app button[class*="bg-red-"]{background-color:#C53928 !important;color:#fff !important;} .cc-app button[class*="bg-pink-"],.cc-app button[class*="bg-fuchsia-"]{background-color:#C31C6C !important;color:#fff !important;} .cc-app button[class*="bg-indigo-"][class*="text-white"],.cc-app button[class*="bg-blue-"][class*="text-white"],.cc-app button[class*="bg-violet-"][class*="text-white"],.cc-app button[class*="bg-purple-"][class*="text-white"]{background-color:#433D7B !important;color:#fff !important;} .cc-app button[class*="bg-orange-"][class*="text-white"],.cc-app button[class*="bg-amber-"][class*="text-white"],.cc-app button[class*="bg-yellow-"][class*="text-white"]{background-color:#FDBF21 !important;color:#433D7B !important;} .cc-app button[class*="bg-teal-"][class*="text-white"],.cc-app button[class*="bg-cyan-"][class*="text-white"],.cc-app button[class*="bg-sky-"][class*="text-white"]{background-color:#21B8C9 !important;color:#433D7B !important;} .cc-app main [class*="text-emerald-9"],.cc-app main [class*="text-rose-9"],.cc-app main [class*="text-indigo-9"],.cc-app main [class*="text-gray-9"]{color:#433D7B;} @media (prefers-reduced-motion: reduce){.cc-float,.cc-float-slow,.cc-shake,.cc-pop{animation:none;}}`
+
+// Make any text safe to show as page code (so a chat message can never run code).
+function escapeHtml(s: string): string {
+  return (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;")
+}
+
+// Turn a rich-text update into plain text (for previews and CSV export).
+function htmlToPlain(html: string): string {
+  return (html || "")
+    .replace(/<\s*br\s*\/?>/gi, "\n")
+    .replace(/<\/(p|div|li)>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+}
 
 const NARRATION_FONTS = [
   { label: "Noto Sans", value: "'Noto Sans', sans-serif" },
@@ -247,17 +263,23 @@ const MOOD_KEY = "chezachezadance_mood_v1"
 const MOODS = [
   { id: "calm",      emoji: "😌", label: "Calm",        color: B.teal },
   { id: "terrific",  emoji: "🤩", label: "Terrific",    color: B.green },
-  { id: "good",      emoji: "😊", label: "Good",        color: B.teal },
+  { id: "good",      emoji: "😊", label: "Good",        color: B.magenta },
   { id: "notsowell", emoji: "😔", label: "Not So Well", color: B.gold },
 ]
+const MOOD_REPLY: Record<string, string> = {
+  calm:      "Calm and steady. Love that. Let's keep the rhythm.",
+  terrific:  "Yes! Bring that energy to the team today.",
+  good:      "Good vibes. Let's make this week count.",
+  notsowell: "Thanks for telling us. Go gently today, and lean on the team if you need to.",
+}
 const TEXT_COLORS = [B.indigo, B.teal, B.magenta, B.red, B.green, B.gold, B.goldLight]
 const HIGHLIGHT_COLORS = ["#fff59d", "#a7f3d0", "#bae6fd", "#fbcfe8", "#fed7aa", "#ddd6fe", "#fecaca", "#e5e7eb"]
 
 const SC: Record<string, { label: string; bg: string; border: string; text: string; icon: string }> = {
-  pending:      { label: "Pending",      bg: "#fff7ed", border: "#f97316", text: "#c2410c", icon: "🕒" },
-  hazard:       { label: "At Risk",      bg: "#fef2f2", border: "#ef4444", text: "#b91c1c", icon: "⚠️" },
-  accomplished: { label: "Accomplished", bg: "#f0fdf4", border: "#22c55e", text: "#15803d", icon: "✅" },
-  protected:    { label: "Protected",    bg: "#eff6ff", border: "#3b82f6", text: "#1d4ed8", icon: "🛡️" },
+  pending:      { label: "Pending",      bg: "#FFF1C7", border: "#FDBF21", text: "#433D7B", icon: "🕒" },
+  hazard:       { label: "At Risk",      bg: "#FBE1DD", border: "#C53928", text: "#C53928", icon: "⚠️" },
+  accomplished: { label: "Accomplished", bg: "#EDF3D6", border: "#A0BB42", text: "#55691A", icon: "✅" },
+  protected:    { label: "Protected",    bg: "#DDF4F7", border: "#21B8C9", text: "#0F6E79", icon: "🛡️" },
 }
 
 type AIPromptCtx = { meeting: Meeting; meetings: Meeting[]; monthLabel: string; currentUser: string }
@@ -576,7 +598,7 @@ function exportMeetingToCSV(meeting: Meeting) {
   })
 
   meeting.departments.forEach(d => {
-    csvRows.push(["Department Narrative", `"${d.name}"`, `"Status Sticker: ${d.sticker || 'pending'}"`, `"${(d.update || 'No update logged').replace(/"/g, '""')}"`, `"Locked: ${d.isLocked ? 'Yes' : 'No'}"`, ""].join(","))
+    csvRows.push(["Department Narrative", `"${d.name}"`, `"Status Sticker: ${d.sticker || 'pending'}"`, `"${(htmlToPlain(d.update) || 'No update logged').replace(/"/g, '""')}"`, `"Locked: ${d.isLocked ? 'Yes' : 'No'}"`, ""].join(","))
     d.actionItems?.forEach(a => {
       csvRows.push(["Action Item", `"${d.name}"`, `"${(a.text || '').replace(/"/g, '""')}"`, `"Owner: ${(a.owner || 'Unassigned').replace(/"/g, '""')}"`, `"Status: ${a.status}"`, `"Deadline: ${a.deadline || 'None'}"`].join(","))
     })
@@ -591,42 +613,174 @@ function exportMeetingToCSV(meeting: Meeting) {
   document.body.appendChild(a)
   a.click()
   document.body.removeChild(a)
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 // ─── UI COMPONENTS ─────────────────────────────────────────────────────────
 
-function Section({ title, icon, color, badge, expanded, onToggle, children }: {
-  title: string; icon: React.ReactNode; color: string; badge?: string; expanded: boolean; onToggle: () => void; children: React.ReactNode
+function Section({ id, title, subtitle, icon, color, badge, expanded, onToggle, children }: {
+  id?: string; title: string; subtitle?: string; icon: React.ReactNode; color: string; badge?: string; expanded: boolean; onToggle: () => void; children: React.ReactNode
 }) {
   return (
-    <div className="rounded-2xl overflow-hidden shadow-md mb-5 bg-white transition-all hover:shadow-lg hover:-translate-y-0.5">
-      <button onClick={onToggle} className="w-full flex items-center gap-3 px-5 py-3.5 hover:brightness-105 transition-all text-left" style={{ background: color }}>
-        <span className="text-lg flex items-center justify-center w-5 h-5">{icon}</span>
-        <span className="flex-1 font-bold text-sm uppercase tracking-wider text-white" style={{ ...FH }}>{title}</span>
-        {badge != null && <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white/25 text-white" style={{ ...FB }}>{badge}</span>}
-        <span className="text-white/80">{expanded ? "▲" : "▼"}</span>
+    <div id={id} className="rounded-3xl overflow-hidden mb-7 bg-white" style={{ scrollMarginTop: 180, border: `3px solid ${B.indigo}`, boxShadow: `6px 6px 0 ${B.indigo}` }}>
+      <button onClick={onToggle} className="w-full flex items-center gap-3 px-5 py-4 hover:brightness-105 transition-all text-left" style={{ backgroundColor: color, backgroundImage: PATTERN, borderBottom: expanded ? `3px solid ${B.indigo}` : "none" }}>
+        <span className="flex items-center justify-center w-9 h-9 rounded-xl flex-none" style={{ background: "#fff", border: `2.5px solid ${B.indigo}` }}>{icon}</span>
+        <span className="flex-1 min-w-0" style={{ ...([B.gold, B.goldLight, B.teal, B.green].includes(color) ? { color: B.indigo } : { color: "#fff" }) }}>
+          <span className="block text-xl sm:text-2xl leading-none uppercase" style={{ ...FH, ...([B.gold, B.goldLight, B.teal, B.green].includes(color) ? {} : { textShadow: `2px 2px 0 ${B.indigo}` }) }}>{title}</span>
+          {subtitle && <span className="block text-xs italic font-semibold mt-1" style={{ ...FB }}>{subtitle}</span>}
+        </span>
+        {badge != null && <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-white" style={{ ...FN, color: B.indigo, border: `2px solid ${B.indigo}` }}>{badge}</span>}
+        <span className="w-8 h-8 rounded-full bg-white flex items-center justify-center flex-none" style={{ color: B.indigo, border: `2.5px solid ${B.indigo}` }}><Ico name={expanded ? "up" : "down"} size={16} stroke={3} /></span>
       </button>
       {expanded && <div className="px-5 py-4 space-y-4 bg-white">{children}</div>}
     </div>
   )
 }
 
+// Messages that are warnings or "couldn't do that" notes, not successes.
+const WARNING_TOAST_RE = /(cannot|can't|couldn't|incorrect|unavailable|nothing to|unlock it first|add the owner|didn't work|not sent)/i
+
+// Routine "you typed something" confirmations. Instead of a pop-up on every
+// keystroke, these just flash a small "Saved ✓" sign in the header.
+const QUIET_TOAST_RE = /^(Attendance figures recorded|Consent log updated|New joiners count updated|Department report updated|Action item updated|Happy Schools counter updated|BEAT (Mathare|Kibera) updated|1:1s \((Parents|Children)\) counter updated|Group therapy counter updated|Family therapy counter updated)\.?$/
+
 function SuccessToast({ message, onClose }: { message: string; onClose: () => void }) {
   useEffect(() => {
-    const timer = setTimeout(() => onClose(), 2500)
+    const timer = setTimeout(() => onClose(), 2800)
     return () => clearTimeout(timer)
-  }, [onClose])
+  }, [onClose, message])
+
+  const isWarning = WARNING_TOAST_RE.test(message)
+  const accent = isWarning ? B.gold : B.teal
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-gradient-to-r from-emerald-600 to-teal-700 text-white px-5 py-3 rounded-2xl shadow-2xl border border-emerald-400/30">
-      <div className="w-7 h-7 bg-white/20 rounded-full flex items-center justify-center animate-pulse">
-        <span>✅</span>
+    <div className="cc-pop fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-white px-4 py-3 rounded-2xl max-w-sm" style={{ border: `3px solid ${B.indigo}`, boxShadow: `5px 5px 0 ${B.indigo}` }} role="status" aria-live="polite">
+      <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-none" style={{ background: accent, color: B.indigo, border: `2.5px solid ${B.indigo}` }}>
+        <Ico name={isWarning ? "bulb" : "check"} size={18} stroke={2.8} />
       </div>
-      <div>
-        <p className="font-bold text-xs" style={{ ...FH }}>Updated Successfully!</p>
-        <p className="text-[11px] text-emerald-100 font-medium">{message}</p>
+      <div className="min-w-0">
+        <p className="text-base uppercase" style={{ ...FH, color: B.indigo }}>{isWarning ? "Heads up" : "Done"}</p>
+        <p className="text-[11px] text-gray-600 font-medium" style={{ ...FB }}>{message}</p>
       </div>
-      <button onClick={onClose} className="ml-2 text-emerald-200 hover:text-white">❌</button>
+      <button onClick={onClose} className="ml-1 text-gray-400 hover:text-gray-700" aria-label="Close"><Ico name="close" size={16} /></button>
+    </div>
+  )
+}
+
+// Animated number that counts up smoothly whenever its value changes.
+function CountUp({ value, duration = 700 }: { value: number; duration?: number }) {
+  const [shown, setShown] = useState(value)
+  const fromRef = useRef(value)
+  const shownRef = useRef(value)
+  useEffect(() => {
+    const from = fromRef.current
+    if (from === value) return
+    let reduce = false
+    try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches } catch { }
+    if (reduce) { fromRef.current = value; shownRef.current = value; setShown(value); return }
+    const start = performance.now()
+    let raf = 0
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration)
+      const eased = 1 - Math.pow(1 - t, 3)
+      const v = Math.round(from + (value - from) * eased)
+      shownRef.current = v
+      setShown(v)
+      if (t < 1) raf = requestAnimationFrame(tick)
+      else fromRef.current = value
+    }
+    raf = requestAnimationFrame(tick)
+    // If interrupted, the next animation starts from what's on screen now.
+    return () => { cancelAnimationFrame(raf); fromRef.current = shownRef.current }
+  }, [value, duration])
+  return <>{shown.toLocaleString()}</>
+}
+
+// Small brand-colour ring showing a share of the total (0–1).
+function Ring({ fraction, color, size = 44 }: { fraction: number; color: string; size?: number }) {
+  const stroke = 5
+  const r = (size - stroke) / 2
+  const c = 2 * Math.PI * r
+  const f = Math.max(0, Math.min(1, isFinite(fraction) ? fraction : 0))
+  return (
+    <svg width={size} height={size} className="block mx-auto" aria-hidden="true">
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color + "22"} strokeWidth={stroke} />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round"
+        strokeDasharray={c} strokeDashoffset={c * (1 - f)} transform={`rotate(-90 ${size / 2} ${size / 2})`}
+        style={{ transition: "stroke-dashoffset .8s ease-out" }} />
+      <text x="50%" y="50%" dominantBaseline="central" textAnchor="middle" fontSize={size * 0.26} fontWeight={700} fill={color} style={{ fontFamily: "'Noto Sans', sans-serif", fontWeight: 800 }}>{Math.round(f * 100)}%</text>
+    </svg>
+  )
+}
+
+// A button that asks "Sure?" on the first tap and only acts on the second.
+function ConfirmButton({ onConfirm, className, style, children, confirmLabel = "Tap again to confirm", title }: {
+  onConfirm: () => void; className?: string; style?: React.CSSProperties; children: React.ReactNode; confirmLabel?: string; title?: string
+}) {
+  const [armed, setArmed] = useState(false)
+  useEffect(() => {
+    if (!armed) return
+    const t = setTimeout(() => setArmed(false), 4000)
+    return () => clearTimeout(t)
+  }, [armed])
+  return (
+    <button
+      type="button"
+      title={title}
+      onClick={() => { if (armed) { setArmed(false); onConfirm() } else setArmed(true) }}
+      className={className}
+      style={armed ? { ...style, background: B.red, color: "white", borderColor: B.red } : style}
+    >
+      {armed ? confirmLabel : children}
+    </button>
+  )
+}
+
+// Six separate boxes for the login code, with paste and backspace support.
+function OtpBoxes({ value, onChange, disabled }: { value: string; onChange: (v: string) => void; disabled?: boolean }) {
+  const refs = useRef<(HTMLInputElement | null)[]>([])
+  const digits = Array.from({ length: 6 }, (_, i) => value[i] || "")
+  function setAt(i: number, d: string) {
+    const arr = digits.slice()
+    arr[i] = d
+    onChange(arr.join("").replace(/\D/g, "").slice(0, 6))
+  }
+  return (
+    <div className="flex justify-between gap-2">
+      {digits.map((d, i) => (
+        <input
+          key={i}
+          ref={el => { refs.current[i] = el }}
+          type="text"
+          inputMode="numeric"
+          autoComplete={i === 0 ? "one-time-code" : "off"}
+          aria-label={`Digit ${i + 1}`}
+          maxLength={6}
+          disabled={disabled}
+          autoFocus={i === 0}
+          className="w-11 sm:w-12 text-2xl text-center rounded-2xl text-gray-900 focus:outline-none font-extrabold transition-all"
+          style={{ border: `3px solid ${B.indigo}`, background: d ? "#E3F7F9" : "#fff", height: 56, ...FN }}
+          value={d}
+          onFocus={e => { e.target.select(); e.target.style.boxShadow = `4px 4px 0 ${B.teal}` }}
+          onBlur={e => { e.target.style.boxShadow = "none" }}
+          onChange={e => {
+            const raw = e.target.value.replace(/\D/g, "")
+            if (raw.length > 1) {
+              // Pasted or autofilled the whole code.
+              onChange(raw.slice(0, 6))
+              refs.current[Math.min(5, raw.length - 1)]?.focus()
+              return
+            }
+            setAt(i, raw)
+            if (raw && i < 5) refs.current[i + 1]?.focus()
+          }}
+          onKeyDown={e => {
+            if (e.key === "Backspace" && !digits[i] && i > 0) { refs.current[i - 1]?.focus(); setAt(i - 1, "") }
+            if (e.key === "ArrowLeft" && i > 0) refs.current[i - 1]?.focus()
+            if (e.key === "ArrowRight" && i < 5) refs.current[i + 1]?.focus()
+          }}
+        />
+      ))}
     </div>
   )
 }
@@ -647,63 +801,74 @@ function GreetingScreen({ userName, onCheckIn }: {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4 py-12 relative overflow-hidden" style={{ background: B.cream }}>
-      <div className="absolute top-0 left-0 right-0 h-2 flex">
-        <div className="flex-1" style={{ background: B.gold }} />
-        <div className="flex-1" style={{ background: B.teal }} />
-        <div className="flex-1" style={{ background: B.magenta }} />
-        <div className="flex-1" style={{ background: B.green }} />
-        <div className="flex-1" style={{ background: B.gold }} />
-        <div className="flex-1" style={{ background: B.red }} />
-      </div>
-      <div className="absolute top-16 right-0 w-64 h-64 rounded-full opacity-10" style={{ background: B.teal }} />
-      <div className="absolute bottom-8 left-0 w-48 h-48 rounded-full opacity-10" style={{ background: B.magenta }} />
-
-      <div className="bg-white p-8 sm:p-10 rounded-3xl shadow-2xl max-w-lg w-full text-center relative z-10 space-y-6">
+      <PortalBackdrop />
+      <div className="cc-pop bg-white p-7 sm:p-10 rounded-3xl max-w-lg w-full text-center relative z-10 space-y-6" style={{ border: `3px solid ${B.indigo}`, boxShadow: `10px 10px 0 ${B.indigo}` }}>
         <div className="flex flex-col items-center gap-3">
-          <img src={logoImg} alt="ChezaCheza Dance Foundation" className="h-14 w-auto object-contain" />
-          <div className="h-0.5 w-16 rounded-full" style={{ background: B.gold }} />
-          <h1 className="text-3xl" style={{ ...FH, color: B.indigo }}>Hi {firstName}!</h1>
-          <p className="text-sm font-medium text-gray-500" style={{ ...FB }}>Where can we pick up from today?</p>
+          <img src={logoImg} alt="ChezaCheza Dance Foundation" className="h-12 w-auto object-contain" />
+          <h1 className="leading-none uppercase mt-2" style={{ ...FH, color: B.indigo, fontSize: 54 }}>
+            Hi {firstName}
+          </h1>
+          <p className="text-base font-semibold" style={{ ...FB, color: B.indigo }}>Where can we pick up from today?</p>
         </div>
 
         <div className="space-y-3">
-          <p className="text-xs font-bold uppercase tracking-wider text-gray-400" style={{ ...FB }}>How are you feeling today?</p>
-          <div className="grid grid-cols-2 gap-3">
-            {MOODS.map(mood => (
-              <button
-                key={mood.id}
-                onClick={() => setSelectedMood(mood.id)}
-                className={`flex flex-col items-center gap-2 p-4 rounded-2xl border-2 transition-all ${selectedMood === mood.id ? "scale-105 shadow-md" : "hover:scale-105"}`}
-                style={{
-                  borderColor: selectedMood === mood.id ? mood.color : "#e4e2f4",
-                  background: selectedMood === mood.id ? mood.color + "15" : "#fafafa",
-                }}
-              >
-                <span className="text-4xl">{mood.emoji}</span>
-                <span className="text-sm font-bold" style={{ ...FH, color: mood.color }}>{mood.label}</span>
-              </button>
-            ))}
+          <p className="text-lg uppercase" style={{ ...FH, color: B.indigo }}>How are you feeling today</p>
+          <div className="grid grid-cols-2 gap-4">
+            {MOODS.map(mood => {
+              const on = selectedMood === mood.id
+              return (
+                <button
+                  key={mood.id}
+                  type="button"
+                  onClick={() => setSelectedMood(mood.id)}
+                  aria-pressed={on}
+                  className="cc-tile flex flex-col items-center gap-1.5 p-4 rounded-2xl"
+                  style={{ border: `3px solid ${B.indigo}`, background: on ? mood.color : "#fff", boxShadow: on ? `5px 5px 0 ${B.indigo}` : `3px 3px 0 ${B.indigo}`, transform: on ? "rotate(-2deg) scale(1.04)" : undefined }}
+                >
+                  <span key={on ? "on" : "off"} className={`text-4xl ${on ? "cc-pop" : ""}`} style={{ display: "inline-block", transform: on ? "scale(1.25)" : undefined, transition: "transform .2s ease" }}>{mood.emoji}</span>
+                  <span className="text-lg" style={{ ...FH, color: on ? "#fff" : B.indigo, textShadow: on ? `2px 2px 0 ${B.indigo}` : "none" }}>{mood.label}</span>
+                </button>
+              )
+            })}
           </div>
         </div>
 
         <button
+          type="button"
           onClick={handleContinue}
           disabled={!selectedMood}
-          className="w-full text-white font-bold rounded-xl py-3 text-sm tracking-wider uppercase transition-all shadow-md disabled:opacity-40 disabled:cursor-not-allowed"
-          style={{ background: B.teal }}
+          className="cc-tile w-full rounded-full py-3.5 text-lg tracking-wide disabled:opacity-50 disabled:cursor-not-allowed"
+          style={{ ...FH, background: selectedMood ? (MOODS.find(m => m.id === selectedMood)?.color || B.teal) : "#fff", color: selectedMood && [B.magenta, B.red, B.indigo].includes(MOODS.find(m => m.id === selectedMood)?.color || "") ? "#fff" : B.indigo, textShadow: selectedMood === "good" ? `2px 2px 0 ${B.indigo}` : "none", border: `3px solid ${B.indigo}`, boxShadow: `5px 5px 0 ${B.indigo}`, transition: "background .2s ease" }}
         >
           {selectedMood ? "Let's Get Started!" : "Pick a mood to continue"}
         </button>
       </div>
+    </div>
+  )
+}
 
-      <div className="absolute bottom-0 left-0 right-0 h-1.5 flex">
-        <div className="flex-1" style={{ background: B.red }} />
-        <div className="flex-1" style={{ background: B.gold }} />
-        <div className="flex-1" style={{ background: B.green }} />
-        <div className="flex-1" style={{ background: B.magenta }} />
-        <div className="flex-1" style={{ background: B.teal }} />
-        <div className="flex-1" style={{ background: B.gold }} />
-      </div>
+// Lookbook shapes shared by the sign-in and check-in screens (sun, zigzags,
+// movement triangles, spiral). No colour strips.
+function PortalBackdrop() {
+  const I = B.indigo
+  return (
+    <div aria-hidden="true" className="absolute inset-0 pointer-events-none overflow-hidden">
+      <svg className="cc-float absolute -top-24 -right-24 w-[230px] sm:-top-16 sm:-right-16 sm:w-[400px]" viewBox="0 0 300 300">
+        <SunMark cx={160} cy={140} r={78} fill={B.gold} stroke={I} />
+      </svg>
+      <svg className="absolute top-10 left-4 w-40 sm:w-64" viewBox="0 0 260 40">
+        <polyline points={zigzag(6, 32, 10, 24, 20)} fill="none" stroke={B.magenta} strokeWidth="7" strokeLinejoin="round" />
+      </svg>
+      <svg className="cc-float-slow absolute -bottom-6 -left-6 w-[200px] sm:w-[300px]" viewBox="0 0 300 200">
+        <polygon points="10,196 80,70 150,196" fill={B.teal} stroke={I} strokeWidth="4" strokeLinejoin="round" />
+        <polygon points="150,196 190,124 230,196" fill={B.green} stroke={I} strokeWidth="4" strokeLinejoin="round" />
+      </svg>
+      <svg className="absolute bottom-10 right-6 w-28 sm:w-36 hidden sm:block" viewBox="0 0 100 100" overflow="visible">
+        <path d={spiralPath(50, 50, 3.2, 13)} fill="none" stroke={B.red} strokeWidth="5" strokeLinecap="round" />
+      </svg>
+      <svg className="absolute top-1/2 left-[6%] w-14 hidden lg:block" viewBox="0 0 40 60">
+        <g fill={I}><rect x="2" y="0" width="7" height="60" rx="2" /><rect x="16" y="0" width="7" height="60" rx="2" /><rect x="30" y="0" width="7" height="60" rx="2" /></g>
+      </svg>
     </div>
   )
 }
@@ -771,7 +936,7 @@ function RichTextEditor({ value, onChange, disabled, placeholder, draftKey }: {
           <button type="button" onMouseDown={e => { e.preventDefault(); exec("insertOrderedList") }} className={btnBase}>1.</button>
           <button type="button" onMouseDown={e => { e.preventDefault(); exec("insertUnorderedList") }} className={btnBase}>•</button>
           <div className="relative">
-            <button type="button" onMouseDown={e => { e.preventDefault(); setShowFonts(!showFonts); setShowColors(false); setShowHighlights(false) }} className={btnBase}>🔤 Font</button>
+            <button type="button" onMouseDown={e => { e.preventDefault(); setShowFonts(!showFonts); setShowColors(false); setShowHighlights(false) }} className={btnBase}><span className="inline-flex items-center gap-1"><Ico name="font" size={13} /> Font</span></button>
             {showFonts && (
               <div className="absolute z-30 top-full left-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-xl p-1.5 flex flex-col gap-1 w-40">
                 {NARRATION_FONTS.map(f => (
@@ -781,7 +946,7 @@ function RichTextEditor({ value, onChange, disabled, placeholder, draftKey }: {
             )}
           </div>
           <div className="relative">
-            <button type="button" onMouseDown={e => { e.preventDefault(); setShowColors(!showColors); setShowHighlights(false); setShowFonts(false) }} className={btnBase}>🎨 Color</button>
+            <button type="button" onMouseDown={e => { e.preventDefault(); setShowColors(!showColors); setShowHighlights(false); setShowFonts(false) }} className={btnBase}><span className="inline-flex items-center gap-1"><Ico name="palette" size={13} /> Color</span></button>
             {showColors && (
               <div className="absolute z-30 top-full left-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-xl p-2 flex gap-1 flex-wrap w-48">
                 {TEXT_COLORS.map(c => (
@@ -791,7 +956,7 @@ function RichTextEditor({ value, onChange, disabled, placeholder, draftKey }: {
             )}
           </div>
           <div className="relative">
-            <button type="button" onMouseDown={e => { e.preventDefault(); setShowHighlights(!showHighlights); setShowColors(false); setShowFonts(false) }} className={btnBase}>🖍️ Highlight</button>
+            <button type="button" onMouseDown={e => { e.preventDefault(); setShowHighlights(!showHighlights); setShowColors(false); setShowFonts(false) }} className={btnBase}><span className="inline-flex items-center gap-1"><Ico name="marker" size={13} /> Highlight</span></button>
             {showHighlights && (
               <div className="absolute z-30 top-full left-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-xl p-2 flex gap-1 flex-wrap w-48">
                 {HIGHLIGHT_COLORS.map(c => (
@@ -837,87 +1002,160 @@ function RichTextEditor({ value, onChange, disabled, placeholder, draftKey }: {
   )
 }
 
-function LockModal({ deptName, lockPin, onClose, onUnlock, onSetPin }: {
-  deptName: string; lockPin: string; onClose: () => void; onUnlock: () => void; onSetPin: (pin: string) => void
+function LockModal({ deptName, lockPin, isLocked, onClose, onUnlock, onSetPin, onLock }: {
+  deptName: string; lockPin: string; isLocked: boolean; onClose: () => void; onUnlock: () => void; onSetPin: (pin: string) => void; onLock: () => void
 }) {
+  type Mode = "unlock" | "setpin" | "removepin" | "changepin" | "confirmlock"
+  const initialMode: Mode = !lockPin ? "setpin" : isLocked ? "unlock" : "confirmlock"
   const [pin, setPin] = useState("")
-  const [mode, setMode] = useState<"unlock" | "setpin" | "removepin">(lockPin ? "unlock" : "setpin")
+  const [mode, setMode] = useState<Mode>(initialMode)
   const [confirmPin, setConfirmPin] = useState("")
+  const [newPin, setNewPin] = useState("")
   const [error, setError] = useState("")
+  const [shakeKey, setShakeKey] = useState(0)
 
-  function handleSubmit() {
+  function fail(msg: string) { setError(msg); setShakeKey(k => k + 1) }
+  function switchMode(m: Mode) { setMode(m); setError(""); setPin(""); setConfirmPin(""); setNewPin("") }
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) { if (e.key === "Escape") onClose() }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [onClose])
+
+  function handleSubmit(e?: React.FormEvent) {
+    e?.preventDefault()
+    if (mode === "confirmlock") { onLock(); onClose(); return }
     if (mode === "unlock") {
       if (pin === lockPin) { onUnlock(); onClose() }
-      else setError("Incorrect PIN. Please try again.")
+      else fail("That PIN doesn't match. Please try again.")
     } else if (mode === "setpin") {
-      if (pin.length < 3) { setError("PIN must be at least 3 digits."); return }
-      if (pin !== confirmPin) { setError("PINs do not match."); return }
+      if (pin.length < 3) { fail("PIN must be at least 3 digits."); return }
+      if (pin !== confirmPin) { fail("The two PINs don't match."); return }
       onSetPin(pin); onClose()
     } else if (mode === "removepin") {
       if (pin === lockPin) { onSetPin(""); onClose() }
-      else setError("Incorrect PIN. Cannot remove without verifying.")
+      else fail("That PIN doesn't match, so the lock stays on.")
+    } else if (mode === "changepin") {
+      if (pin !== lockPin) { fail("Your current PIN doesn't match."); return }
+      if (newPin.length < 3) { fail("New PIN must be at least 3 digits."); return }
+      if (newPin !== confirmPin) { fail("The two new PINs don't match."); return }
+      onSetPin(newPin); onClose()
     }
   }
 
+  const pinInputCls = "w-full text-lg border-2 rounded-xl px-4 py-2.5 text-center font-bold tracking-[0.4em] focus:outline-none transition-colors"
+  const pinInputStyle: React.CSSProperties = { borderColor: error ? B.red + "88" : "#e4e2f4", ...FN }
+  const focusOn = (e: React.FocusEvent<HTMLInputElement>) => { if (!error) e.target.style.borderColor = B.teal }
+  const focusOff = (e: React.FocusEvent<HTMLInputElement>) => { e.target.style.borderColor = error ? B.red + "88" : "#e4e2f4" }
+
+  const heading =
+    mode === "confirmlock" ? "Lock this section?" :
+    mode === "unlock" ? "Unlock this section" :
+    mode === "setpin" ? "Set a PIN to lock" :
+    mode === "changepin" ? "Change the PIN" : "Remove the PIN"
+
+  const primaryLabel =
+    mode === "confirmlock" ? "Yes, lock it" :
+    mode === "unlock" ? "Unlock" :
+    mode === "setpin" ? "Set PIN & lock" :
+    mode === "changepin" ? "Save new PIN" : "Remove PIN"
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={onClose}>
-      <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full mx-4 p-6 space-y-4" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center gap-2">
-          <span className="text-2xl">{mode === "setpin" ? "🔐" : "🔒"}</span>
-          <h3 className="text-lg text-indigo-950" style={{ ...FH }}>{deptName}</h3>
-        </div>
-
-        {mode === "setpin" && (
-          <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 font-medium">
-            💡 Tip: Use a short PIN you'll remember, like your birthday digits or a simple 3-4 digit code. This avoids needing admin help to reset passwords.
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm" onClick={onClose}>
+      <form key={shakeKey} onSubmit={handleSubmit} className={`cc-pop cc-panel bg-white rounded-3xl max-w-sm w-full mx-4 overflow-hidden ${shakeKey > 0 ? "cc-shake" : ""}`} onClick={e => e.stopPropagation()}>
+        <div className="p-6 space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-2xl flex items-center justify-center flex-none" style={{ background: B.gold, color: B.indigo, border: `2.5px solid ${B.indigo}` }}>
+              <Ico name={mode === "unlock" ? "unlock" : mode === "confirmlock" ? "lock" : "key"} size={24} />
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-xl leading-tight" style={{ ...FH, color: B.indigo }}>{heading}</h3>
+              <p className="text-xs text-gray-500 truncate" style={{ ...FB }}>{deptName}</p>
+            </div>
           </div>
-        )}
 
-        {mode === "unlock" && <p className="text-xs text-gray-500">Enter the PIN to unlock this department's section.</p>}
-        {mode === "setpin" && <p className="text-xs text-gray-500">Set a PIN to lock this department. You'll need it to unlock later.</p>}
-        {mode === "removepin" && <p className="text-xs text-gray-500">Verify your current PIN to remove the lock entirely.</p>}
+          {mode === "confirmlock" && (
+            <p className="text-xs text-gray-600 leading-relaxed" style={{ ...FB }}>
+              Locking stops edits to this section for <strong>everyone</strong> on the team until someone unlocks it with the PIN. Nothing that's already written will change.
+            </p>
+          )}
+          {mode === "setpin" && (
+            <div className="rounded-xl p-3 text-xs font-medium" style={{ background: B.gold + "1f", color: "#7a5a00", ...FB }}>
+              💡 Pick a short number you'll remember (3 or more digits). Anyone who unlocks this section will need it, so share it with your team lead.
+            </div>
+          )}
+          {mode === "unlock" && <p className="text-xs text-gray-500" style={{ ...FB }}>Enter the section's PIN. Unlocking opens it for the whole team.</p>}
+          {mode === "removepin" && <p className="text-xs text-gray-500" style={{ ...FB }}>Enter the current PIN to remove the lock completely.</p>}
+          {mode === "changepin" && <p className="text-xs text-gray-500" style={{ ...FB }}>Enter the current PIN, then choose a new one.</p>}
 
-        <input
-          type="password"
-          placeholder="Enter PIN..."
-          className="w-full text-sm border-2 rounded-xl px-4 py-2.5 text-center font-bold tracking-widest focus:outline-none"
-          style={{ borderColor: "#e4e2f4" }}
-          value={pin}
-          onChange={e => { setPin(e.target.value); setError("") }}
-        />
-        {mode === "setpin" && (
-          <input
-            type="password"
-            placeholder="Confirm PIN..."
-            className="w-full text-sm border-2 rounded-xl px-4 py-2.5 text-center font-bold tracking-widest focus:outline-none"
-            style={{ borderColor: "#e4e2f4" }}
-            value={confirmPin}
-            onChange={e => { setConfirmPin(e.target.value); setError("") }}
-          />
-        )}
+          {mode !== "confirmlock" && (
+            <input
+              type="password"
+              inputMode="numeric"
+              autoFocus
+              placeholder={mode === "changepin" ? "Current PIN" : "PIN"}
+              aria-label={mode === "changepin" ? "Current PIN" : "PIN"}
+              className={pinInputCls}
+              style={pinInputStyle}
+              onFocus={focusOn}
+              onBlur={focusOff}
+              value={pin}
+              onChange={e => { setPin(e.target.value); setError("") }}
+            />
+          )}
+          {mode === "changepin" && (
+            <input
+              type="password"
+              inputMode="numeric"
+              placeholder="New PIN"
+              aria-label="New PIN"
+              className={pinInputCls}
+              style={pinInputStyle}
+              onFocus={focusOn}
+              onBlur={focusOff}
+              value={newPin}
+              onChange={e => { setNewPin(e.target.value); setError("") }}
+            />
+          )}
+          {(mode === "setpin" || mode === "changepin") && (
+            <input
+              type="password"
+              inputMode="numeric"
+              placeholder={mode === "changepin" ? "Confirm new PIN" : "Confirm PIN"}
+              aria-label="Confirm PIN"
+              className={pinInputCls}
+              style={pinInputStyle}
+              onFocus={focusOn}
+              onBlur={focusOff}
+              value={confirmPin}
+              onChange={e => { setConfirmPin(e.target.value); setError("") }}
+            />
+          )}
 
-        {error && <p className="text-xs text-red-600 font-bold">{error}</p>}
+          {error && <p className="text-xs font-bold" style={{ color: B.red, ...FB }} role="alert">{error}</p>}
 
-        <button onClick={handleSubmit} className="w-full bg-indigo-900 hover:bg-indigo-950 text-white font-bold py-2.5 rounded-xl text-xs uppercase tracking-wider">
-          {mode === "unlock" ? "🔓 Unlock Section" : mode === "setpin" ? "🔐 Set PIN & Lock" : "Remove PIN"}
-        </button>
+          <div className="flex gap-2 pt-1">
+            <button type="button" onClick={onClose} className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-2.5 rounded-xl text-xs uppercase tracking-wider transition-colors">Cancel</button>
+            <button type="submit" className="flex-1 text-white font-bold py-2.5 rounded-xl text-xs uppercase tracking-wider transition-all hover:brightness-110" style={{ background: mode === "removepin" ? B.red : B.indigo }}>
+              {primaryLabel}
+            </button>
+          </div>
 
-        {lockPin && mode === "unlock" && (
-          <button onClick={() => { setMode("removepin"); setError(""); setPin("") }} className="w-full text-xs text-gray-400 hover:text-gray-600 font-medium">
-            Change or remove PIN
-          </button>
-        )}
-        {!lockPin && mode === "setpin" && (
-          <button onClick={onClose} className="w-full text-xs text-gray-400 hover:text-gray-600 font-medium">
-            Cancel
-          </button>
-        )}
-        {lockPin && mode === "removepin" && (
-          <button onClick={() => { setMode("unlock"); setError(""); setPin("") }} className="w-full text-xs text-gray-400 hover:text-gray-600 font-medium">
-            Back to unlock
-          </button>
-        )}
-      </div>
+          {lockPin && (mode === "unlock" || mode === "confirmlock") && (
+            <div className="flex items-center justify-center gap-3 text-[11px] font-medium text-gray-400">
+              <button type="button" onClick={() => switchMode("changepin")} className="hover:text-gray-700 underline-offset-2 hover:underline">Change PIN</button>
+              <span>·</span>
+              <button type="button" onClick={() => switchMode("removepin")} className="hover:text-gray-700 underline-offset-2 hover:underline">Remove PIN</button>
+            </div>
+          )}
+          {lockPin && (mode === "removepin" || mode === "changepin") && (
+            <button type="button" onClick={() => switchMode(initialMode)} className="w-full text-[11px] text-gray-400 hover:text-gray-700 font-medium">
+              ← Back
+            </button>
+          )}
+        </div>
+      </form>
     </div>
   )
 }
@@ -1000,17 +1238,17 @@ function ImpactSection({ impactData, numbersLocked }: {
       <div className="bg-white px-5 py-5 space-y-4">
         <div className={`flex items-center justify-between rounded-xl p-2.5 border text-xs ${numbersLocked ? "bg-amber-50 border-amber-300" : "bg-emerald-50 border-emerald-200"}`}>
           <span className="font-bold flex items-center gap-2" style={{ ...FB, color: numbersLocked ? B.gold : B.green }}>
-            {numbersLocked ? "🔒 Attendance numbers are LOCKED. Editing disabled" : "🔓 Attendance numbers are editable"}
+            <span className="inline-flex items-center gap-1.5"><Ico name={numbersLocked ? "lock" : "unlock"} size={14} />{numbersLocked ? "Attendance numbers are LOCKED. Editing disabled" : "Attendance numbers are editable"}</span>
           </span>
         </div>
         <div className="text-center pb-3 border-b border-gray-100">
           <p className="text-[11px] font-extrabold uppercase tracking-widest text-gray-400" style={{ ...FB }}>Registered Participants Across All Regions</p>
-          <h2 className="text-5xl mt-2" style={{ ...FH, color: B.text }}>{grandTotal}</h2>
+          <h2 className="text-5xl mt-2" style={{ ...FH, color: B.text }}><CountUp value={grandTotal} /></h2>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
           {tiles.map(t => (
             <div key={t.label} className="rounded-xl p-3 border text-center" style={{ background: t.color + "10", borderColor: t.color + "33" }}>
-              <div className="text-2xl font-bold" style={{ ...FH, color: t.color }}>{t.value}</div>
+              <div className="text-2xl font-bold" style={{ ...FH, color: t.color }}><CountUp value={t.value} /></div>
               <div className="text-[10px] font-bold uppercase tracking-wider mt-1" style={{ ...FB, color: t.color + "dd" }}>{t.label}</div>
             </div>
           ))}
@@ -1035,35 +1273,33 @@ function MainCounterSection({ meeting, impactData }: {
   const grandTotal = communityTotal + happyTotal + beatTotal + gcTotal
 
   const segments = [
-    { label: "Community HUB Attendance", value: communityTotal, color: B.magenta, icon: "👥" },
-    { label: "Happy Schools Students",    value: happyTotal,    color: B.magenta,    icon: "⭐" },
-    { label: "The BEAT Students",         value: beatTotal,     color: B.green,   icon: "🏆" },
-    { label: "G&C / Safeguarding Reach",  value: gcTotal,       color: B.teal,     icon: "🛡️" },
+    { label: "Community HUB Attendance", value: communityTotal, color: B.magenta, ink: "#FFFFFF", icon: "👥" },
+    { label: "Happy Schools Students",    value: happyTotal,    color: B.gold,    ink: "#433D7B", icon: "⭐" },
+    { label: "The BEAT Students",         value: beatTotal,     color: B.teal,    ink: "#433D7B", icon: "🏆" },
+    { label: "G&C / Safeguarding Reach",  value: gcTotal,       color: B.green,   ink: "#433D7B", icon: "🛡️" },
   ]
 
   return (
-    <div className="rounded-2xl overflow-hidden shadow-md mb-5 bg-white">
-      <div className="px-5 py-3.5 text-white" style={{ background: B.indigo }}>
-        <div className="flex items-center gap-3">
-          <span className="text-lg">🌍</span>
-          <span className="flex-1 font-bold text-sm uppercase tracking-wider" style={{ ...FH }}>Total Impact Numbers</span>
-        </div>
+    <div id="sec-numbers" className="rounded-3xl overflow-hidden mb-6 bg-white" style={{ scrollMarginTop: 180, border: `3px solid ${B.indigo}`, boxShadow: `6px 6px 0 ${B.indigo}` }}>
+      <div className="px-5 py-4 text-white flex items-center gap-3" style={{ backgroundColor: B.indigo, backgroundImage: PATTERN, borderBottom: `3px solid ${B.indigo}` }}>
+        <span className="w-9 h-9 rounded-xl flex items-center justify-center flex-none" style={{ background: "#fff", color: B.indigo, border: `2.5px solid ${B.indigo}` }}><Ico name="chart" size={18} /></span>
+        <span className="flex-1 text-xl sm:text-2xl leading-none uppercase" style={{ ...FH, textShadow: `2px 2px 0 ${B.magenta}` }}>Total Impact Numbers</span>
       </div>
-      <div className="bg-white px-5 py-5 space-y-4">
-        <div className="text-center pb-3 border-b border-gray-100">
-          <p className="text-[11px] font-extrabold uppercase tracking-widest text-gray-400" style={{ ...FB }}>Total People Reached This Week</p>
-          <h2 className="text-5xl mt-2" style={{ ...FH, color: B.text }}>{grandTotal}</h2>
+      <div className="bg-white px-5 py-6 space-y-5">
+        <div className="relative text-center pb-4" style={{ borderBottom: `2px dashed ${B.indigo}33` }}>
+          <p className="text-base uppercase" style={{ ...FH, color: B.indigo }}>People reached this week</p>
+          <h2 className="leading-none mt-1" style={{ ...FH, color: B.indigo, fontSize: "clamp(56px, 9vw, 88px)" }}><CountUp value={grandTotal} /></h2>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           {segments.map(seg => (
-            <div key={seg.label} className="rounded-xl p-3 border text-center" style={{ background: seg.color + "10", borderColor: seg.color + "33" }}>
-              <div className="text-xl mb-1">{seg.icon}</div>
-              <div className="text-2xl font-bold" style={{ ...FH, color: seg.color }}>{seg.value}</div>
-              <div className="text-[10px] font-bold uppercase tracking-wider mt-1" style={{ ...FB, color: seg.color + "dd" }}>{seg.label}</div>
+            <div key={seg.label} className="cc-tile rounded-2xl p-4 text-center" style={{ backgroundColor: seg.color, backgroundImage: PATTERN, color: seg.ink, border: `3px solid ${B.indigo}`, boxShadow: `4px 4px 0 ${B.indigo}` }}>
+              <Ring fraction={grandTotal > 0 ? seg.value / grandTotal : 0} color={seg.ink} size={50} />
+              <div className="text-4xl leading-none mt-2" style={{ ...FH, ...(seg.ink === "#FFFFFF" ? { textShadow: `2px 2px 0 ${B.indigo}` } : {}) }}><CountUp value={seg.value} /></div>
+              <div className="text-[11px] font-extrabold uppercase tracking-wide mt-2 leading-tight" style={{ ...FB }}>{seg.label}</div>
             </div>
           ))}
         </div>
-        <p className="text-[10px] text-gray-400 text-center font-medium" style={{ ...FB }}>This counter auto-updates from Community HUBs, Happy Schools, The BEAT, and Guidance & Counseling entries below.</p>
+        <p className="text-xs italic font-semibold text-center" style={{ ...FB, color: B.indigo }}>Adds itself up from the Community HUBs, Happy Schools, The BEAT and Guidance & Counseling entries.</p>
       </div>
     </div>
   )
@@ -1157,9 +1393,9 @@ function TeamChatSection({ messages, onChange, currentUser, triggerToast }: {
   const firstName = rawName.charAt(0).toUpperCase() + rawName.slice(1)
 
   return (
-    <Section title="Team Chat & Pings" icon={<img src={mouthIcon} className="w-5 h-5 object-contain" alt="" />} color={B.indigo} badge={`${messages.length} messages`} expanded={exp} onToggle={() => setExp(!exp)}>
+    <Section id="sec-chat" title="Team Chat & Pings" icon={<img src={mouthIcon} className="w-5 h-5 object-contain" alt="" />} color={B.indigo} badge={`${messages.length} messages`} expanded={exp} onToggle={() => setExp(!exp)}>
       <div className="bg-white rounded-xl p-2.5 mb-3 text-[11px] text-indigo-700 font-medium flex items-center gap-2 border border-indigo-100" style={{ ...FB }}>
-        <span>💡</span> Tag @name@chezachezadance.org to send them a real email ping instantly.
+        <Ico name="bulb" size={15} /> Tag @name@chezachezadance.org to send them a real email ping instantly.
       </div>
       <div ref={scrollRef} className="space-y-2 max-h-72 overflow-y-auto bg-white rounded-xl p-3 border border-gray-200">
         {messages.length === 0 ? (
@@ -1168,7 +1404,7 @@ function TeamChatSection({ messages, onChange, currentUser, triggerToast }: {
           const senderName = msg.sender.split("@")[0].split(".")[0]
           const senderDisplay = senderName.charAt(0).toUpperCase() + senderName.slice(1)
           const isMe = msg.sender === currentUser
-          const renderedText = msg.text.replace(/(@[\w.]+@chezachezadance\.org)/gi, '<span style="font-weight:700;color:#3b82f6">$1</span>')
+          const renderedText = escapeHtml(msg.text).replace(/(@[\w.]+@chezachezadance\.org)/gi, '<span style="font-weight:700;color:#3b82f6">$1</span>')
           const hearted = msg.heartedBy.includes(currentUser)
           return (
             <div key={msg.id} className={`flex items-end gap-2 ${isMe ? "flex-row-reverse" : "flex-row"}`}>
@@ -1185,7 +1421,7 @@ function TeamChatSection({ messages, onChange, currentUser, triggerToast }: {
                     {msg.heartedBy.length > 0 && <span className="text-[9px] font-bold text-rose-500">{msg.heartedBy.length}</span>}
                   </button>
                   {isMe && (
-                    <button onClick={() => deleteMessage(msg.id)} className="text-gray-300 hover:text-red-500 px-1 py-0.5 rounded-full hover:bg-red-50 transition-all text-[11px]" title="Delete message">🗑️</button>
+                    <button onClick={() => deleteMessage(msg.id)} className="text-gray-300 hover:text-red-500 px-1 py-0.5 rounded-full hover:bg-red-50 transition-all text-[11px]" title="Delete message"><Ico name="trash" size={13} /></button>
                   )}
                 </div>
               </div>
@@ -1241,12 +1477,12 @@ function AISummaryPanel({ meeting, root, currentUser, onClose }: { meeting: Meet
 
   return (
     <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/40 p-4" onClick={onClose}>
-      <div className="rounded-2xl overflow-hidden shadow-2xl bg-white max-w-lg w-full my-8 flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()}>
+      <div className="cc-panel rounded-3xl overflow-hidden bg-white max-w-lg w-full my-8 flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()}>
       <div className="w-full flex items-center gap-3 px-5 py-3.5 text-left text-white flex-none" style={{ background: B.red }}>
-        <span className="text-lg">✨</span>
-        <span className="flex-1 font-bold text-sm uppercase tracking-wider" style={{ ...FH }}>AI Assistant</span>
+        <span className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: B.gold, color: B.indigo, border: `2.5px solid ${B.indigo}` }}><Ico name="spark" size={18} /></span>
+        <span className="flex-1 text-2xl leading-none uppercase" style={{ ...FH, textShadow: `2px 2px 0 ${B.indigo}` }}>AI Assistant</span>
         {response && !loading && <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/25">Ready</span>}
-        <button onClick={onClose} className="text-white/80 hover:text-white text-lg leading-none">✕</button>
+        <button onClick={onClose} className="w-8 h-8 rounded-full bg-white flex items-center justify-center" style={{ color: B.indigo, border: `2.5px solid ${B.indigo}` }} aria-label="Close"><Ico name="close" size={15} stroke={3} /></button>
       </div>
 
       {(
@@ -1275,7 +1511,7 @@ function AISummaryPanel({ meeting, root, currentUser, onClose }: { meeting: Meet
               className="text-xs font-bold px-5 py-2.5 rounded-xl text-white flex items-center gap-2 transition-all disabled:opacity-60"
               style={{ background: loading ? activeCat.color + "88" : activeCat.color }}
             >
-              {loading ? <><span className="animate-spin inline-block">⟳</span> Thinking…</> : <>✨ Generate</>}
+              {loading ? <span className="inline-flex items-center gap-1.5"><span className="animate-spin inline-flex"><Ico name="refresh" size={14} /></span> Thinking…</span> : <span className="inline-flex items-center gap-1.5"><Ico name="spark" size={14} /> Generate</span>}
             </button>
             {response && !loading && (
               <button onClick={generate} className="text-xs underline" style={{ color: activeCat.color }}>Regenerate</button>
@@ -1301,8 +1537,8 @@ function AISummaryPanel({ meeting, root, currentUser, onClose }: { meeting: Meet
   )
 }
 
-function DepartmentSection({ departments, onChange, currentUser, triggerToast, meeting, onCounterChange, impactData, onImpactChange }: {
-  departments: Dept[]; onChange: (d: Dept[]) => void; currentUser: string; triggerToast: (m: string) => void; meeting: Meeting; onCounterChange: (u: Partial<Meeting>) => void; impactData: Community[]; onImpactChange: (c: Community[]) => void
+function DepartmentSection({ departments, onChange, onViewChange, currentUser, triggerToast, meeting, onCounterChange, impactData, onImpactChange }: {
+  departments: Dept[]; onChange: (d: Dept[]) => void; onViewChange: (d: Dept[]) => void; currentUser: string; triggerToast: (m: string) => void; meeting: Meeting; onCounterChange: (u: Partial<Meeting>) => void; impactData: Community[]; onImpactChange: (c: Community[]) => void
 }) {
   const [exp, setExp] = useState(true)
   const [lockModalDept, setLockModalDept] = useState<Dept | null>(null)
@@ -1345,13 +1581,15 @@ function DepartmentSection({ departments, onChange, currentUser, triggerToast, m
 
   function undoDept(deptId: string) {
     const dept = departments.find(d => d.id === deptId)
-    if (dept?.isLocked) { triggerToast("This department is locked — unlock it first, then Undo."); return }
+    if (dept?.isLocked) { triggerToast("This department is locked. Unlock it first, then Undo."); return }
     const entry = histories[deptId]
     if (!entry || entry.undo.length === 0) { triggerToast("Nothing to undo yet. Make a change here and Undo will bring it back."); return }
     const prev = entry.undo[entry.undo.length - 1]
     const cur = departments.find(d => d.id === deptId)
     lastSnapRef.current[deptId] = 0
-    onChange(departments.map(d => d.id === deptId ? { ...prev, updatedBy: currentUser } : d))
+    // Undo brings back the WORDS and action items only: it never changes the
+    // lock, the PIN or whether the card is open.
+    onChange(departments.map(d => d.id === deptId ? { ...prev, isLocked: d.isLocked, lockPin: d.lockPin, expanded: d.expanded, updatedBy: currentUser } : d))
     setHistories(h => {
       const e = h[deptId] || { undo: [], redo: [] }
       return { ...h, [deptId]: { undo: e.undo.slice(0, -1), redo: cur ? [...e.redo, cur] : e.redo } }
@@ -1361,13 +1599,13 @@ function DepartmentSection({ departments, onChange, currentUser, triggerToast, m
 
   function redoDept(deptId: string) {
     const dept = departments.find(d => d.id === deptId)
-    if (dept?.isLocked) { triggerToast("This department is locked — unlock it first, then Redo."); return }
+    if (dept?.isLocked) { triggerToast("This department is locked. Unlock it first, then Redo."); return }
     const entry = histories[deptId]
     if (!entry || entry.redo.length === 0) { triggerToast("Nothing to redo. Redo becomes available right after you Undo something."); return }
     const next = entry.redo[entry.redo.length - 1]
     const cur = departments.find(d => d.id === deptId)
     lastSnapRef.current[deptId] = 0
-    onChange(departments.map(d => d.id === deptId ? { ...next, updatedBy: currentUser } : d))
+    onChange(departments.map(d => d.id === deptId ? { ...next, isLocked: d.isLocked, lockPin: d.lockPin, expanded: d.expanded, updatedBy: currentUser } : d))
     setHistories(h => {
       const e = h[deptId] || { undo: [], redo: [] }
       return { ...h, [deptId]: { undo: cur ? [...e.undo, cur] : e.undo, redo: e.redo.slice(0, -1) } }
@@ -1377,8 +1615,14 @@ function DepartmentSection({ departments, onChange, currentUser, triggerToast, m
 
   function updateDept(id: string, updates: Partial<Dept>) {
     // Don't clutter Undo history with pure view toggles (expand/collapse).
+    // Opening or closing a card is just viewing: it is not an edit, so it is not
+    // logged, not stamped with your name and shows no "updated" message.
     const isViewOnly = Object.keys(updates).length === 1 && "expanded" in updates
-    if (!isViewOnly) snapshot(id)
+    if (isViewOnly) {
+      onViewChange(departments.map(d => d.id === id ? { ...d, ...updates } : d))
+      return
+    }
+    snapshot(id)
     onChange(departments.map(d => d.id === id ? { ...d, ...updates, updatedBy: currentUser } : d))
     triggerToast("Department report updated.")
   }
@@ -1427,16 +1671,16 @@ function DepartmentSection({ departments, onChange, currentUser, triggerToast, m
     }
   }
 
+  // Every lock or unlock now goes through one calm window that says what will
+  // happen, instead of locking instantly on a single tap.
   function handleLockToggle(dept: Dept) {
-    if (dept.isLocked) {
-      setLockModalDept(dept)
-    } else {
-      if (!dept.lockPin) {
-        setLockModalDept(dept)
-      } else {
-        updateDept(dept.id, { isLocked: true })
-        triggerToast("Section locked.")
-      }
+    setLockModalDept(dept)
+  }
+
+  function handleLockNow() {
+    if (lockModalDept) {
+      updateDept(lockModalDept.id, { isLocked: true })
+      triggerToast("Section locked for the whole team.")
     }
   }
 
@@ -1447,7 +1691,7 @@ function DepartmentSection({ departments, onChange, currentUser, triggerToast, m
         triggerToast("PIN removed. Section is now unlocked.")
       } else {
         updateDept(lockModalDept.id, { isLocked: true, lockPin: pin })
-        triggerToast("PIN set and section locked.")
+        triggerToast(lockModalDept.lockPin ? "New PIN saved. Section is locked." : "PIN set and section locked.")
       }
     }
   }
@@ -1455,20 +1699,20 @@ function DepartmentSection({ departments, onChange, currentUser, triggerToast, m
   function handleUnlock() {
     if (lockModalDept) {
       updateDept(lockModalDept.id, { isLocked: false })
-      triggerToast("Section unlocked.")
+      triggerToast("Section unlocked for the whole team.")
     }
   }
 
   const anyCollapsed = departments.some(d => d.expanded === false)
 
   return (
-    <Section title="Departmental Updates & Action Items" icon="📋" color={B.indigo} expanded={exp} onToggle={() => setExp(!exp)}>
+    <Section id="sec-departments" title="Departmental Updates & Action Items" icon={<img src={sunIcon} className="w-5 h-5 object-contain" alt="" />} color={B.indigo} expanded={exp} onToggle={() => setExp(!exp)}>
       <div className="flex justify-end">
         <button
-          onClick={() => onChange(departments.map(d => ({ ...d, expanded: anyCollapsed })))}
+          onClick={() => onViewChange(departments.map(d => ({ ...d, expanded: anyCollapsed })))}
           className="text-xs font-bold text-indigo-700 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg border border-indigo-200 transition-all hover:scale-105 mb-1"
         >
-          {anyCollapsed ? "⬇️ Expand All" : "⬆️ Collapse All"}
+          <span className="inline-flex items-center gap-1.5"><Ico name={anyCollapsed ? "down" : "up"} size={14} stroke={3} />{anyCollapsed ? "Expand All" : "Collapse All"}</span>
         </button>
       </div>
       <div className="space-y-6">
@@ -1494,8 +1738,13 @@ function DepartmentSection({ departments, onChange, currentUser, triggerToast, m
                   <span className="text-gray-400 text-xs flex-none">{isExpanded ? "▼" : "▶"}</span>
                   {DEPT_ILLUSTRATED_ICONS[dept.id] ? <img src={DEPT_ILLUSTRATED_ICONS[dept.id]} className="w-5 h-5 object-contain flex-none" alt="" /> : <span className="text-lg flex-none">{dept.iconKey}</span>}
                   <span className="font-extrabold text-indigo-950 text-base truncate" style={{ ...FH }}>{dept.name}</span>
-                  {dept.isLocked && <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 flex-none">🔒 Locked</span>}
-                  {dept.lockPin && !dept.isLocked && <span className="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full flex-none">🔐 PIN Protected</span>}
+                  {dept.isLocked && <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 flex-none"><Ico name="lock" size={11} stroke={3} /> Locked</span>}
+                  {dept.lockPin && !dept.isLocked && <span className="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 flex-none"><Ico name="shield" size={11} stroke={3} /> PIN Protected</span>}
+                  {!isExpanded && (
+                    <span className="hidden md:inline text-[11px] text-gray-400 font-medium truncate" style={{ ...FB }}>
+                      · {dept.actionItems?.length || 0} action{(dept.actionItems?.length || 0) === 1 ? "" : "s"}{dept.updatedBy ? ` · last updated by ${firstNameOf(dept.updatedBy)}` : ""}
+                    </span>
+                  )}
                 </button>
 
                 <div className="flex items-center gap-2 flex-none">
@@ -1506,17 +1755,17 @@ function DepartmentSection({ departments, onChange, currentUser, triggerToast, m
                       className="flex items-center gap-1 px-2 py-1 rounded-lg border text-xs font-bold transition-all hover:scale-105 hover:brightness-95"
                       style={{ borderColor: hasUndo ? B.indigo : "#d1d5db", color: hasUndo ? B.indigo : "#9ca3af", background: hasUndo ? B.indigo + "10" : "#fff" }}
                       title="Undo the last change in this department"
-                    ><span className="text-sm leading-none">↶</span><span className="hidden sm:inline">Undo</span></button>
+                    ><Ico name="undo" size={14} /><span className="hidden sm:inline">Undo</span></button>
                     <button
                       type="button"
                       onClick={() => redoDept(dept.id)}
                       className="flex items-center gap-1 px-2 py-1 rounded-lg border text-xs font-bold transition-all hover:scale-105 hover:brightness-95"
                       style={{ borderColor: hasRedo ? B.indigo : "#d1d5db", color: hasRedo ? B.indigo : "#9ca3af", background: hasRedo ? B.indigo + "10" : "#fff" }}
                       title="Redo the change you just undid"
-                    ><span className="text-sm leading-none">↷</span><span className="hidden sm:inline">Redo</span></button>
+                    ><Ico name="redo" size={14} /><span className="hidden sm:inline">Redo</span></button>
                   </div>
                   <span className="text-xs font-bold px-2.5 py-1 rounded-lg border flex items-center gap-1" style={{ background: currentSticker.bg, borderColor: currentSticker.border, color: currentSticker.text }}>
-                    {currentSticker.icon} {currentSticker.label}
+                    <Emo e={currentSticker.icon} size={13} /> {currentSticker.label}
                   </span>
                   <button
                     type="button"
@@ -1524,7 +1773,7 @@ function DepartmentSection({ departments, onChange, currentUser, triggerToast, m
                     className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400 hover:text-gray-700 transition-all hover:scale-110"
                     title={dept.isLocked ? "Unlock section" : "Lock section with PIN"}
                   >
-                    {dept.isLocked ? <span className="text-amber-600">🔒</span> : <span>🔓</span>}
+                    {dept.isLocked ? <span className="text-amber-700"><Ico name="lock" size={18} /></span> : <Ico name="unlock" size={18} />}
                   </button>
                 </div>
               </div>
@@ -1533,7 +1782,7 @@ function DepartmentSection({ departments, onChange, currentUser, triggerToast, m
               <>
               {dept.id === "happy" && (
                 <div className="flex items-center gap-3 p-3 rounded-xl border" style={{ background: "rgba(236, 72, 153, 0.08)", borderColor: "rgba(236, 72, 153, 0.3)" }}>
-                  <span className="text-2xl">⭐</span>
+                  <span style={{ color: B.magenta }}><Ico name="star" size={26} /></span>
                   <div className="flex-1">
                     <span className="text-[11px] font-bold uppercase tracking-wider" style={{ ...FB, color: "#9d174d" }}>Total Students Reached</span>
                     <div className="text-2xl font-bold" style={{ ...FH, color: B.magenta }}>{Math.max(0, parseInt(meeting.happySchoolsStudents) || 0)}</div>
@@ -1543,7 +1792,7 @@ function DepartmentSection({ departments, onChange, currentUser, triggerToast, m
               )}
               {dept.id === "beat" && (
                 <div className="flex items-center gap-3 p-3 rounded-xl border" style={{ background: "rgba(34, 197, 94, 0.08)", borderColor: "rgba(34, 197, 94, 0.3)" }}>
-                  <span className="text-2xl">🏆</span>
+                  <span style={{ color: B.green }}><Ico name="trophy" size={26} /></span>
                   <div className="flex-1 grid grid-cols-3 gap-2 items-center">
                     <div>
                       <span className="text-[10px] font-bold uppercase tracking-wider" style={{ ...FB, color: "#15803d" }}>Total BEAT</span>
@@ -1610,7 +1859,7 @@ function DepartmentSection({ departments, onChange, currentUser, triggerToast, m
                   <span className="text-xs font-bold text-indigo-900 uppercase tracking-wider">Department Action Items ({dept.actionItems?.length || 0})</span>
                   {!dept.isLocked && (
                     <button onClick={() => addActionItem(dept.id)} className="text-xs text-teal-700 hover:text-teal-900 font-bold flex items-center gap-1 bg-teal-50 px-2.5 py-1 rounded-lg border border-teal-200 transition-all hover:scale-105">
-                      ➕ Add Action Item
+                      <span className="inline-flex items-center gap-1"><Ico name="plus" size={14} stroke={3} /> Add Action Item</span>
                     </button>
                   )}
                 </div>
@@ -1630,7 +1879,7 @@ function DepartmentSection({ departments, onChange, currentUser, triggerToast, m
                             onClick={() => { window.location.href = `mailto:${item.owner.trim()}?subject=${encodeURIComponent(`ChezaCheza MMM: ${item.text || "Action item"}`)}` }}
                             className="text-gray-400 hover:text-red-500 p-1 disabled:opacity-40 disabled:hover:text-gray-400 transition-all hover:scale-125"
                             title="Open your own email app to write to them directly"
-                          >✉️</button>
+                          ><Ico name="mail" size={16} /></button>
                           <input disabled={dept.isLocked} type="date" className="w-32 text-xs border border-gray-300 rounded px-2 py-1 bg-white focus:outline-none" value={item.deadline} onChange={e => updateActionItem(dept.id, item.id, { deadline: e.target.value })} />
                           <select disabled={dept.isLocked} className="text-xs border rounded px-2 py-1 font-bold bg-white" style={{ color: st.text, borderColor: st.border }} value={item.status} onChange={e => updateActionItem(dept.id, item.id, { status: e.target.value })}>
                             <option value="pending">🕒 Pending</option>
@@ -1638,7 +1887,7 @@ function DepartmentSection({ departments, onChange, currentUser, triggerToast, m
                             <option value="accomplished">✅ Accomplished</option>
                             <option value="protected">🛡️ Protected</option>
                           </select>
-                          {!dept.isLocked && <button onClick={() => deleteActionItem(dept.id, item.id)} className="text-gray-400 hover:text-red-600 p-1">🗑️</button>}
+                          {!dept.isLocked && <button onClick={() => deleteActionItem(dept.id, item.id)} className="text-gray-400 hover:text-red-600 p-1"><Ico name="trash" size={16} /></button>}
                         </div>
                       </div>
                     )
@@ -1660,9 +1909,11 @@ function DepartmentSection({ departments, onChange, currentUser, triggerToast, m
         <LockModal
           deptName={lockModalDept.name}
           lockPin={lockModalDept.lockPin}
+          isLocked={lockModalDept.isLocked}
           onClose={() => setLockModalDept(null)}
           onUnlock={handleUnlock}
           onSetPin={handleSetPin}
+          onLock={handleLockNow}
         />
       )}
     </Section>
@@ -1702,10 +1953,10 @@ function StaffingSection({ staffing, onChange, triggerToast }: {
   }
 
   return (
-    <Section title="Staffing & Presence Log" icon="👥" color={B.teal} expanded={exp} onToggle={() => setExp(!exp)}>
+    <Section id="sec-staffing" title="Staffing & Presence Log" icon={<img src={fistIcon} className="w-5 h-5 object-contain" alt="" />} color={B.teal} expanded={exp} onToggle={() => setExp(!exp)}>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
         <div className="p-3.5 bg-white border border-emerald-200 rounded-xl space-y-2">
-          <h4 className="font-bold text-emerald-900 uppercase flex items-center gap-1.5" style={{ ...FB }}><span>👤+</span> New Joining Entrants</h4>
+          <h4 className="font-bold text-emerald-900 uppercase flex items-center gap-1.5" style={{ ...FB }}><Ico name="userplus" size={16} /> New Joining Entrants</h4>
           <div className="flex gap-1.5">
             <input className="flex-1 border rounded p-1.5 bg-white text-xs" placeholder="Staff Name" value={entrantInput} onChange={e => setEntrantInput(e.target.value)} />
             <button onClick={addEntrant} className="bg-emerald-700 text-white font-bold px-2.5 rounded text-xs">Add</button>
@@ -1714,14 +1965,14 @@ function StaffingSection({ staffing, onChange, triggerToast }: {
             {staffing.entrants.map((name, i) => (
               <li key={i} className="flex justify-between items-center bg-gray-50 p-1.5 rounded border border-emerald-100">
                 <span>{name}</span>
-                <button onClick={() => onChange({ ...staffing, entrants: staffing.entrants.filter((_, idx) => idx !== i) })} className="text-gray-400 hover:text-red-600">❌</button>
+                <button onClick={() => onChange({ ...staffing, entrants: staffing.entrants.filter((_, idx) => idx !== i) })} className="text-gray-400 hover:text-red-600"><Ico name="close" size={15} stroke={3} /></button>
               </li>
             ))}
           </ul>
         </div>
 
         <div className="p-3.5 bg-white border border-rose-200 rounded-xl space-y-2">
-          <h4 className="font-bold text-rose-900 uppercase flex items-center gap-1.5" style={{ ...FB }}><span>👤-</span> Staff Departures / Exits</h4>
+          <h4 className="font-bold text-rose-900 uppercase flex items-center gap-1.5" style={{ ...FB }}><Ico name="userminus" size={16} /> Staff Departures / Exits</h4>
           <div className="flex gap-1.5">
             <input className="flex-1 border rounded p-1.5 bg-white text-xs" placeholder="Staff Name" value={exitInput} onChange={e => setExitInput(e.target.value)} />
             <button onClick={addExit} className="bg-rose-700 text-white font-bold px-2.5 rounded text-xs">Add</button>
@@ -1730,14 +1981,14 @@ function StaffingSection({ staffing, onChange, triggerToast }: {
             {staffing.exits.map((name, i) => (
               <li key={i} className="flex justify-between items-center bg-gray-50 p-1.5 rounded border border-rose-100">
                 <span>{name}</span>
-                <button onClick={() => onChange({ ...staffing, exits: staffing.exits.filter((_, idx) => idx !== i) })} className="text-gray-400 hover:text-red-600">❌</button>
+                <button onClick={() => onChange({ ...staffing, exits: staffing.exits.filter((_, idx) => idx !== i) })} className="text-gray-400 hover:text-red-600"><Ico name="close" size={15} stroke={3} /></button>
               </li>
             ))}
           </ul>
         </div>
 
         <div className="p-3.5 bg-white border border-indigo-200 rounded-xl space-y-2">
-          <h4 className="font-bold text-indigo-900 uppercase flex items-center gap-1.5" style={{ ...FB }}><span>📅</span> On Leave</h4>
+          <h4 className="font-bold text-indigo-900 uppercase flex items-center gap-1.5" style={{ ...FB }}><Ico name="calendar" size={16} /> On Leave</h4>
           <div className="space-y-1">
             <input className="w-full border rounded p-1.5 bg-white text-xs" placeholder="Staff Name" value={leaveName} onChange={e => setLeaveName(e.target.value)} />
             <div className="flex gap-1">
@@ -1752,7 +2003,7 @@ function StaffingSection({ staffing, onChange, triggerToast }: {
               return (
                 <li key={i} className="flex justify-between items-center bg-gray-50 p-1.5 rounded border border-indigo-100">
                   <span className="truncate pr-1">{label}</span>
-                  <button onClick={() => onChange({ ...staffing, onLeave: staffing.onLeave.filter((_, idx) => idx !== i) })} className="text-gray-400 hover:text-red-600">❌</button>
+                  <button onClick={() => onChange({ ...staffing, onLeave: staffing.onLeave.filter((_, idx) => idx !== i) })} className="text-gray-400 hover:text-red-600"><Ico name="close" size={15} stroke={3} /></button>
                 </li>
               )
             })}
@@ -1779,7 +2030,7 @@ function AnnouncementsSection({ announcements, onChange, currentUser, triggerToa
   }
 
   return (
-    <Section title="Key Reminders & Announcements" icon="📢" color={B.gold} expanded={exp} onToggle={() => setExp(!exp)}>
+    <Section id="sec-announcements" title="Key Reminders & Announcements" icon={<img src={lightbulbIcon} className="w-5 h-5 object-contain" alt="" />} color={B.gold} expanded={exp} onToggle={() => setExp(!exp)}>
       <div className="space-y-3 text-xs">
         <div className="p-3 bg-white border border-orange-200 rounded-xl space-y-2">
           <textarea rows={2} className="w-full text-xs border border-gray-300 rounded-lg p-2 bg-white focus:outline-none" placeholder="Type general reminder or urgent announcement..." value={text} onChange={e => setText(e.target.value)} />
@@ -1800,7 +2051,7 @@ function AnnouncementsSection({ announcements, onChange, currentUser, triggerToa
                 </div>
                 <p className="font-medium text-xs leading-relaxed">{a.text}</p>
               </div>
-              <button onClick={() => onChange(announcements.filter(item => item.id !== a.id))} className="text-gray-400 hover:text-red-600 p-1">❌</button>
+              <ConfirmButton onConfirm={() => { onChange(announcements.filter(item => item.id !== a.id)); triggerToast("Announcement removed.") }} confirmLabel="Delete?" title="Delete this announcement" className="text-gray-400 hover:text-red-600 px-1.5 py-1 rounded-lg text-[10px] font-bold border border-transparent flex-none">❌</ConfirmButton>
             </div>
           ))}
         </div>
@@ -1812,13 +2063,13 @@ function AnnouncementsSection({ announcements, onChange, currentUser, triggerToa
 // Audit trail — a plain-language timeline of who updated which part of this
 // week's log, and when. Read-only; it fills itself as people work.
 function ActivityLogSection({ activityLog }: { activityLog: ActivityEntry[] }) {
-  const [exp, setExp] = useState(false)
+  const [exp, setExp] = useState(true)
   const entries = [...(activityLog || [])].sort((a, b) => b.ts - a.ts).slice(0, 150)
 
   return (
-    <Section title="Activity Log — Who Updated & When" icon="🕓" color={B.goldLight} badge={`${activityLog?.length || 0} events`} expanded={exp} onToggle={() => setExp(!exp)}>
+    <Section id="sec-activity" title="Activity Log" subtitle="Who updated what, and when" icon="🕓" color={B.goldLight} badge={`${activityLog?.length || 0} ${(activityLog?.length || 0) === 1 ? "event" : "events"}`} expanded={exp} onToggle={() => setExp(!exp)}>
       <div className="bg-white rounded-xl p-2.5 mb-1 text-[11px] text-gray-500 font-medium flex items-center gap-2 border border-gray-100" style={{ ...FB }}>
-        <span>🕓</span> A running record of who changed what and when — use it with Admin → Save History to pick the right version to restore.
+        <Ico name="clock" size={15} /> A running record of who changed what, and when. Use it with Admin, Step 5 (Save history) to pick the right version to restore.
       </div>
       {entries.length === 0 ? (
         <p className="text-center text-xs text-gray-400 py-4" style={{ ...FB }}>No activity recorded yet for this week.</p>
@@ -1833,7 +2084,7 @@ function ActivityLogSection({ activityLog }: { activityLog: ActivityEntry[] }) {
                 <Avatar email={e.user} size={26} />
                 <div className="flex-1 min-w-0">
                   <div className="text-xs text-indigo-950 truncate" style={{ ...FB }}>
-                    <span className="font-bold">{name}</span> <span className="text-gray-500">updated</span> <span className="font-semibold">{e.action}</span>
+                    <span className="font-bold">{name}</span> {/^(locked|unlocked)\b/.test(e.action) ? null : <span className="text-gray-500">updated</span>} <span className="font-semibold">{e.action}</span>
                   </div>
                   <div className="text-[10px] text-gray-400">{when}</div>
                 </div>
@@ -1846,10 +2097,30 @@ function ActivityLogSection({ activityLog }: { activityLog: ActivityEntry[] }) {
   )
 }
 
-function EnhancedAdminPanel({ meeting, onUpdateMeeting, onSpawnWeek, onDeleteMeeting, onRestoreMeeting, onPermanentDelete, onRestoreFromHistory, triggerToast, currentUser, liveMeetings, binnedMeetings, onToggleNumbersLock }: {
-  meeting: Meeting; onUpdateMeeting: (u: Partial<Meeting>) => void; onSpawnWeek: (wk: number, dateStr: string) => void; onDeleteMeeting: (id: string) => void; onRestoreMeeting: (id: string) => void; onPermanentDelete: (id: string) => void; onRestoreFromHistory: (state: Root) => void; triggerToast: (m: string) => void; currentUser: string; liveMeetings: Meeting[]; binnedMeetings: Meeting[]; onToggleNumbersLock: () => void
+// Numbered, plain-language heading for each admin tool.
+function AdminStep({ n, icon, title, hint, color, extra }: { n: number; icon: IcoName; title: string; hint: string; color: string; extra?: React.ReactNode }) {
+  return (
+    <div className="flex items-start gap-3 text-left w-full">
+      <span className="w-11 h-11 rounded-2xl flex items-center justify-center flex-none" style={{ background: color, color: [B.indigo, B.magenta, B.red].includes(color) ? "#fff" : B.indigo, border: `2.5px solid ${B.indigo}`, boxShadow: `3px 3px 0 ${B.indigo}` }}><Ico name={icon} size={22} /></span>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-xs font-extrabold px-2 py-0.5 rounded-full" style={{ ...FB, background: B.cream, color: B.indigo, border: `2px solid ${B.indigo}` }}>Step {n}</span>
+          <h3 className="text-xl leading-none uppercase" style={{ ...FH, color: B.indigo }}>{title}</h3>
+          {extra}
+        </div>
+        <p className="text-sm font-semibold mt-1.5" style={{ ...FB, color: "#5b5688" }}>{hint}</p>
+      </div>
+    </div>
+  )
+}
+
+function EnhancedAdminPanel({ meeting, onUpdateMeeting, onSpawnWeek, onDeleteMeeting, onRestoreMeeting, onPermanentDelete, onRestoreFromHistory, triggerToast, currentUser, liveMeetings, binnedMeetings, onToggleNumbersLock, isNamedAdmin }: {
+  isNamedAdmin?: boolean; meeting: Meeting; onUpdateMeeting: (u: Partial<Meeting>) => void; onSpawnWeek: (wk: number, dateStr: string) => void; onDeleteMeeting: (id: string) => void; onRestoreMeeting: (id: string) => void; onPermanentDelete: (id: string) => void; onRestoreFromHistory: (state: Root) => void; triggerToast: (m: string) => void; currentUser: string; liveMeetings: Meeting[]; binnedMeetings: Meeting[]; onToggleNumbersLock: () => void
 }) {
-  const [isAdminUnlocked, setIsAdminUnlocked] = useState(false)
+  // Named admins (role = admin in the profiles table) go straight in. Everyone
+  // else sees the old password screen only while roles aren't set up yet.
+  const [isAdminUnlocked, setIsAdminUnlocked] = useState(!!isNamedAdmin)
+  useEffect(() => { if (isNamedAdmin) setIsAdminUnlocked(true) }, [isNamedAdmin])
   const [passwordInput, setPasswordInput] = useState("")
   const [passError, setPassError] = useState(false)
   const todayStr = new Date().toISOString().split("T")[0]
@@ -1887,7 +2158,7 @@ function EnhancedAdminPanel({ meeting, onUpdateMeeting, onSpawnWeek, onDeleteMee
   if (!isAdminUnlocked) {
     return (
       <div className="max-w-md mx-auto my-12 p-8 bg-white border border-gray-200 rounded-3xl shadow-md text-center space-y-4">
-        <div className="w-12 h-12 bg-indigo-50 border border-indigo-100 text-indigo-700 rounded-2xl mx-auto flex items-center justify-center text-xl">🔑</div>
+        <div className="w-12 h-12 bg-indigo-50 border border-indigo-100 text-indigo-700 rounded-2xl mx-auto flex items-center justify-center text-xl"><Ico name="key" size={24} /></div>
         <h3 className="text-2xl text-indigo-950" style={{ ...FH }}>Admin Panel Restricted</h3>
         <p className="text-xs text-gray-500 font-medium">Enter the admin password to continue.</p>
         <form onSubmit={handleUnlock} className="space-y-3">
@@ -1913,20 +2184,20 @@ function EnhancedAdminPanel({ meeting, onUpdateMeeting, onSpawnWeek, onDeleteMee
 
   return (
     <div className="space-y-6 mb-8">
-      <div className="bg-gradient-to-r from-indigo-900 to-indigo-800 text-white rounded-2xl p-6 shadow-sm">
+      <div className="text-white rounded-3xl p-6" style={{ backgroundColor: B.indigo, backgroundImage: PATTERN, border: `3px solid ${B.indigo}`, boxShadow: `6px 6px 0 ${B.gold}` }}>
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-indigo-700/60">
           <div>
-            <h2 className="text-2xl tracking-wide flex items-center gap-2" style={{ ...FH }}><span>🛡️</span> Executive Control Panel</h2>
-            <p className="text-xs text-indigo-200 mt-1" style={{ ...FB }}>Week {meeting.weekNumber} Status Overview & Excel Sync Desk</p>
+            <h2 className="text-3xl tracking-wide flex items-center gap-2 uppercase" style={{ ...FH, textShadow: `3px 3px 0 ${B.magenta}` }}><Ico name="shield" size={26} /> Admin control room</h2>
+            <p className="text-sm font-semibold mt-1" style={{ ...FB, color: "#E9E6F7" }}>Week {meeting.weekNumber} at a glance. Only admins can see this page. Work down the steps below.</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <button onClick={() => { exportMeetingToCSV(meeting); triggerToast("CSV Log Exported Successfully!") }} className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition-colors shadow-sm">
-              <span>📉</span> Export CSV Log
+              <Ico name="download" size={16} /> Download this week (CSV)
             </button>
 
             <div className="flex items-center gap-2 bg-indigo-950/60 p-1.5 rounded-xl border border-indigo-700/50">
-              <span className="text-xs text-indigo-300 font-bold px-1">Spawn Week:</span>
+              <span className="text-xs font-bold px-1" style={{ color: "#E9E6F7" }}>Start a new week:</span>
               <input
                 type="date"
                 className="text-xs bg-white text-gray-900 font-bold px-2 py-1 rounded focus:outline-none"
@@ -1935,19 +2206,20 @@ function EnhancedAdminPanel({ meeting, onUpdateMeeting, onSpawnWeek, onDeleteMee
               />
               <input type="number" className="w-14 text-xs bg-white text-gray-900 font-bold px-2 py-1 rounded focus:outline-none" value={spawnWk} onChange={e => setSpawnWk(parseInt(e.target.value) || spawnWk)} />
               <button onClick={() => { onSpawnWeek(spawnWk, spawnDate); triggerToast(`Created Week ${spawnWk} Log (${spawnDate})`) }} className="bg-teal-500 hover:bg-teal-600 text-white font-bold text-xs px-3 py-1 rounded-lg flex items-center gap-1 transition-colors">
-                <span>➕</span> Spawn
+                <Ico name="plus" size={15} stroke={3} /> Create week
               </button>
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-xs">
+        <p className="text-sm uppercase mt-4" style={{ ...FH, color: B.gold }}>Action items this week, by status</p>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-2 text-xs">
           {["pending", "hazard", "accomplished", "protected"].map(st => {
             const count = allActionItems.filter(a => a.status === st).length
             const cfg = SC[st]
             return (
               <div key={st} className="bg-white/10 border border-white/10 rounded-xl p-3">
-                <div className="font-semibold flex items-center gap-1 text-white">{cfg.icon} {cfg.label}</div>
+                <div className="font-semibold flex items-center gap-1 text-white"><Emo e={cfg.icon} size={14} /> {cfg.label}</div>
                 <div className="text-3xl font-extrabold mt-1" style={{ ...FH, color: B.gold }}>{count}</div>
               </div>
             )
@@ -1956,25 +2228,55 @@ function EnhancedAdminPanel({ meeting, onUpdateMeeting, onSpawnWeek, onDeleteMee
       </div>
 
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
-        <h3 className="text-base text-gray-900 mb-3 flex items-center gap-2" style={{ ...FH }}>
-          <span>{meeting.numbersLocked ? "🔒" : "🔓"}</span> Attendance Numbers Lock
-        </h3>
-        <p className="text-xs text-gray-500 mb-3">
-          Lock all HUB attendance input fields (both here and inside each region's department card) to prevent accidental or unauthorized changes to the numbers.
-        </p>
+        <div className="mb-4"><AdminStep n={1} icon="chart" color={B.magenta} title="Check this week's reports" hint="See which departments have reported, then tap a sticker to mark each one: Pending, At Risk, Accomplished or Protected." /></div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {meeting.departments.map(dept => {
+            const currentSticker = SC[dept.sticker || "pending"]
+            return (
+              <div key={dept.id} className="p-3.5 rounded-xl border border-gray-200 bg-gray-50/50 flex flex-col justify-between gap-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <span className="font-bold text-sm text-indigo-950" style={{ ...FB }}>{dept.name}</span>
+                    <p className="text-xs text-gray-500 mt-0.5 line-clamp-2">{htmlToPlain(dept.update) ? htmlToPlain(dept.update) : <span className="italic text-gray-400">No narrative report logged yet.</span>}</p>
+                  </div>
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full border whitespace-nowrap" style={{ background: currentSticker.bg, borderColor: currentSticker.border, color: currentSticker.text }}>{currentSticker.label}</span>
+                </div>
+                <div className="flex items-center justify-between pt-2 border-t border-gray-200/60 text-xs">
+                  <span className="text-gray-500 font-semibold">{dept.actionItems?.length || 0} Actions</span>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    {["pending", "hazard", "accomplished", "protected"].map(st => {
+                      const cfg = SC[st]
+                      const active = dept.sticker === st
+                      return (
+                        <button
+                          key={st}
+                          onClick={() => toggleDeptSticker(dept.id, st)}
+                          className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold border-2 transition-all ${active ? "scale-105 shadow-sm" : "hover:scale-105"}`}
+                          style={{ borderColor: active ? cfg.border : "#e5e7eb", background: active ? cfg.bg : "#fff", color: active ? cfg.text : "#6b7280" }}
+                        >
+                          <Emo e={cfg.icon} size={13} /> {cfg.label}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
+        <div className="mb-4"><AdminStep n={2} icon={meeting.numbersLocked ? "lock" : "unlock"} color={B.gold} title="Lock the numbers" hint="When the attendance numbers are final, lock them so nobody changes them by accident. Unlock any time to fix a mistake." extra={<span className="text-xs font-extrabold px-2 py-0.5 rounded-full" style={{ background: meeting.numbersLocked ? B.green : "#fff", color: B.indigo, border: `2px solid ${B.indigo}` }}>{meeting.numbersLocked ? "Locked" : "Open"}</span>} /></div>
         <button
           onClick={onToggleNumbersLock}
           className={`font-bold text-xs px-4 py-2 rounded-xl transition-colors ${meeting.numbersLocked ? "bg-emerald-600 hover:bg-emerald-700 text-white" : "bg-amber-500 hover:bg-amber-600 text-white"}`}
         >
-          {meeting.numbersLocked ? "🔓 Unlock Attendance Numbers" : "🔒 Lock Attendance Numbers"}
+          <span className="inline-flex items-center gap-1.5"><Ico name={meeting.numbersLocked ? "unlock" : "lock"} size={15} />{meeting.numbersLocked ? "Unlock Attendance Numbers" : "Lock Attendance Numbers"}</span>
         </button>
       </div>
 
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
-        <h3 className="text-base text-gray-900 mb-3 flex items-center gap-2" style={{ ...FH }}>
-          <span>📅</span> Week Logs Calendar & Management
-        </h3>
-        <p className="text-xs text-gray-500 mb-3">View all week logs by date. Delete logs you no longer need or those that were duplicated.</p>
+        <div className="mb-4"><AdminStep n={3} icon="calendar" color={B.teal} title="Tidy up week logs" hint="Every weekly meeting has its own log. Delete a duplicate or old one here. It goes to the Bin first, so nothing is lost." /></div>
 
         <div className="space-y-2">
           {sortedMeetings.map(m => {
@@ -1999,7 +2301,7 @@ function EnhancedAdminPanel({ meeting, onUpdateMeeting, onSpawnWeek, onDeleteMee
                       onClick={() => setDeleteTarget({ id: m.id, week: m.weekNumber })}
                       className="text-xs text-red-600 hover:text-red-800 font-bold px-2.5 py-1 rounded-lg border border-red-200 hover:bg-red-50 transition-colors"
                     >
-                      🗑️ Delete
+                      <span className="inline-flex items-center gap-1"><Ico name="trash" size={14} /> Delete</span>
                     </button>
                   )}
                   {isActive && <span className="text-[10px] text-gray-400 italic">Cannot delete active log</span>}
@@ -2011,11 +2313,9 @@ function EnhancedAdminPanel({ meeting, onUpdateMeeting, onSpawnWeek, onDeleteMee
       </div>
 
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
-        <button onClick={() => setShowBin(s => !s)} className="w-full flex items-center justify-between text-left">
-          <h3 className="text-base text-gray-900 flex items-center gap-2" style={{ ...FH }}>
-            <span>🗑️</span> Bin {sortedBinned.length > 0 && <span className="text-xs font-bold px-2 py-0.5 rounded-full text-white" style={{ background: B.red }}>{sortedBinned.length}</span>}
-          </h3>
-          <span className="text-gray-400 text-sm">{showBin ? "▲" : "▼"}</span>
+        <button onClick={() => setShowBin(s => !s)} className="w-full flex items-center justify-between gap-3 text-left">
+          <AdminStep n={4} icon="trash" color={B.red} title="Bin" hint="Deleted week logs wait here. Restore one, or delete it forever." extra={sortedBinned.length > 0 ? <span className="text-xs font-bold px-2 py-0.5 rounded-full text-white" style={{ background: B.red, border: `2px solid ${B.indigo}` }}>{sortedBinned.length}</span> : undefined} />
+          <span className="w-8 h-8 rounded-full bg-white flex items-center justify-center flex-none" style={{ color: B.indigo, border: `2.5px solid ${B.indigo}` }}><Ico name={showBin ? "up" : "down"} size={16} stroke={3} /></span>
         </button>
         {showBin && (
           <div className="mt-3 space-y-2">
@@ -2035,7 +2335,7 @@ function EnhancedAdminPanel({ meeting, onUpdateMeeting, onSpawnWeek, onDeleteMee
                   </div>
                   <div className="flex items-center gap-2">
                     <button onClick={() => onRestoreMeeting(m.id)} className="text-xs text-emerald-700 hover:text-emerald-900 font-bold px-2.5 py-1 rounded-lg border border-emerald-200 hover:bg-emerald-50 transition-all hover:scale-105">↩ Restore</button>
-                    <button onClick={() => onPermanentDelete(m.id)} className="text-xs text-red-600 hover:text-red-800 font-bold px-2.5 py-1 rounded-lg border border-red-200 hover:bg-red-50 transition-all hover:scale-105">Delete Forever</button>
+                    <ConfirmButton onConfirm={() => onPermanentDelete(m.id)} confirmLabel="Sure? Tap again" className="text-xs text-red-600 hover:text-red-800 font-bold px-2.5 py-1 rounded-lg border border-red-200 hover:bg-red-50 transition-all hover:scale-105">Delete Forever</ConfirmButton>
                   </div>
                 </div>
               )
@@ -2045,11 +2345,9 @@ function EnhancedAdminPanel({ meeting, onUpdateMeeting, onSpawnWeek, onDeleteMee
       </div>
 
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
-        <button onClick={() => { setShowHistory(s => !s); if (!showHistory && historyEntries.length === 0) loadHistory() }} className="w-full flex items-center justify-between text-left">
-          <h3 className="text-base text-gray-900 flex items-center gap-2" style={{ ...FH }}>
-            <span>🕰️</span> Save History
-          </h3>
-          <span className="text-gray-400 text-sm">{showHistory ? "▲" : "▼"}</span>
+        <button onClick={() => { setShowHistory(s => !s); if (!showHistory && historyEntries.length === 0) loadHistory() }} className="w-full flex items-center justify-between gap-3 text-left">
+          <AdminStep n={5} icon="history" color={B.green} title="Save history (safety net)" hint="A backup copy of every save. Only use this if something has gone missing and it isn't in the Bin." />
+          <span className="w-8 h-8 rounded-full bg-white flex items-center justify-center flex-none" style={{ color: B.indigo, border: `2.5px solid ${B.indigo}` }}><Ico name={showHistory ? "up" : "down"} size={16} stroke={3} /></span>
         </button>
         {showHistory && (
           <div className="mt-3 space-y-2">
@@ -2077,61 +2375,317 @@ function EnhancedAdminPanel({ meeting, onUpdateMeeting, onSpawnWeek, onDeleteMee
         )}
       </div>
 
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
-        <h3 className="text-base font-bold text-gray-900 mb-3 flex items-center gap-2" style={{ ...FH }}>
-          <span>📈</span> Departmental Submissions & Sticker Desk
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {meeting.departments.map(dept => {
-            const currentSticker = SC[dept.sticker || "pending"]
-            return (
-              <div key={dept.id} className="p-3.5 rounded-xl border border-gray-200 bg-gray-50/50 flex flex-col justify-between gap-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <span className="font-bold text-sm text-indigo-950" style={{ ...FB }}>{dept.name}</span>
-                    <p className="text-xs text-gray-500 mt-0.5 line-clamp-2">{dept.update ? dept.update : <span className="italic text-gray-400">No narrative report logged yet.</span>}</p>
-                  </div>
-                  <span className="text-xs font-bold px-2 py-0.5 rounded-full border whitespace-nowrap" style={{ background: currentSticker.bg, borderColor: currentSticker.border, color: currentSticker.text }}>{currentSticker.label}</span>
-                </div>
-                <div className="flex items-center justify-between pt-2 border-t border-gray-200/60 text-xs">
-                  <span className="text-gray-500 font-semibold">{dept.actionItems?.length || 0} Actions</span>
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    {["pending", "hazard", "accomplished", "protected"].map(st => {
-                      const cfg = SC[st]
-                      const active = dept.sticker === st
-                      return (
-                        <button
-                          key={st}
-                          onClick={() => toggleDeptSticker(dept.id, st)}
-                          className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold border-2 transition-all ${active ? "scale-105 shadow-sm" : "hover:scale-105"}`}
-                          style={{ borderColor: active ? cfg.border : "#e5e7eb", background: active ? cfg.bg : "#fff", color: active ? cfg.text : "#6b7280" }}
-                        >
-                          <span>{cfg.icon}</span> {cfg.label}
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      </div>
       {deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={() => setDeleteTarget(null)}>
-          <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full mx-4 p-6 space-y-4" onClick={e => e.stopPropagation()}>
+          <div className="cc-panel bg-white rounded-3xl max-w-sm w-full mx-4 p-6 space-y-4" onClick={e => e.stopPropagation()}>
             <div className="flex items-center gap-2">
-              <span className="text-2xl">⚠️</span>
+              <span style={{ color: B.red }}><Ico name="alert" size={26} /></span>
               <h3 className="text-lg text-red-950" style={{ ...FH }}>Delete Week {deleteTarget.week}?</h3>
             </div>
-            <p className="text-xs text-gray-600 font-medium">This can't be undone. All updates, action items, and numbers for this week will be removed.</p>
+            <p className="text-xs text-gray-600 font-medium">This week's log will move to the Bin. You can restore it from there anytime, or delete it forever later.</p>
             <div className="flex gap-2 pt-2">
               <button onClick={() => setDeleteTarget(null)} className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-2.5 rounded-xl text-xs uppercase tracking-wider transition-colors">Cancel</button>
-              <button onClick={() => { onDeleteMeeting(deleteTarget.id); setDeleteTarget(null); triggerToast(`Week ${deleteTarget.week} log deleted.`) }} className="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl text-xs uppercase tracking-wider transition-colors">Yes, Delete</button>
+              <button onClick={() => { onDeleteMeeting(deleteTarget.id); setDeleteTarget(null); triggerToast(`Week ${deleteTarget.week} log moved to the Bin.`) }} className="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl text-xs uppercase tracking-wider transition-colors">Move to Bin</button>
             </div>
           </div>
         </div>
       )}
+    </div>
+  )
+}
+
+// ─── GAME-PORTAL HUB ─────────────────────────────────────────────────────────
+// The home screen is a hub of bold "world" tiles, one per area of the
+// workspace. Each world opens the same section that existed before, so every
+// feature and every saved field stays exactly as it was.
+const INK = B.indigo
+const CHUNK: React.CSSProperties = { border: `3px solid ${INK}`, boxShadow: `6px 6px 0 ${INK}` }
+// ── ChezaCheza brand kit (from the Lookbook) ─────────────────────────────
+// Lookbook rules used here: off-white base, all colours equal, high-contrast
+// pairs (never pink next to red), Ranchers for titles, Noto Sans for copy,
+// and the logo's own graphic language: zigzags, small "movement" triangles,
+// the spiral, stripe bars and the sun. Background patterns sit in the same
+// colour, about 5% darker.
+const PATTERN = `url("data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="48" viewBox="0 0 64 48"><g fill="none" stroke="rgba(0,0,0,0.07)" stroke-width="3" stroke-linejoin="round"><polyline points="0,14 8,6 16,14 24,6 32,14 40,6 48,14 56,6 64,14"/></g><g fill="rgba(0,0,0,0.07)"><polygon points="12,40 18,30 24,40"/><polygon points="44,40 50,30 56,40"/><rect x="31" y="28" width="3" height="14"/><rect x="36" y="28" width="3" height="14"/></g></svg>'
+)}")`
+
+function spiralPath(cx: number, cy: number, turns = 2.5, gap = 5) {
+  let d = ""
+  for (let i = 0; i <= turns * 36; i++) {
+    const a = (i / 36) * Math.PI * 2
+    const r = (gap * a) / (Math.PI * 2)
+    d += `${i ? "L" : "M"}${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)} `
+  }
+  return d
+}
+const zigzag = (x: number, y: number, n: number, w = 12, h = 10) =>
+  Array.from({ length: n * 2 + 1 }, (_, i) => `${x + i * (w / 2)},${i % 2 ? y - h : y}`).join(" ")
+
+function SunMark({ cx, cy, r, fill, stroke }: { cx: number; cy: number; r: number; fill: string; stroke?: string }) {
+  const rays = Array.from({ length: 10 }, (_, i) => {
+    const a = (i / 10) * Math.PI * 2, a1 = a - 0.16, a2 = a + 0.16
+    const p = (ang: number, rr: number) => `${(cx + rr * Math.cos(ang)).toFixed(1)},${(cy + rr * Math.sin(ang)).toFixed(1)}`
+    return <polygon key={i} points={`${p(a1, r * 1.18)} ${p(a, r * 1.6)} ${p(a2, r * 1.18)}`} fill={fill} stroke={stroke} strokeWidth={stroke ? 2.5 : 0} strokeLinejoin="round" />
+  })
+  return <g>{rays}<circle cx={cx} cy={cy} r={r} fill={fill} stroke={stroke} strokeWidth={stroke ? 3 : 0} /></g>
+}
+
+// Icon set drawn in the same chunky line style (replaces emoji icons).
+type IcoName = "refresh" | "spark" | "shield" | "people" | "logout" | "lock" | "unlock" | "key" | "trash" | "close" | "plus" | "calendar" | "clock" | "check" | "alert" | "bulb" | "mail" | "download" | "history" | "star" | "trophy" | "undo" | "redo" | "down" | "up" | "userplus" | "userminus" | "hub" | "layers" | "chart" | "megaphone" | "chat" | "pulse" | "font" | "palette" | "marker" | "back" | "sun"
+function Ico({ name, size = 18, className = "", stroke = 2.4 }: { name: IcoName; size?: number; className?: string; stroke?: number }) {
+  const p: Record<IcoName, React.ReactNode> = {
+    refresh: <><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" /><path d="M4 3v5h5" /><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" /><path d="M20 21v-5h-5" /></>,
+    spark: <><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" /><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" /></>,
+    shield: <><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></>,
+    people: <><circle cx="9" cy="8" r="3.2" /><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" /><circle cx="17" cy="9" r="2.6" /><path d="M16 14.2c2.8.2 5 2.6 5 5.8" /></>,
+    logout: <><path d="M14 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h8" /><path d="M10 12h11" /><path d="M17 8l4 4-4 4" /></>,
+    lock: <><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /><path d="M12 14.5v2.5" /></>,
+    unlock: <><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 7.6-1.7" /><path d="M12 14.5v2.5" /></>,
+    key: <><circle cx="8" cy="15" r="4.5" /><path d="M11.2 11.8L20 3" /><path d="M16.5 6.5l2.5 2.5" /><path d="M14.5 8.5l2 2" /></>,
+    trash: <><path d="M4 7h16" /><path d="M9.5 7V4.5h5V7" /><path d="M6.5 7l1 13h9l1-13" /><path d="M10 11v5.5M14 11v5.5" /></>,
+    close: <><path d="M6 6l12 12M18 6L6 18" /></>,
+    plus: <><path d="M12 5v14M5 12h14" /></>,
+    calendar: <><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /><path d="M8 14l1.5-2 1.5 2" /></>,
+    clock: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>,
+    check: <><path d="M5 12.5l4.5 4.5L19 7.5" /></>,
+    alert: <><path d="M12 3.5L21.5 20h-19z" /><path d="M12 10v4.5" /><path d="M12 17.5v.1" /></>,
+    bulb: <><path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.3 1 2.1V16h5v-.1c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 3z" /></>,
+    mail: <><rect x="3" y="5.5" width="18" height="13" rx="2.5" /><path d="M3.5 7l8.5 6.5L20.5 7" /></>,
+    download: <><path d="M12 4v11" /><path d="M7.5 10.5L12 15l4.5-4.5" /><path d="M4.5 19.5h15" /></>,
+    history: <><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.7" /><path d="M4 4v4.7h4.7" /><path d="M12 8v4.3l3 1.7" /></>,
+    star: <><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" /></>,
+    trophy: <><path d="M8 4h8v6a4 4 0 0 1-8 0z" /><path d="M8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5a3 3 0 0 1-3.5 4" /><path d="M12 14v3.5M8.5 20.5h7M10 17.5h4v3h-4z" /></>,
+    undo: <><path d="M9 7L4.5 11.5 9 16" /><path d="M4.5 11.5H15a4.5 4.5 0 0 1 0 9h-2" /></>,
+    redo: <><path d="M15 7l4.5 4.5L15 16" /><path d="M19.5 11.5H9a4.5 4.5 0 0 0 0 9h2" /></>,
+    down: <><path d="M6 9.5l6 6 6-6" /></>,
+    up: <><path d="M6 14.5l6-6 6 6" /></>,
+    userplus: <><circle cx="10" cy="8" r="3.5" /><path d="M3.5 20c0-3.6 2.9-6.5 6.5-6.5 1.6 0 3 .6 4.1 1.5" /><path d="M18.5 14v6M15.5 17h6" /></>,
+    userminus: <><circle cx="10" cy="8" r="3.5" /><path d="M3.5 20c0-3.6 2.9-6.5 6.5-6.5 1.6 0 3 .6 4.1 1.5" /><path d="M15.5 17h6" /></>,
+    hub: <><path d="M12 3.5l8.5 7v9.5h-6v-6h-5v6h-6v-9.5z" /></>,
+    layers: <><path d="M12 3.5l9 4.5-9 4.5L3 8z" /><path d="M3 12.5l9 4.5 9-4.5" /><path d="M3 16.5l9 4.5 9-4.5" /></>,
+    chart: <><path d="M4 20.5h16" /><path d="M6.5 17v-5M11 17V7M15.5 17v-7.5M20 17V4.5" /></>,
+    megaphone: <><path d="M4 10v4h3l8 4.5v-13L7 10z" /><path d="M7 14l1.5 5.5h3L10 15" /><path d="M18.5 9.5a3.5 3.5 0 0 1 0 5" /></>,
+    chat: <><path d="M4 5.5h16v10.5H10l-5 4v-4H4z" /><path d="M8.5 10.5h.1M12 10.5h.1M15.5 10.5h.1" /></>,
+    pulse: <><path d="M3 12.5h4l2.5-6 4 12 2.5-6H21" /></>,
+    font: <><path d="M5 19L11 4.5h2L19 19" /><path d="M7.7 13.5h8.6" /></>,
+    palette: <><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 1.8-1 1.3-2.1-.6-1.3.2-2.4 1.6-2.4H17a3.5 3.5 0 0 0 3.5-3.5c0-5-3.8-9-8.5-9z" /><path d="M8 10h.1M11 7h.1M15 7.5h.1" /></>,
+    marker: <><path d="M14.5 4.5l5 5L10 19H5v-5z" /><path d="M12 7l5 5" /><path d="M4 21h8" /></>,
+    back: <><path d="M10 6l-6 6 6 6" /><path d="M4 12h16" /></>,
+    sun: <><circle cx="12" cy="12" r="4.5" /><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" /></>,
+  }
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" width={size} height={size} className={`inline-block flex-none ${className}`} fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round">{p[name]}</svg>
+  )
+}
+
+// Emoji kept in saved data (stickers, department keys) shown as brand icons.
+const EMOJI_ICO: Record<string, IcoName> = { "🕒": "clock", "⚠️": "alert", "⚠": "alert", "✅": "check", "🛡️": "shield", "🛡": "shield", "👥": "people", "🔒": "lock", "🔓": "unlock", "🔐": "lock", "🔑": "key", "⭐": "star", "🏆": "trophy", "📢": "megaphone", "🧭": "sun", "🌿": "sun", "💰": "chart", "🔧": "layers", "🕓": "clock" }
+function Emo({ e, size = 16 }: { e: string; size?: number }) {
+  const n = EMOJI_ICO[e]
+  return n ? <Ico name={n} size={size} /> : <span>{e}</span>
+}
+
+// A square, chunky icon button in the portal style.
+function IcoButton({ name, label, onClick, bg = "#fff", color, disabled, spin, children }: { name: IcoName; label: string; onClick: () => void; bg?: string; color?: string; disabled?: boolean; spin?: boolean; children?: React.ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} disabled={disabled} title={label} aria-label={label}
+      className="cc-tile cc-plain h-10 min-w-[40px] px-2.5 rounded-xl flex items-center justify-center gap-1.5 text-xs font-extrabold disabled:opacity-60"
+      style={{ background: bg, color: color || B.indigo, border: `2.5px solid ${B.indigo}`, boxShadow: `3px 3px 0 ${B.indigo}`, ...FB }}>
+      <span className={spin ? "animate-spin inline-flex" : "inline-flex"}><Ico name={name} size={18} /></span>{children}
+    </button>
+  )
+}
+
+// "MMM" as a bold sticker so it never gets lost.
+function MmmSticker({ size, tilt = -3, bg = B.magenta }: { size?: string; tilt?: number; bg?: string }) {
+  return (
+    <span className="inline-block leading-none align-baseline" style={{ ...FH, fontSize: size, background: bg, color: B.cream, padding: "0.08em 0.22em 0.12em", borderRadius: "0.18em", border: `3px solid ${B.indigo}`, boxShadow: `6px 6px 0 ${B.indigo}`, transform: `rotate(${tilt}deg)`, textShadow: `3px 3px 0 ${B.indigo}` }}>MMM</span>
+  )
+}
+
+
+type WorldId = "hub" | "numbers" | "departments" | "announcements" | "chat" | "staffing" | "activity"
+
+const WORLD_META: Record<Exclude<WorldId, "hub">, { title: string; color: string; ink: string; blurb: string; icon: string; glyph: IcoName }> = {
+  numbers:       { title: "Impact Numbers",  color: B.magenta, ink: "#fff", blurb: "Everyone we reached this week. Live.",       icon: dancerIcon,    glyph: "chart" },
+  departments:   { title: "Departments",     color: B.indigo,  ink: "#fff", blurb: "Share updates. Close actions. Count heads.", icon: sunIcon,       glyph: "layers" },
+  announcements: { title: "Announcements",   color: B.gold,    ink: INK,    blurb: "Reminders and urgent news for the team.",   icon: lightbulbIcon, glyph: "megaphone" },
+  chat:          { title: "Team Chat",       color: B.green,   ink: INK,    blurb: "Talk, cheer and @ping your teammates.",     icon: mouthIcon,     glyph: "chat" },
+  staffing:      { title: "Staffing",        color: B.red,     ink: "#fff", blurb: "Who joined, who left, who is on leave.",    icon: fistIcon,      glyph: "people" },
+  activity:      { title: "Activity Log",    color: B.gold,    ink: INK,    blurb: "Who moved what, and when.",                 icon: heartIcon,     glyph: "pulse" },
+}
+
+// Decorative shapes for a tile, in four variants so neighbouring tiles differ.
+function TileArt({ variant, fg }: { variant: number; fg: string }) {
+  const v = variant % 4
+  return (
+    <svg aria-hidden="true" viewBox="60 0 160 120" className="absolute right-2 top-2 h-[46%] w-auto pointer-events-none" preserveAspectRatio="xMaxYMin meet">
+      {v === 0 && <><SunMark cx={168} cy={50} r={20} fill={fg} stroke={INK} /><polyline points={zigzag(92, 104, 5, 12, 10)} fill="none" stroke={INK} strokeWidth="5" strokeLinejoin="round" /></>}
+      {v === 1 && <><polyline points={zigzag(96, 30, 5, 22, 14)} fill="none" stroke={INK} strokeWidth="6" strokeLinejoin="round" /><path d={spiralPath(178, 74, 2.6, 9)} fill="none" stroke={fg} strokeWidth="4.5" strokeLinecap="round" /></>}
+      {v === 2 && <><polygon points="112,100 128,70 144,100" fill={fg} stroke={INK} strokeWidth="3" strokeLinejoin="round" /><polygon points="150,100 172,58 194,100" fill={fg} stroke={INK} strokeWidth="3" strokeLinejoin="round" /><g fill={INK}><rect x="200" y="20" width="6" height="40" rx="2" /><rect x="210" y="20" width="6" height="40" rx="2" /><rect x="190" y="20" width="6" height="40" rx="2" /></g></>}
+      {v === 3 && <><path d={spiralPath(172, 50, 2.6, 9)} fill="none" stroke={INK} strokeWidth="4.5" strokeLinecap="round" /><polyline points={zigzag(100, 106, 5, 20, 12)} fill="none" stroke={fg} strokeWidth="6" strokeLinejoin="round" /><polygon points="104,30 112,16 120,30" fill={fg} stroke={INK} strokeWidth="2.5" /></>}
+    </svg>
+  )
+}
+
+function WorldTile({ title, blurb, stat, color, ink, icon, glyph, variant, big, onClick, locked, lockLabel }: {
+  title: string; blurb: string; stat?: string; color: string; ink: string; icon?: string; glyph?: IcoName; variant: number; big?: boolean; onClick?: () => void; locked?: boolean; lockLabel?: string
+}) {
+  return (
+    <button
+      type="button"
+      onClick={locked ? undefined : onClick}
+      disabled={locked}
+      aria-label={locked ? `${title}: ${lockLabel}` : `Enter ${title}`}
+      className={`cc-tile relative overflow-hidden text-left rounded-3xl p-5 flex flex-col justify-between ${big ? "sm:col-span-2 min-h-[230px]" : "min-h-[200px]"} ${locked ? "cursor-not-allowed" : ""}`}
+      style={locked
+        ? { border: `3px dashed ${INK}`, background: "#fff", color: INK, boxShadow: "none" }
+        : { ...CHUNK, backgroundColor: color, backgroundImage: PATTERN, color: ink }}
+    >
+      {!locked && <TileArt variant={variant} fg={ink === "#fff" ? B.gold : B.cream} />}
+      <div className="relative z-10 flex items-center gap-2">
+        {(glyph || icon) && !locked && <span className="w-10 h-10 rounded-xl flex items-center justify-center flex-none" style={{ background: "#fff", color: INK, border: `2.5px solid ${INK}` }}>{glyph ? <Ico name={glyph} size={20} /> : <img src={icon} alt="" className="w-6 h-6 object-contain" />}</span>}
+        {stat && <span className="text-xs font-extrabold px-2.5 py-1 rounded-full" style={{ ...FN, background: "#fff", color: INK, border: `2px solid ${INK}` }}>{stat}</span>}
+        {locked && <span className="text-xs font-extrabold px-2.5 py-1 rounded-full" style={{ ...FN, border: `2px dashed ${INK}` }}>{lockLabel}</span>}
+      </div>
+      <div className="relative z-10 mt-6 max-w-[85%]">
+        <h3 className={`${big ? "text-4xl sm:text-6xl" : "text-3xl"} leading-none uppercase`} style={{ ...FH, ...(ink === "#fff" && !locked ? { textShadow: `3px 3px 0 ${INK}` } : {}) }}>{title}</h3>
+        <p className="text-sm font-semibold mt-2 opacity-90" style={{ ...FB }}>{blurb}</p>
+      </div>
+      {!locked && (
+        <span className="relative z-10 self-start mt-4 text-sm font-extrabold pl-4 pr-3 py-1.5 rounded-full inline-flex items-center gap-1.5" style={{ ...FB, background: INK, color: "#fff", border: "2.5px solid #fff" }}>Let's go <Ico name="back" size={15} className="rotate-180" /></span>
+      )}
+    </button>
+  )
+}
+
+function PortalHub({ meeting, firstName, canSeeAdmin, onEnter, onOpenAI, onOpenAdmin }: {
+  meeting: Meeting; firstName: string; canSeeAdmin: boolean; onEnter: (w: WorldId) => void; onOpenAI: () => void; onOpenAdmin: () => void
+}) {
+  const n = (v: string) => Math.max(0, parseInt(v) || 0)
+  const hubs = meeting.impactData.flatMap(c => c.hubs)
+  const community = hubs.reduce((a, h) => a + sumHub(h).total, 0)
+  const gc = n(meeting.gcCounters.oneOnOnesParents) + n(meeting.gcCounters.oneOnOnesChildren) + n(meeting.gcCounters.groupTherapy) + n(meeting.gcCounters.familyTherapy)
+  const reached = community + n(meeting.happySchoolsStudents) + n(meeting.beatMathare) + n(meeting.beatKibera) + gc
+  const depts = meeting.departments
+  const reported = depts.filter(d => htmlToPlain(d.update)).length
+  const missing = depts.find(d => !htmlToPlain(d.update))
+  const actions = depts.flatMap(d => d.actionItems || [])
+  const openActions = actions.filter(a => a.status !== "accomplished").length
+  const atRisk = depts.filter(d => d.sticker === "hazard").length + actions.filter(a => a.status === "hazard").length
+  const hubsFilled = hubs.filter(h => sumHub(h).total > 0).length
+  const urgent = meeting.announcements.filter(a => a.isUrgent).length
+
+  // The weekly cycle, worked out from the week's own data (nothing invented).
+  const steps = [
+    { label: "Updates in",     detail: `${reported}/${depts.length}`,  done: depts.length > 0 && reported === depts.length },
+    { label: "Numbers in",     detail: `${hubsFilled}/${hubs.length}`, done: hubs.length > 0 && hubsFilled === hubs.length },
+    { label: "Numbers locked", detail: meeting.numbersLocked ? "yes" : "not yet", done: meeting.numbersLocked },
+    { label: "Actions closed", detail: `${actions.length - openActions}/${actions.length}`, done: actions.length > 0 && openActions === 0 },
+  ]
+  const currentIdx = steps.findIndex(s => !s.done)
+
+  const d = new Date(meeting.date + "T00:00:00")
+  const dateLabel = isNaN(d.getTime()) ? meeting.date : d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" })
+  const pct = depts.length ? reported / depts.length : 0
+
+  return (
+    <div className="space-y-8">
+      {/* ── Hero ── */}
+      <section className="relative">
+
+        <div className="relative flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+          <div className="min-w-0">
+            <div className="flex flex-wrap gap-2 mb-3">
+              <span className="text-sm font-extrabold px-3.5 py-1 rounded-full" style={{ ...FN, background: B.gold, border: `2.5px solid ${INK}`, color: INK }}>{dateLabel}</span>
+              <span className="text-sm font-extrabold px-3.5 py-1 rounded-full" style={{ ...FN, border: `2.5px dashed ${INK}`, color: INK }}>Hi {firstName}!</span>
+            </div>
+            <h1 className="leading-[0.95] uppercase" style={{ ...FH, color: INK, fontSize: "clamp(60px, 10.5vw, 128px)" }}>
+              Week {meeting.weekNumber}{" "}
+              <MmmSticker />
+            </h1>
+            <p className="mt-4 text-base sm:text-lg font-bold" style={{ ...FB, color: INK }}>Let's move this week forward, one step at a time.</p>
+          </div>
+
+          {/* Ticket: how many departments have reported, with playful shapes tucked behind it */}
+          <div className="relative self-start lg:self-end mt-6 lg:mt-0">
+          <svg aria-hidden="true" viewBox="0 0 360 240" className="absolute -right-8 -top-8 w-[300px] sm:w-[360px] pointer-events-none">
+            <SunMark cx={300} cy={40} r={30} fill={B.red} stroke={INK} />
+            <polygon points="6,214 30,170 54,214" fill={B.teal} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+            <polygon points="58,214 74,184 90,214" fill={B.green} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+            <polyline points={zigzag(20, 26, 6, 18, 12)} fill="none" stroke={B.magenta} strokeWidth="6" strokeLinejoin="round" />
+            <path d={spiralPath(200, 206, 2.6, 9)} fill="none" stroke={B.red} strokeWidth="4.5" strokeLinecap="round" />
+          </svg>
+          <div className="relative rounded-2xl px-8 py-4 min-w-[270px]" style={{ ...CHUNK, backgroundColor: B.gold, backgroundImage: PATTERN, color: INK }}>
+            <span aria-hidden="true" className="absolute -left-[14px] top-1/2 -mt-3 w-6 h-6 rounded-full" style={{ background: B.cream, borderRight: `3px solid ${INK}` }} />
+            <span aria-hidden="true" className="absolute -right-[14px] top-1/2 -mt-3 w-6 h-6 rounded-full" style={{ background: B.cream, borderLeft: `3px solid ${INK}` }} />
+            <p className="text-sm font-semibold" style={{ ...FB }}>{missing ? <>Next up: <strong>{missing.name}</strong></> : <>All departments have reported</>}</p>
+            <p className="leading-none mt-1" style={{ ...FN, fontWeight: 800, fontSize: 54 }}>{reported}/{depts.length}</p>
+            <p className="text-xs font-bold mt-1" style={{ ...FB }}>departments reported</p>
+            <div className="h-2.5 rounded-full mt-2 overflow-hidden" style={{ background: "#fff", border: `2px solid ${INK}` }}>
+              <div className="h-full" style={{ width: `${Math.round(pct * 100)}%`, background: B.magenta, transition: "width .6s ease" }} />
+            </div>
+          </div>
+          </div>
+        </div>
+
+        {/* Stepper: the week's cycle */}
+        <ol className="relative mt-7 grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="This week's progress">
+          {steps.map((s, i) => {
+            const current = i === currentIdx
+            return (
+              <li key={s.label} className="flex items-center gap-3 rounded-full px-4 py-3 min-h-[54px]" style={{ border: `3px solid ${INK}`, background: current ? B.teal : s.done ? "#EDE9F6" : "#fff", color: INK, boxShadow: current ? `5px 5px 0 ${INK}` : "none" }} aria-current={current ? "step" : undefined}>
+                <span className="w-7 h-7 rounded-full flex items-center justify-center flex-none text-sm font-extrabold" style={{ border: `2.5px solid ${INK}`, background: "#fff" }}>{s.done ? "✓" : i + 1}</span>
+                <span className="flex-1 font-extrabold text-sm sm:text-base leading-tight" style={{ ...FB }}>{s.label}</span>
+                <span className="hidden sm:inline text-xs font-bold opacity-70" style={{ ...FN }}>{s.detail}</span>
+              </li>
+            )
+          })}
+        </ol>
+      </section>
+
+      <div style={{ borderTop: `3px solid ${INK}` }} />
+
+      {/* ── Worlds ── */}
+      <section>
+        <div className="flex items-end justify-between gap-3 mb-4">
+          <h2 className="text-4xl uppercase" style={{ ...FH, color: INK }}>Start here</h2>
+          <span className="text-sm font-bold" style={{ ...FB, color: INK }}>{reached.toLocaleString()} people reached this week</span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <WorldTile big variant={0} {...WORLD_META.announcements} stat={`${meeting.announcements.length} posted${urgent ? ` · ${urgent} urgent` : ""}`} onClick={() => onEnter("announcements")} />
+          <WorldTile variant={1} {...WORLD_META.staffing} stat={`${meeting.staffing.entrants.length} joined · ${meeting.staffing.onLeave.length} on leave`} onClick={() => onEnter("staffing")} />
+          <WorldTile variant={2} {...WORLD_META.departments} stat={`${reported}/${depts.length} reported${atRisk ? ` · ${atRisk} at risk` : ""}`} onClick={() => onEnter("departments")} />
+          <WorldTile variant={3} {...WORLD_META.numbers} stat={`${reached.toLocaleString()} reached`} onClick={() => onEnter("numbers")} />
+          <WorldTile variant={0} {...WORLD_META.chat} stat={`${meeting.chatMessages.length} message${meeting.chatMessages.length === 1 ? "" : "s"}`} onClick={() => onEnter("chat")} />
+          <WorldTile variant={1} {...WORLD_META.activity} stat={`${(meeting.activityLog || []).length} update${(meeting.activityLog || []).length === 1 ? "" : "s"}`} onClick={() => onEnter("activity")} />
+          <WorldTile variant={2} title="AI Assistant" color={B.teal} ink={INK} icon={lightbulbIcon} glyph="spark" blurb="Summaries, agendas, donor emails. Fast." stat="10 helpers" onClick={onOpenAI} />
+          {canSeeAdmin && <WorldTile variant={3} title="Admin" color={B.indigo} ink="#fff" icon={heartIcon} glyph="shield" blurb="Week logs, stickers, history, CSV export." stat="Admins only" onClick={onOpenAdmin} />}
+        </div>
+
+        <h2 className="text-3xl mt-10 mb-4 uppercase" style={{ ...FH, color: INK }}>Coming soon</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <WorldTile locked lockLabel="Coming soon" variant={0} title="KPIs" color="#fff" ink={INK} blurb="Targets, owners and progress." />
+          <WorldTile locked lockLabel="Coming soon" variant={1} title="Weekly Reports" color="#fff" ink={INK} blurb="Saved, approved weekly reports." />
+          <WorldTile locked lockLabel="Coming soon" variant={2} title="Gantt Timeline" color="#fff" ink={INK} blurb="Projects and deadlines on a timeline." />
+        </div>
+      </section>
+    </div>
+  )
+}
+
+function WorldBanner({ world, onBack }: { world: Exclude<WorldId, "hub">; onBack: () => void }) {
+  const m = WORLD_META[world]
+  return (
+    <div className="relative overflow-hidden rounded-3xl p-6 mb-7 flex items-center gap-4 flex-wrap" style={{ ...CHUNK, backgroundColor: m.color, backgroundImage: PATTERN, color: m.ink }}>
+      <TileArt variant={world.length} fg={m.ink === "#fff" ? B.gold : B.cream} />
+      <button type="button" onClick={onBack} className="cc-tile relative z-10 text-sm font-extrabold pl-3 pr-4 py-2 rounded-full inline-flex items-center gap-1.5" style={{ ...FB, background: "#fff", color: INK, border: `2.5px solid ${INK}`, boxShadow: `3px 3px 0 ${INK}` }}><Ico name="hub" size={16} /> Home</button>
+      <span className="relative z-10 w-12 h-12 rounded-2xl flex items-center justify-center flex-none" style={{ background: "#fff", color: INK, border: `2.5px solid ${INK}` }}><Ico name={m.glyph} size={24} /></span>
+      <div className="relative z-10 min-w-0">
+        <h1 className="text-4xl sm:text-5xl leading-none uppercase" style={{ ...FH, ...(m.ink === "#fff" ? { textShadow: `3px 3px 0 ${INK}` } : {}) }}>{m.title}</h1>
+        <p className="text-sm font-bold mt-1.5" style={{ ...FB }}>{m.blurb}</p>
+      </div>
     </div>
   )
 }
@@ -2144,13 +2698,33 @@ export default function ChezaChezaApp() {
   const [otpSent, setOtpSent] = useState(false)
   const [otpCode, setOtpCode] = useState("")
   const userEmail = session?.user?.email || ""
+  const userEmailRef = useRef("")
+  userEmailRef.current = userEmail
   const isEmailVerified = !!session
   const [emailError, setEmailError] = useState("")
   const [viewMode, setViewMode] = useState("team")
+  // Which "world" of the portal you are in. "hub" is the home screen of tiles.
+  const [world, setWorld] = useState<WorldId>("hub")
+  function enterWorld(w: WorldId) { setViewMode("team"); setWorld(w); try { window.scrollTo({ top: 0 }) } catch { } }
+  // Your role from the profiles table: "admin", "lead" or "staff".
+  // "legacy" = roles aren't set up in the database yet, so the old shared
+  // password screen still guards the Admin view (nothing breaks either way).
+  const [myRole, setMyRole] = useState<"loading" | "admin" | "lead" | "staff" | "legacy">("loading")
+  const [myFullName, setMyFullName] = useState("")
+  const canSeeAdmin = myRole === "admin" || myRole === "legacy"
   const [toastMessage, setToastMessage] = useState<string | null>(null)
   const [isCheckedIn, setIsCheckedIn] = useState(false)
   const [syncStatus, setSyncStatus] = useState("Connecting to shared workspace...")
   const [liveUsers, setLiveUsers] = useState(1)
+  const [livePeople, setLivePeople] = useState<string[]>([])
+  const [savedPulse, setSavedPulse] = useState(0)
+  const [showSaved, setShowSaved] = useState(false)
+  useEffect(() => {
+    if (!savedPulse) return
+    setShowSaved(true)
+    const t = setTimeout(() => setShowSaved(false), 1800)
+    return () => clearTimeout(t)
+  }, [savedPulse])
   const [showAI, setShowAI] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
   const [pullOffset, setPullOffset] = useState(0)
@@ -2169,7 +2743,11 @@ export default function ChezaChezaApp() {
   // from something a teammate changed — this is what makes co-working non-destructive.
   const baseRootRef = useRef<Root | null>(null)
 
-  const showSuccessToast = useCallback((msg: string) => setToastMessage(msg), [])
+  // Routine typing confirmations flash a small "Saved ✓" sign instead of a pop-up.
+  const showSuccessToast = useCallback((msg: string) => {
+    if (QUIET_TOAST_RE.test(msg)) { setSavedPulse(Date.now()); return }
+    setToastMessage(msg)
+  }, [])
   const hasReconciledAfterAuth = useRef(false)
 
   // Which week YOU are viewing is a per-device choice. Whenever we apply a state
@@ -2179,7 +2757,23 @@ export default function ChezaChezaApp() {
   function withLocalActive(incoming: Root): Root {
     const current = latestRootRef.current?.activeMeetingId
     const stillValid = !!current && incoming.meetings.some(m => m.id === current && !m.deleted)
-    return stillValid ? { ...incoming, activeMeetingId: current as string } : incoming
+    const withActive = stillValid ? { ...incoming, activeMeetingId: current as string } : incoming
+    // Which department cards are open or closed is also YOUR view only: keep it,
+    // so a teammate collapsing a card never collapses it on your screen.
+    const localMeetings = latestRootRef.current?.meetings
+    if (!localMeetings) return withActive
+    const openState = new Map<string, boolean>()
+    localMeetings.forEach(m => m.departments.forEach(d => openState.set(m.id + "|" + d.id, d.expanded)))
+    return {
+      ...withActive,
+      meetings: withActive.meetings.map(m => ({
+        ...m,
+        departments: m.departments.map(d => {
+          const k = m.id + "|" + d.id
+          return openState.has(k) ? { ...d, expanded: openState.get(k) as boolean } : d
+        }),
+      })),
+    }
   }
 
   async function reconcileWithServer(local: Root) {
@@ -2249,6 +2843,33 @@ export default function ChezaChezaApp() {
   }
 
   useEffect(() => { latestRootRef.current = root }, [root])
+
+  // Look up your role once you're signed in.
+  useEffect(() => {
+    const uidNow = session?.user?.id
+    if (!uidNow) { setMyRole("loading"); setMyFullName(""); return }
+    let cancelled = false
+    supabase.from("profiles").select("role, full_name").eq("id", uidNow).maybeSingle().then(({ data, error }) => {
+      if (cancelled) return
+      if (error) { setMyRole("legacy"); return }
+      const r = (data as any)?.role
+      setMyRole(r === "admin" || r === "lead" ? r : "staff")
+      setMyFullName((data as any)?.full_name || "")
+    }, () => { if (!cancelled) setMyRole("legacy") })
+    return () => { cancelled = true }
+  }, [session?.user?.id])
+
+  // If someone isn't allowed in Admin, keep them on the Team view.
+  useEffect(() => {
+    if (viewMode === "admin" && myRole !== "loading" && !canSeeAdmin) setViewMode("team")
+  }, [viewMode, myRole, canSeeAdmin])
+
+  // The live channel connects before sign-in finishes, so tell it who you are
+  // once your email is known (this is what lets teammates see your face).
+  useEffect(() => {
+    if (!userEmail || !channelRef.current) return
+    channelRef.current.track({ session: SESSION_ID, user: userEmail, joinedAt: new Date().toISOString() }).catch(() => { })
+  }, [userEmail])
 
   // Poll every 12s as a safety net for realtime events missed across devices.
   useEffect(() => {
@@ -2385,8 +3006,11 @@ export default function ChezaChezaApp() {
         }
       })
       .on("presence", { event: "sync" }, () => {
-        const state = channel.presenceState()
+        const state = channel.presenceState() as Record<string, { user?: string }[]>
         setLiveUsers(Object.keys(state).length)
+        const people = new Set<string>()
+        Object.values(state).forEach(list => (list || []).forEach(p => { if (p?.user && p.user !== "anonymous") people.add(p.user) }))
+        setLivePeople(Array.from(people))
       })
       .on("presence", { event: "join" }, () => {
         setSyncStatus("A teammate joined the workspace")
@@ -2394,7 +3018,7 @@ export default function ChezaChezaApp() {
       })
       .subscribe(async (status) => {
         if (status === "SUBSCRIBED") {
-          await channel.track({ session: SESSION_ID, user: userEmail || "anonymous", joinedAt: new Date().toISOString() })
+          await channel.track({ session: SESSION_ID, user: userEmailRef.current || "anonymous", joinedAt: new Date().toISOString() })
           setSyncStatus("Connected. Live co-working active")
         }
       })
@@ -2482,7 +3106,7 @@ export default function ChezaChezaApp() {
           // without re-triggering a competing save from this state change.
           isApplyingRemote.current = true
           setRoot(merged)
-          setSyncStatus("Merged a teammate's changes — saving the combined version…")
+          setSyncStatus("Merged a teammate's changes. Saving the combined version…")
           // loop continues and re-attempts the conditional save of `merged`
         }
       } finally {
@@ -2534,8 +3158,13 @@ export default function ChezaChezaApp() {
     }
   }
 
-  function updateActiveMeeting(updates: Partial<Meeting>) {
+  function updateActiveMeeting(updates: Partial<Meeting>, opts?: { viewOnly?: boolean }) {
     if (!root || !activeMeeting) return
+    if (opts?.viewOnly) {
+      // Opening/closing cards: no Activity Log entry and no "last edited by" stamp.
+      setRoot({ ...root, meetings: root.meetings.map(m => m.id === activeMeeting.id ? { ...m, ...updates } : m) })
+      return
+    }
     let finalUpdates = updates
     // Record an audit-trail entry (name + what + time) for meaningful edits.
     // Rapid same-user/same-area edits within 45s collapse into one entry so the
@@ -2595,141 +3224,170 @@ export default function ChezaChezaApp() {
   }
 
   return (
-    <div className="min-h-screen pb-20 relative" style={{ ...FB, background: B.cream }}>
+    <div className="cc-app min-h-screen pb-20 relative" style={{ ...FB, background: B.cream }}>
       <style>{FONT_IMPORT}</style>
       {(pullOffset > 0 || refreshing) && isEmailVerified && (
         <div
           className="fixed top-0 left-0 right-0 z-40 flex items-center justify-center pointer-events-none transition-all"
           style={{ height: refreshing ? 44 : pullOffset, opacity: Math.min((refreshing ? 44 : pullOffset) / 40, 1) }}
         >
-          <span className={`text-xl ${refreshing || pullOffset > 70 ? "animate-spin" : ""}`} style={{ color: B.teal }}>🔄</span>
+          <span className={`inline-flex ${refreshing || pullOffset > 70 ? "animate-spin" : ""}`} style={{ color: B.indigo }}><Ico name="refresh" size={22} /></span>
         </div>
       )}
       {toastMessage && <SuccessToast message={toastMessage} onClose={() => setToastMessage(null)} />}
       {showAI && <AISummaryPanel meeting={activeMeeting} root={root} currentUser={userEmail} onClose={() => setShowAI(false)} />}
 
       {!isEmailVerified ? (
-        <div className="min-h-screen flex flex-col items-center justify-center px-4 py-12 relative overflow-hidden" style={{ background: B.cream }}>
-          <div className="absolute top-0 left-0 right-0 h-2 flex">
-            <div className="flex-1" style={{ background: B.gold }} />
-            <div className="flex-1" style={{ background: B.teal }} />
-            <div className="flex-1" style={{ background: B.magenta }} />
-            <div className="flex-1" style={{ background: B.green }} />
-            <div className="flex-1" style={{ background: B.gold }} />
-            <div className="flex-1" style={{ background: B.red }} />
-          </div>
-
-          <div className="absolute top-16 right-0 w-64 h-64 rounded-full opacity-15" style={{ background: B.teal }} />
-          <div className="absolute bottom-8 left-0 w-48 h-48 rounded-full opacity-15" style={{ background: B.magenta }} />
-          <div className="absolute bottom-24 right-8 w-24 h-24 rounded-full opacity-20" style={{ background: B.gold }} />
-
-          <div className="bg-white p-8 sm:p-10 rounded-3xl shadow-2xl max-w-md w-full text-center relative z-10 space-y-6">
-            <div className="flex flex-col items-center gap-3">
-              <img src={logoImg} alt="ChezaCheza Dance Foundation" className="h-14 w-auto object-contain" />
-              <h1 className="text-3xl leading-tight" style={{ ...FH, color: B.magenta }}>ChezaCheza Dance Foundation</h1>
-              <span className="inline-block px-4 py-1.5 rounded-full text-xs font-bold text-white uppercase tracking-widest" style={{ background: B.teal, ...FH }}>MMM Internal Workspace Portal</span>
+        <div className="min-h-screen relative overflow-hidden flex items-center" style={{ background: B.cream }}>
+          <PortalBackdrop />
+          <div className="relative z-10 w-full max-w-6xl mx-auto px-5 py-12 grid lg:grid-cols-[1.15fr_1fr] gap-10 items-center">
+            {/* Big welcome, in the same voice as the hub */}
+            <div className="text-center lg:text-left">
+              <div className="flex flex-wrap gap-2 justify-center lg:justify-start mb-4">
+                <span className="text-sm font-extrabold px-3.5 py-1 rounded-full" style={{ ...FN, background: "#fff", border: `2.5px solid ${INK}`, color: INK }}>ChezaCheza Dance Foundation</span>
+                <span className="text-sm font-extrabold px-3.5 py-1 rounded-full" style={{ ...FN, border: `2.5px dashed ${INK}`, color: INK }}>Team only</span>
+              </div>
+              <h1 className="leading-[0.95] uppercase" style={{ ...FH, color: INK, fontSize: "clamp(54px, 8.5vw, 108px)" }}>
+                Welcome to <MmmSticker />
+              </h1>
+              <p className="mt-6 text-xl font-bold max-w-md mx-auto lg:mx-0" style={{ ...FB, color: INK }}>Updates. Numbers. Announcements. Chat.</p>
+              <p className="mt-1 text-base font-semibold max-w-md mx-auto lg:mx-0" style={{ ...FB, color: INK }}>One space for the whole team.</p>
             </div>
+
+            {/* Sign-in card */}
+            <div className="cc-pop relative bg-white rounded-3xl p-7 sm:p-9 w-full max-w-md mx-auto space-y-6" style={{ ...CHUNK, boxShadow: `10px 10px 0 ${INK}` }}>
+              <div className="flex items-center gap-4">
+                <div className="w-full">
+                  <img src={logoImg} alt="ChezaCheza Dance Foundation" className="h-12 w-auto object-contain" />
+                  <h2 className="text-3xl leading-none uppercase mt-4" style={{ ...FH, color: INK }}>{otpSent ? "Check your email" : "Sign in"}</h2>
+                </div>
+              </div>
 
             {!otpSent ? (
               <form onSubmit={handleSendCode} className="space-y-4 text-left">
                 <div>
-                  <label className="block text-xs font-bold mb-1" style={{ color: B.indigo }}>Organization Email</label>
-                  <input type="email" placeholder="name@chezachezadance.org" className="w-full text-sm border-2 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:outline-none font-medium transition-colors" style={{ borderColor: "#e4e2f4" }} onFocus={e => e.target.style.borderColor = B.teal} onBlur={e => e.target.style.borderColor = "#e4e2f4"} value={loginEmail} onChange={e => setLoginEmail(e.target.value)} />
+                  <label className="block text-sm font-extrabold mb-1.5" style={{ ...FB, color: INK }}>Your work email</label>
+                  <input type="email" autoFocus autoComplete="email" placeholder="name@chezachezadance.org" className="w-full text-base rounded-2xl px-4 py-3 bg-white text-gray-900 focus:outline-none font-semibold transition-shadow" style={{ border: `3px solid ${INK}` }} onFocus={e => e.target.style.boxShadow = `4px 4px 0 ${B.teal}`} onBlur={e => e.target.style.boxShadow = "none"} value={loginEmail} onChange={e => setLoginEmail(e.target.value)} />
                 </div>
-                {emailError && <div className="border p-2.5 rounded-xl text-xs font-semibold flex items-center gap-2" style={{ background: "#fff0ee", borderColor: B.red, color: B.red }}><span>⚠</span> {emailError}</div>}
-                <button type="submit" disabled={authLoading} className="w-full text-white font-bold rounded-full py-3 text-sm tracking-wider uppercase transition-all shadow-md hover:brightness-105 disabled:opacity-50" style={{ background: B.magenta, ...FH }}>{authLoading ? "Sending Code..." : "Send Login Code"}</button>
+                {emailError && <div className="p-3 rounded-2xl text-sm font-bold flex items-center gap-2" style={{ background: "#fff0ee", border: `3px solid ${B.red}`, color: B.red }}><Ico name="alert" size={18} /> {emailError}</div>}
+                <button type="submit" disabled={authLoading} className="cc-tile w-full text-white rounded-full py-3.5 text-lg tracking-wide disabled:opacity-50" style={{ ...CHUNK, boxShadow: `5px 5px 0 ${INK}`, background: B.magenta, ...FH }}>{authLoading ? "Sending Code..." : "Send Login Code"}</button>
               </form>
             ) : (
               <form onSubmit={handleVerifyCode} className="space-y-4 text-left">
                 <div>
-                  <label className="block text-xs font-bold mb-1" style={{ color: B.indigo }}>6-Digit Code</label>
-                  <p className="text-[11px] text-gray-400 mb-2">Sent to {loginEmail.trim().toLowerCase()}. Check your inbox (and spam folder).</p>
-                  <input type="text" inputMode="numeric" autoComplete="one-time-code" placeholder="123456" maxLength={6} className="w-full text-lg tracking-[0.4em] text-center border-2 rounded-xl px-4 py-2.5 bg-white text-gray-900 focus:outline-none font-bold transition-colors" style={{ borderColor: "#e4e2f4" }} onFocus={e => e.target.style.borderColor = B.teal} onBlur={e => e.target.style.borderColor = "#e4e2f4"} value={otpCode} onChange={e => setOtpCode(e.target.value.replace(/\D/g, ""))} />
+                  <label className="block text-sm font-extrabold mb-1" style={{ ...FB, color: INK }}>Your 6-digit code</label>
+                  <p className="text-xs font-medium mb-3" style={{ color: "#6b6790" }}>Sent to {loginEmail.trim().toLowerCase()}. Check your inbox (and spam folder).</p>
+                  <OtpBoxes value={otpCode} onChange={setOtpCode} disabled={authLoading} />
                 </div>
-                {emailError && <div className="border p-2.5 rounded-xl text-xs font-semibold flex items-center gap-2" style={{ background: "#fff0ee", borderColor: B.red, color: B.red }}><span>⚠</span> {emailError}</div>}
-                <button type="submit" disabled={authLoading || otpCode.length < 6} className="w-full text-white font-bold rounded-full py-3 text-sm tracking-wider uppercase transition-all shadow-md hover:brightness-105 disabled:opacity-50" style={{ background: B.magenta, ...FH }}>{authLoading ? "Verifying..." : "Enter Workspace"}</button>
-                <button type="button" onClick={() => { setOtpSent(false); setOtpCode(""); setEmailError("") }} className="w-full text-xs font-medium text-gray-400 hover:text-gray-600">Use a different email</button>
+                {emailError && <div className="p-3 rounded-2xl text-sm font-bold flex items-center gap-2" style={{ background: "#fff0ee", border: `3px solid ${B.red}`, color: B.red }}><Ico name="alert" size={18} /> {emailError}</div>}
+                <button type="submit" disabled={authLoading || otpCode.length < 6} className="cc-tile w-full text-white rounded-full py-3.5 text-lg tracking-wide disabled:opacity-50" style={{ ...CHUNK, boxShadow: `5px 5px 0 ${INK}`, background: B.magenta, ...FH }}>{authLoading ? "Verifying..." : "Enter Workspace"}</button>
+                <button type="button" onClick={() => { setOtpSent(false); setOtpCode(""); setEmailError("") }} className="w-full text-sm font-bold underline underline-offset-4" style={{ color: INK }}>Use a different email</button>
               </form>
             )}
 
-            <p className="text-[11px] text-gray-400" style={{ ...FB }}>Restricted to @chezachezadance.org addresses.</p>
-          </div>
 
-          <div className="absolute bottom-0 left-0 right-0 h-1.5 flex">
-            <div className="flex-1" style={{ background: B.red }} />
-            <div className="flex-1" style={{ background: B.gold }} />
-            <div className="flex-1" style={{ background: B.green }} />
-            <div className="flex-1" style={{ background: B.magenta }} />
-            <div className="flex-1" style={{ background: B.teal }} />
-            <div className="flex-1" style={{ background: B.gold }} />
+              <p className="text-xs font-semibold" style={{ ...FB, color: "#6b6790" }}>Restricted to @chezachezadance.org addresses.</p>
+            </div>
           </div>
         </div>
       ) : !isCheckedIn ? (
         <GreetingScreen userName={userEmail} onCheckIn={() => setIsCheckedIn(true)} />
       ) : (
         <>
-          <header className="bg-white border-b sticky top-0 z-20 shadow-sm" style={{ borderColor: "#e4e2f4" }}>
-            <div className="h-1.5 flex">
-              <div className="flex-1" style={{ background: B.gold }} />
-              <div className="flex-1" style={{ background: B.teal }} />
-              <div className="flex-1" style={{ background: B.magenta }} />
-              <div className="flex-1" style={{ background: B.green }} />
-              <div className="flex-1" style={{ background: B.indigo }} />
-              <div className="flex-1" style={{ background: B.red }} />
-            </div>
-            <div className="max-w-5xl mx-auto px-4 py-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-gray-100">
-                <div className="flex items-center gap-3">
-                  <img src={logoImg} alt="ChezaCheza" className="h-8 w-auto object-contain" />
-                  <div>
-                    <h1 className="text-2xl tracking-wide" style={{ ...FH, color: B.magenta }}>ChezaCheza Dance Foundation</h1>
-                    <span className="text-xs text-gray-500 font-medium flex items-center gap-1.5">
+          <header className="relative sm:sticky sm:top-0 z-20" style={{ background: B.cream, borderBottom: `3px solid ${B.indigo}` }}>
+            <div className="max-w-6xl mx-auto px-4 py-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3" style={{ borderBottom: `2px dashed ${B.indigo}33` }}>
+                <div className="flex items-center gap-3 min-w-0">
+                  <img src={logoImg} alt="ChezaCheza" className="h-9 sm:h-10 w-auto object-contain" />
+                  <span className="text-[22px] leading-none flex-none"><MmmSticker tilt={-4} /></span>
+                  <div className="min-w-0 ml-1">
+                    <h1 className="text-lg leading-none uppercase" style={{ ...FH, color: B.indigo }}>Workspace</h1>
+                    <span className="text-xs text-gray-600 font-semibold flex items-center gap-1.5 mt-1">
                       <Avatar email={userEmail} size={18} />
-                      Logged in as: <strong className="text-indigo-900">{userEmail}</strong>
+                      <strong className="truncate" style={{ color: B.indigo }}>{myFullName || userEmail}</strong>{myRole === "admin" && <span className="ml-1 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full" style={{ background: B.gold, color: B.indigo, border: `1.5px solid ${B.indigo}` }}>Admin</span>}
                     </span>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={async () => { setRefreshing(true); await reconcileWithServer(root); showSuccessToast("Pulled the latest from the shared workspace."); setRefreshing(false) }}
-                    disabled={refreshing}
-                    className="w-7 h-7 rounded-full flex items-center justify-center text-white hover:brightness-105 transition-all shadow-sm disabled:opacity-60"
-                    style={{ background: B.teal }}
-                    title="Refresh: pull the latest saved data"
+                <div className="flex items-center gap-2 flex-wrap">
+                  <IcoButton name="refresh" label="Refresh: pull the latest saved data" bg={B.teal} spin={refreshing} disabled={refreshing}
+                    onClick={async () => { setRefreshing(true); await reconcileWithServer(root); showSuccessToast("Pulled the latest from the shared workspace."); setRefreshing(false) }} />
+                  <IcoButton name="spark" label="AI Assistant" bg={B.gold} onClick={() => setShowAI(true)} />
+                  <div
+                    className="h-10 flex items-center gap-1.5 pl-1.5 pr-2.5 rounded-xl bg-white"
+                    style={{ border: `2.5px solid ${B.indigo}` }}
+                    title={livePeople.length > 0 ? `Here now: ${livePeople.map(firstNameOf).join(", ")}` : "Number of people currently editing"}
                   >
-                    <span className={refreshing ? "animate-spin inline-block" : ""}>🔄</span>
-                  </button>
-                  <button onClick={() => setShowAI(true)} className="w-7 h-7 rounded-full flex items-center justify-center text-white hover:brightness-105 transition-all shadow-sm" style={{ background: B.red }} title="AI Assistant">✨</button>
-                  <span className="text-[11px] font-bold text-emerald-600 flex items-center gap-1 px-2 py-1 bg-emerald-50 rounded-lg" title="Number of people currently editing">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /> {liveUsers} {liveUsers === 1 ? "person" : "people"} editing
-                  </span>
-                  <button onClick={() => setViewMode(viewMode === "admin" ? "team" : "admin")} className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg border transition-all hover:scale-105" style={{ background: viewMode === "admin" ? B.indigo : "white", color: viewMode === "admin" ? "white" : B.indigo, borderColor: B.indigo }} title="Admin Panel Access">🔑 Admin</button>
-                  <select className="text-xs border rounded-lg font-bold px-2.5 py-1.5 cursor-pointer bg-white text-indigo-950 border-gray-300" value={viewMode} onChange={e => setViewMode(e.target.value)}>
-                    <option value="team">👥 Team Editor View</option>
-                    <option value="admin">🛡️ Executive Admin View</option>
-                  </select>
-                  <button onClick={async () => { await supabase.auth.signOut(); try { sessionStorage.removeItem(MOOD_KEY) } catch { } setIsCheckedIn(false); setLoginEmail(""); setOtpSent(false); setOtpCode("") }} className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-500 hover:text-red-600 transition-colors" title="Log Out">🚪</button>
+                    {livePeople.length > 0 ? (
+                      <div className="flex -space-x-2">
+                        {livePeople.slice(0, 4).map(email => (
+                          <div key={email} className="rounded-full ring-2 ring-white"><Avatar email={email} size={22} /></div>
+                        ))}
+                        {livePeople.length > 4 && (
+                          <div className="w-[22px] h-[22px] rounded-full ring-2 ring-white bg-gray-200 text-gray-600 text-[9px] font-bold flex items-center justify-center">+{livePeople.length - 4}</div>
+                        )}
+                      </div>
+                    ) : (
+                      <span className="w-2 h-2 ml-1 rounded-full bg-emerald-500 animate-pulse" />
+                    )}
+                    <span className="text-[11px] font-extrabold" style={{ color: B.indigo }}>{Math.max(liveUsers, livePeople.length)} here</span>
+                  </div>
+                  {canSeeAdmin && <IcoButton name={viewMode === "admin" ? "people" : "shield"} label={viewMode === "admin" ? "Go back to the Team Editor view" : "Open the Executive Admin view"} bg={viewMode === "admin" ? B.indigo : "#fff"} color={viewMode === "admin" ? "#fff" : B.indigo} onClick={() => setViewMode(viewMode === "admin" ? "team" : "admin")}>
+                    <span className="pr-0.5">{viewMode === "admin" ? "Team View" : "Admin"}</span>
+                  </IcoButton>}
+                  <IcoButton name="logout" label="Log Out" onClick={async () => { await supabase.auth.signOut(); try { sessionStorage.removeItem(MOOD_KEY) } catch { } setIsCheckedIn(false); setLoginEmail(""); setOtpSent(false); setOtpCode("") }} />
                 </div>
               </div>
 
               <div className="flex items-center justify-between pt-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Active Log:</span>
-                  <select className="text-xs font-bold text-white border-0 rounded-full px-3 py-1 cursor-pointer" style={{ background: B.teal }} value={activeMeeting.id} onChange={e => setRoot({ ...root, activeMeetingId: e.target.value })}>
+                  <span className="text-sm uppercase" style={{ ...FH, color: B.indigo }}>Active log</span>
+                  <select className="text-xs font-extrabold rounded-full px-3 py-1.5 cursor-pointer" style={{ background: B.gold, color: B.indigo }} value={activeMeeting.id} onChange={e => setRoot({ ...root, activeMeetingId: e.target.value })}>
                     {liveMeetings.map(m => <option key={m.id} value={m.id}>Week {m.weekNumber} Log ({m.date})</option>)}
                   </select>
                 </div>
-                <span className="text-[11px] font-semibold text-indigo-600 flex items-center gap-1.5" style={{ ...FB }}>
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  {syncStatus}
+                <span className="text-[11px] font-bold flex items-center gap-1.5" style={{ ...FB, color: B.indigo }}>
+                  {showSaved ? (
+                    <span className="cc-pop px-2.5 py-0.5 rounded-full font-extrabold inline-flex items-center gap-1" style={{ background: B.green, color: B.indigo, border: `2px solid ${B.indigo}` }}><Ico name="check" size={12} stroke={3.2} /> Saved</span>
+                  ) : (
+                    /(unavailable|issue)/i.test(syncStatus) ? (
+                      <span className="px-2.5 py-0.5 rounded-full font-extrabold inline-flex items-center gap-1" style={{ background: B.gold, color: B.indigo, border: `2px solid ${B.indigo}` }}><Ico name="alert" size={12} stroke={3} /> {syncStatus}</span>
+                    ) : null
+                  )}
                 </span>
               </div>
+
+              <nav className="cc-chips flex items-center gap-2 pt-3 pb-1 overflow-x-auto" aria-label="Worlds">
+                {([
+                  { id: "hub",           label: "Home",          color: B.teal,    glyph: "hub" },
+                  { id: "announcements", label: "Announcements", color: B.gold,    glyph: "megaphone" },
+                  { id: "staffing",      label: "Staffing",      color: B.red,     glyph: "people" },
+                  { id: "departments",   label: "Departments",   color: B.indigo,  glyph: "layers" },
+                  { id: "numbers",       label: "Numbers",       color: B.magenta, glyph: "chart" },
+                  { id: "chat",          label: "Chat",          color: B.green,   glyph: "chat" },
+                  { id: "activity",      label: "Activity",      color: B.gold,    glyph: "pulse" },
+                ] as { id: WorldId; label: string; color: string; glyph: IcoName }[]).map(chip => {
+                  const on = viewMode !== "admin" && world === chip.id
+                  return (
+                    <button
+                      key={chip.id}
+                      type="button"
+                      onClick={() => enterWorld(chip.id)}
+                      aria-current={on ? "page" : undefined}
+                      className="flex-none flex items-center gap-1.5 text-xs font-extrabold pl-2 pr-3.5 py-1.5 rounded-full transition-all hover:-translate-y-0.5"
+                      style={{ border: `2.5px solid ${B.indigo}`, background: on ? B.indigo : "#fff", color: on ? "#fff" : B.indigo, boxShadow: on ? `3px 3px 0 ${B.gold}` : "none", ...FB }}
+                    >
+                      <span className="w-6 h-6 rounded-full flex items-center justify-center" style={{ background: chip.color, color: [B.indigo, B.magenta, B.red].includes(chip.color) ? "#fff" : B.indigo, border: `1.5px solid ${on ? "#fff" : B.indigo}` }}><Ico name={chip.glyph} size={13} stroke={2.6} /></span>
+                      {chip.label}
+                    </button>
+                  )
+                })}
+              </nav>
             </div>
           </header>
 
-          <main className="max-w-5xl mx-auto px-4 py-6">
-            {viewMode === "admin" ? (
+          <main className={`${viewMode !== "admin" && world === "hub" ? "max-w-6xl" : "max-w-5xl"} mx-auto px-4 py-8`}>
+            {viewMode === "admin" && canSeeAdmin ? (
               <EnhancedAdminPanel
                 meeting={activeMeeting}
                 onUpdateMeeting={updateActiveMeeting}
@@ -2743,29 +3401,43 @@ export default function ChezaChezaApp() {
                 liveMeetings={liveMeetings}
                 binnedMeetings={binnedMeetings}
                 onToggleNumbersLock={toggleNumbersLock}
+                isNamedAdmin={myRole === "admin"}
               />
             ) : (
               <>
-                <MainCounterSection meeting={activeMeeting} impactData={activeMeeting.impactData} />
+                {world === "hub" && (
+                  <PortalHub
+                    meeting={activeMeeting}
+                    firstName={(myFullName || "").split(" ")[0] || firstNameOf(userEmail)}
+                    canSeeAdmin={canSeeAdmin}
+                    onEnter={enterWorld}
+                    onOpenAI={() => setShowAI(true)}
+                    onOpenAdmin={() => { setViewMode("admin"); try { window.scrollTo({ top: 0 }) } catch { } }}
+                  />
+                )}
+                {world !== "hub" && <WorldBanner world={world} onBack={() => enterWorld("hub")} />}
 
-                <AnnouncementsSection announcements={activeMeeting.announcements} onChange={announcements => updateActiveMeeting({ announcements })} currentUser={userEmail} triggerToast={showSuccessToast} />
+                {world === "numbers" && <MainCounterSection meeting={activeMeeting} impactData={activeMeeting.impactData} />}
 
-                <ActivityLogSection activityLog={activeMeeting.activityLog || []} />
+                {world === "announcements" && <AnnouncementsSection announcements={activeMeeting.announcements} onChange={announcements => updateActiveMeeting({ announcements })} currentUser={userEmail} triggerToast={showSuccessToast} />}
 
-                <TeamChatSection messages={activeMeeting.chatMessages} onChange={chatMessages => updateActiveMeeting({ chatMessages })} currentUser={userEmail} triggerToast={showSuccessToast} />
+                {world === "activity" && <ActivityLogSection activityLog={activeMeeting.activityLog || []} />}
 
-                <StaffingSection staffing={activeMeeting.staffing} onChange={staffing => updateActiveMeeting({ staffing })} triggerToast={showSuccessToast} />
+                {world === "chat" && <TeamChatSection messages={activeMeeting.chatMessages} onChange={chatMessages => updateActiveMeeting({ chatMessages })} currentUser={userEmail} triggerToast={showSuccessToast} />}
 
-                <DepartmentSection
+                {world === "staffing" && <StaffingSection staffing={activeMeeting.staffing} onChange={staffing => updateActiveMeeting({ staffing })} triggerToast={showSuccessToast} />}
+
+                {world === "departments" && <DepartmentSection
                   departments={activeMeeting.departments}
                   onChange={depts => updateActiveMeeting({ departments: depts })}
+                  onViewChange={depts => updateActiveMeeting({ departments: depts }, { viewOnly: true })}
                   currentUser={userEmail}
                   triggerToast={showSuccessToast}
                   meeting={activeMeeting}
                   onCounterChange={updateActiveMeeting}
                   impactData={activeMeeting.impactData}
                   onImpactChange={data => updateActiveMeeting({ impactData: data })}
-                />
+                />}
               </>
             )}
           </main>
