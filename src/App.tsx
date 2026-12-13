@@ -42,7 +42,7 @@ const FB: React.CSSProperties = { fontFamily: "'Noto Sans', sans-serif" }
 const FM: React.CSSProperties = { fontFamily: "monospace" }
 const FN: React.CSSProperties = { fontFamily: "'Noto Sans', sans-serif", fontWeight: 800 }
 
-const FONT_IMPORT = `@import url('https://fonts.googleapis.com/css2?family=Ranchers&family=Baloo+2:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800;900&family=Quicksand:wght@400;500;600;700&family=Comic+Neue:wght@400;700&display=swap'); .rich-text-edit:empty::before{content:attr(data-placeholder);color:#9ca3af;pointer-events:none;} .rich-text-edit ol{list-style:decimal;margin-left:1.2em;padding-left:0.5em;} .rich-text-edit ul{list-style:disc;margin-left:1.2em;padding-left:0.5em;} .rich-text-edit li{display:list-item;} @keyframes cc-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}} .cc-shake{animation:cc-shake .4s ease-in-out;} @keyframes cc-float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(12px,-16px) scale(1.06)}} .cc-float{animation:cc-float 9s ease-in-out infinite;} .cc-float-slow{animation:cc-float 13s ease-in-out infinite reverse;} @keyframes cc-pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}} .cc-pop{animation:cc-pop .25s ease-out;} .cc-chips::-webkit-scrollbar{display:none;} .cc-chips{scrollbar-width:none;} .cc-tile{transition:transform .15s ease, box-shadow .15s ease;} button.cc-tile:not(:disabled):hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 #433D7B !important;} button.cc-tile:not(:disabled):active{transform:translate(3px,3px);box-shadow:2px 2px 0 #433D7B !important;} .cc-tile:focus-visible{outline:3px solid #C31C6C;outline-offset:4px;} @media (prefers-reduced-motion: reduce){.cc-tile{transition:none;} button.cc-tile:hover{transform:none;}} .cc-app input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),.cc-app textarea,.cc-app select{border:2.5px solid #433D7B;border-radius:14px;} .cc-app input:not([type=checkbox]):not([type=radio]):focus,.cc-app textarea:focus,.cc-app select:focus,.cc-app .rich-text-edit:focus{outline:none;box-shadow:3px 3px 0 #21B8C9;} .cc-app input[type=checkbox]{accent-color:#C31C6C;width:16px;height:16px;} .cc-app button[class*="bg-"][class*="text-white"]:not(.cc-tile):not(.cc-plain){border:2.5px solid #433D7B;border-radius:999px;box-shadow:3px 3px 0 #433D7B;font-weight:800;transition:transform .12s ease,box-shadow .12s ease;} .cc-app button[class*="bg-"][class*="text-white"]:not(.cc-tile):not(.cc-plain):not(:disabled):hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #433D7B;} .cc-app button[class*="bg-"][class*="text-white"]:not(.cc-tile):not(.cc-plain):not(:disabled):active{transform:translate(2px,2px);box-shadow:1px 1px 0 #433D7B;} .cc-app main .rounded-xl.border,.cc-app main .rounded-2xl.border,.cc-app main .rounded-lg.border,.cc-app main .rounded-xl.border-2,.cc-app main .rounded-2xl.border-2,.cc-app .cc-panel .rounded-xl.border,.cc-app .cc-panel .rounded-2xl.border{border:2.5px solid #433D7B;box-shadow:3px 3px 0 #433D7B;} .cc-panel{border:3px solid #433D7B;box-shadow:8px 8px 0 #433D7B !important;} .cc-app button[class*="bg-emerald-"],.cc-app button[class*="bg-green-"],.cc-app button[class*="bg-lime-"]{background-color:#A0BB42 !important;color:#433D7B !important;} .cc-app button[class*="bg-rose-"],.cc-app button[class*="bg-red-"]{background-color:#C53928 !important;color:#fff !important;} .cc-app button[class*="bg-pink-"],.cc-app button[class*="bg-fuchsia-"]{background-color:#C31C6C !important;color:#fff !important;} .cc-app button[class*="bg-indigo-"][class*="text-white"],.cc-app button[class*="bg-blue-"][class*="text-white"],.cc-app button[class*="bg-violet-"][class*="text-white"],.cc-app button[class*="bg-purple-"][class*="text-white"]{background-color:#433D7B !important;color:#fff !important;} .cc-app button[class*="bg-orange-"][class*="text-white"],.cc-app button[class*="bg-amber-"][class*="text-white"],.cc-app button[class*="bg-yellow-"][class*="text-white"]{background-color:#FDBF21 !important;color:#433D7B !important;} .cc-app button[class*="bg-teal-"][class*="text-white"],.cc-app button[class*="bg-cyan-"][class*="text-white"],.cc-app button[class*="bg-sky-"][class*="text-white"]{background-color:#21B8C9 !important;color:#433D7B !important;} .cc-app main [class*="text-emerald-9"],.cc-app main [class*="text-rose-9"],.cc-app main [class*="text-indigo-9"],.cc-app main [class*="text-gray-9"]{color:#433D7B;} @media (prefers-reduced-motion: reduce){.cc-float,.cc-float-slow,.cc-shake,.cc-pop{animation:none;}}`
+const FONT_IMPORT = `@import url('https://fonts.googleapis.com/css2?family=Ranchers&family=Baloo+2:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800;900&family=Quicksand:wght@400;500;600;700&family=Comic+Neue:wght@400;700&display=swap'); .rich-text-edit:empty::before{content:attr(data-placeholder);color:#9ca3af;pointer-events:none;} .rich-text-edit ol{list-style:decimal;margin-left:1.2em;padding-left:0.5em;} .rich-text-edit ul{list-style:disc;margin-left:1.2em;padding-left:0.5em;} .rich-text-edit li{display:list-item;} @keyframes cc-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}} .cc-shake{animation:cc-shake .4s ease-in-out;} @keyframes cc-float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(12px,-16px) scale(1.06)}} .cc-float{animation:cc-float 9s ease-in-out infinite;} .cc-float-slow{animation:cc-float 13s ease-in-out infinite reverse;} @keyframes cc-pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}} .cc-pop{animation:cc-pop .25s ease-out;} .cc-chips::-webkit-scrollbar{display:none;} .cc-chips{scrollbar-width:none;} .cc-tile{transition:transform .15s ease, box-shadow .15s ease;} button.cc-tile:not(:disabled):hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 #433D7B !important;} button.cc-tile:not(:disabled):active{transform:translate(3px,3px);box-shadow:2px 2px 0 #433D7B !important;} .cc-tile:focus-visible{outline:3px solid #C31C6C;outline-offset:4px;} @media (prefers-reduced-motion: reduce){.cc-tile{transition:none;} button.cc-tile:hover{transform:none;}} .cc-app input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),.cc-app textarea,.cc-app select{border:2.5px solid #433D7B;border-radius:14px;} .cc-app input:not([type=checkbox]):not([type=radio]):focus,.cc-app textarea:focus,.cc-app select:focus,.cc-app .rich-text-edit:focus{outline:none;box-shadow:3px 3px 0 #21B8C9;} .cc-app input[type=checkbox]{accent-color:#C31C6C;width:16px;height:16px;} .cc-app button[class*="bg-"][class*="text-white"]:not(.cc-tile):not(.cc-plain){border:2.5px solid #433D7B;border-radius:999px;box-shadow:3px 3px 0 #433D7B;font-weight:800;transition:transform .12s ease,box-shadow .12s ease;} .cc-app button[class*="bg-"][class*="text-white"]:not(.cc-tile):not(.cc-plain):not(:disabled):hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #433D7B;} .cc-app button[class*="bg-"][class*="text-white"]:not(.cc-tile):not(.cc-plain):not(:disabled):active{transform:translate(2px,2px);box-shadow:1px 1px 0 #433D7B;} .cc-app main .rounded-xl.border,.cc-app main .rounded-2xl.border,.cc-app main .rounded-lg.border,.cc-app main .rounded-xl.border-2,.cc-app main .rounded-2xl.border-2,.cc-app .cc-panel .rounded-xl.border,.cc-app .cc-panel .rounded-2xl.border{border:2.5px solid #433D7B;box-shadow:3px 3px 0 #433D7B;} .cc-panel{border:3px solid #433D7B;box-shadow:8px 8px 0 #433D7B !important;} .cc-app button[class*="bg-emerald-"],.cc-app button[class*="bg-green-"],.cc-app button[class*="bg-lime-"]{background-color:#A0BB42 !important;color:#433D7B !important;} .cc-app button[class*="bg-rose-"],.cc-app button[class*="bg-red-"]{background-color:#C53928 !important;color:#fff !important;} .cc-app button[class*="bg-pink-"],.cc-app button[class*="bg-fuchsia-"]{background-color:#C31C6C !important;color:#fff !important;} .cc-app button[class*="bg-indigo-"][class*="text-white"],.cc-app button[class*="bg-blue-"][class*="text-white"],.cc-app button[class*="bg-violet-"][class*="text-white"],.cc-app button[class*="bg-purple-"][class*="text-white"]{background-color:#433D7B !important;color:#fff !important;} .cc-app button[class*="bg-orange-"][class*="text-white"],.cc-app button[class*="bg-amber-"][class*="text-white"],.cc-app button[class*="bg-yellow-"][class*="text-white"]{background-color:#FDBF21 !important;color:#433D7B !important;} .cc-app button[class*="bg-teal-"][class*="text-white"],.cc-app button[class*="bg-cyan-"][class*="text-white"],.cc-app button[class*="bg-sky-"][class*="text-white"]{background-color:#21B8C9 !important;color:#433D7B !important;} .cc-app main [class*="text-emerald-9"],.cc-app main [class*="text-rose-9"],.cc-app main [class*="text-indigo-9"],.cc-app main [class*="text-gray-9"]{color:#433D7B;} @media (prefers-reduced-motion: reduce){.cc-float,.cc-float-slow,.cc-shake,.cc-pop{animation:none;}} @media (max-width: 639px){.cc-app main .rounded-xl.border,.cc-app main .rounded-2xl.border,.cc-app main .rounded-lg.border,.cc-app main .rounded-xl.border-2,.cc-app main .rounded-2xl.border-2{border-width:2px;box-shadow:2px 2px 0 #433D7B;} .cc-app main .border .rounded-xl.border,.cc-app main .border .rounded-2xl.border,.cc-app main .border .rounded-lg.border{box-shadow:none;border-width:1.5px;} .cc-app input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),.cc-app textarea,.cc-app select{border-width:2px;font-size:16px;} .cc-login-card{box-shadow:5px 5px 0 #433D7B !important;} .cc-login-btn:not(:active){box-shadow:3px 3px 0 #433D7B !important;} .cc-panel{box-shadow:5px 5px 0 #433D7B !important;} .cc-app button.cc-tile:not(.cc-login-btn):not(:active){box-shadow:4px 4px 0 #433D7B !important;}}`
 
 // Make any text safe to show as page code (so a chat message can never run code).
 function escapeHtml(s: string): string {
@@ -802,9 +802,9 @@ function GreetingScreen({ userName, onCheckIn }: {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4 py-12 relative overflow-hidden" style={{ background: B.cream }}>
       <PortalBackdrop />
-      <div className="cc-pop bg-white p-7 sm:p-10 rounded-3xl max-w-lg w-full text-center relative z-10 space-y-6" style={{ border: `3px solid ${B.indigo}`, boxShadow: `10px 10px 0 ${B.indigo}` }}>
+      <div className="cc-pop cc-login-card bg-white p-7 sm:p-10 rounded-3xl max-w-lg w-full text-center relative z-10 space-y-6" style={{ border: `3px solid ${B.indigo}`, boxShadow: `10px 10px 0 ${B.indigo}` }}>
         <div className="flex flex-col items-center gap-3">
-          <img src={logoImg} alt="ChezaCheza Dance Foundation" className="h-12 w-auto object-contain" />
+          <img src={logoImg} alt="ChezaCheza Dance Foundation" className="h-8 sm:h-10 max-w-full w-auto object-contain" />
           <h1 className="leading-none uppercase mt-2" style={{ ...FH, color: B.indigo, fontSize: 54 }}>
             Hi {firstName}
           </h1>
@@ -849,6 +849,13 @@ function GreetingScreen({ userName, onCheckIn }: {
 
 // Lookbook shapes shared by the sign-in and check-in screens (sun, zigzags,
 // movement triangles, spiral). No colour strips.
+// Safari says "Load failed" and Chrome "Failed to fetch" when the server can't be reached.
+function friendlyAuthError(msg: string | undefined, fallback: string) {
+  if (!msg) return fallback
+  if (/load failed|failed to fetch|network|fetch/i.test(msg)) return "Can't reach the MMM server right now. Check your internet, wait a minute, then try again."
+  return msg
+}
+
 function PortalBackdrop() {
   const I = B.indigo
   return (
@@ -1172,7 +1179,7 @@ function RegionNumbersBlock({ community, onChange, numbersLocked, triggerToast }
   return (
     <div className="rounded-xl border overflow-hidden bg-white shadow-sm" style={{ borderColor: community.color + "33" }}>
       <div className="px-4 py-2.5 flex items-center justify-between" style={{ background: community.color + "12" }}>
-        <span className="font-bold text-sm tracking-wide" style={{ ...FH, color: community.color }}>Hub Attendance Numbers</span>
+        <span className="font-bold text-sm tracking-wide" style={{ ...FH, color: community.color }}>Hub Attendance Numbers<span className="sm:hidden block text-[10px] font-semibold italic" style={{ ...FB, color: "#6b6790" }}>Swipe the table for more columns</span></span>
         <span className="text-xs font-bold px-2.5 py-0.5 rounded-md bg-white border" style={{ color: community.color, borderColor: community.color + "33", ...FM }}>Total: {total}</span>
       </div>
       <div className="overflow-x-auto">
@@ -1180,7 +1187,7 @@ function RegionNumbersBlock({ community, onChange, numbersLocked, triggerToast }
           <thead>
             <tr style={{ background: community.color + "08" }}>
               {["Hub / Venue", "Junior", "Senior", "Total", "Signed Consent", "Missing Consent", "New Students"].map((h, i) => (
-                <th key={i} className="px-3 py-2 text-left font-bold uppercase tracking-wider whitespace-nowrap" style={{ color: community.color + "dd", ...FB }}>{h}</th>
+                <th key={i} className={`px-3 py-2 text-left font-bold uppercase tracking-wider whitespace-nowrap ${i === 0 ? "sticky left-0 z-10" : ""}`} style={{ color: community.color + "dd", ...FB, ...(i === 0 ? { background: "#fff" } : {}) }}>{h}</th>
               ))}
             </tr>
           </thead>
@@ -1190,7 +1197,7 @@ function RegionNumbersBlock({ community, onChange, numbersLocked, triggerToast }
               const inputCls = "w-16 text-xs rounded px-2 py-1 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:bg-gray-100 disabled:text-gray-400"
               return (
                 <tr key={hub.id} style={{ background: idx % 2 === 0 ? "#fff" : "#fafaf9" }}>
-                  <td className="px-3 py-2 font-bold text-gray-800" style={{ ...FB }}>{hub.name}</td>
+                  <td className="px-3 py-2 font-bold text-gray-800 sticky left-0 z-10 whitespace-nowrap" style={{ ...FB, background: idx % 2 === 0 ? "#fff" : "#fafaf9", boxShadow: "2px 0 0 #433D7B22" }}>{hub.name}</td>
                   <td className="px-3 py-2"><input type="number" min="0" disabled={numbersLocked} className={inputCls} style={{ ...FB }} value={hub.junior} onChange={e => { updateHub(hub.id, "junior", e.target.value); triggerToast("Attendance figures recorded.") }} /></td>
                   <td className="px-3 py-2"><input type="number" min="0" disabled={numbersLocked} className={inputCls} style={{ ...FB }} value={hub.senior} onChange={e => { updateHub(hub.id, "senior", e.target.value); triggerToast("Attendance figures recorded.") }} /></td>
                   <td className="px-3 py-2 font-bold text-center text-gray-900">{s.total}</td>
@@ -1869,9 +1876,9 @@ function DepartmentSection({ departments, onChange, onViewChange, currentUser, t
                     const st = SC[item.status]
                     return (
                       <div key={item.id} className="p-2.5 bg-gray-50 border border-gray-200 rounded-xl flex flex-col sm:flex-row items-start sm:items-center gap-2 text-xs">
-                        <input disabled={dept.isLocked} className="flex-1 text-xs border border-gray-300 rounded px-2 py-1 font-medium bg-white focus:outline-none" placeholder="Action item task description..." value={item.text} onChange={e => updateActionItem(dept.id, item.id, { text: e.target.value })} />
-                        <div className="flex items-center gap-2 w-full sm:w-auto">
-                          <input disabled={dept.isLocked} className="w-32 text-xs border border-gray-300 rounded px-2 py-1 bg-white focus:outline-none" placeholder="Owner email" value={item.owner} onChange={e => updateActionItem(dept.id, item.id, { owner: e.target.value })} />
+                        <input disabled={dept.isLocked} className="w-full sm:w-auto sm:flex-1 min-w-0 text-xs border border-gray-300 rounded px-2 py-1 font-medium bg-white focus:outline-none" placeholder="Action item task description..." value={item.text} onChange={e => updateActionItem(dept.id, item.id, { text: e.target.value })} />
+                        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                          <input disabled={dept.isLocked} className="flex-1 min-w-[160px] sm:flex-none sm:w-32 text-xs border border-gray-300 rounded px-2 py-1 bg-white focus:outline-none" placeholder="Owner email" value={item.owner} onChange={e => updateActionItem(dept.id, item.id, { owner: e.target.value })} />
                           <button type="button" disabled={dept.isLocked} onClick={() => notifyOwner(item, dept.name)} className="text-gray-400 hover:text-blue-600 p-1 disabled:opacity-40 disabled:hover:text-gray-400 transition-all hover:scale-125" title="Email-ping the owner instantly">🔔</button>
                           <button
                             type="button"
@@ -1880,7 +1887,7 @@ function DepartmentSection({ departments, onChange, onViewChange, currentUser, t
                             className="text-gray-400 hover:text-red-500 p-1 disabled:opacity-40 disabled:hover:text-gray-400 transition-all hover:scale-125"
                             title="Open your own email app to write to them directly"
                           ><Ico name="mail" size={16} /></button>
-                          <input disabled={dept.isLocked} type="date" className="w-32 text-xs border border-gray-300 rounded px-2 py-1 bg-white focus:outline-none" value={item.deadline} onChange={e => updateActionItem(dept.id, item.id, { deadline: e.target.value })} />
+                          <input disabled={dept.isLocked} type="date" className="w-[150px] sm:w-32 text-xs border border-gray-300 rounded px-2 py-1 bg-white focus:outline-none" value={item.deadline} onChange={e => updateActionItem(dept.id, item.id, { deadline: e.target.value })} />
                           <select disabled={dept.isLocked} className="text-xs border rounded px-2 py-1 font-bold bg-white" style={{ color: st.text, borderColor: st.border }} value={item.status} onChange={e => updateActionItem(dept.id, item.id, { status: e.target.value })}>
                             <option value="pending">🕒 Pending</option>
                             <option value="hazard">⚠️ At Risk</option>
@@ -3138,7 +3145,7 @@ export default function ChezaChezaApp() {
     const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } })
     setAuthLoading(false)
     if (error) {
-      setEmailError(error.message || "Couldn't send a login code. Try again.")
+      setEmailError(friendlyAuthError(error.message, "Couldn't send a login code. Try again."))
     } else {
       setOtpSent(true)
       showSuccessToast(`Code sent to ${email}. Check your inbox.`)
@@ -3152,7 +3159,7 @@ export default function ChezaChezaApp() {
     const { error } = await supabase.auth.verifyOtp({ email, token: otpCode.trim(), type: "email" })
     setAuthLoading(false)
     if (error) {
-      setEmailError(error.message || "That code didn't work. Check it and try again.")
+      setEmailError(friendlyAuthError(error.message, "That code didn't work. Check it and try again."))
     } else {
       showSuccessToast("Workspace Access Authorized!")
     }
@@ -3240,25 +3247,25 @@ export default function ChezaChezaApp() {
       {!isEmailVerified ? (
         <div className="min-h-screen relative overflow-hidden flex items-center" style={{ background: B.cream }}>
           <PortalBackdrop />
-          <div className="relative z-10 w-full max-w-6xl mx-auto px-5 py-12 grid lg:grid-cols-[1.15fr_1fr] gap-10 items-center">
+          <div className="relative z-10 w-full max-w-6xl mx-auto px-5 py-8 sm:py-12 grid lg:grid-cols-[1.15fr_1fr] gap-7 sm:gap-10 items-center" style={{ paddingTop: "max(2rem, env(safe-area-inset-top))", paddingBottom: "max(2rem, env(safe-area-inset-bottom))" }}>
             {/* Big welcome, in the same voice as the hub */}
             <div className="text-center lg:text-left">
-              <div className="flex flex-wrap gap-2 justify-center lg:justify-start mb-4">
+              <div className="flex flex-wrap gap-2 justify-center lg:justify-start mb-3 sm:mb-4">
                 <span className="text-sm font-extrabold px-3.5 py-1 rounded-full" style={{ ...FN, background: "#fff", border: `2.5px solid ${INK}`, color: INK }}>ChezaCheza Dance Foundation</span>
                 <span className="text-sm font-extrabold px-3.5 py-1 rounded-full" style={{ ...FN, border: `2.5px dashed ${INK}`, color: INK }}>Team only</span>
               </div>
-              <h1 className="leading-[0.95] uppercase" style={{ ...FH, color: INK, fontSize: "clamp(54px, 8.5vw, 108px)" }}>
+              <h1 className="leading-[0.95] uppercase" style={{ ...FH, color: INK, fontSize: "clamp(40px, 8.5vw, 108px)" }}>
                 Welcome to <MmmSticker />
               </h1>
-              <p className="mt-6 text-xl font-bold max-w-md mx-auto lg:mx-0" style={{ ...FB, color: INK }}>Updates. Numbers. Announcements. Chat.</p>
+              <p className="mt-4 sm:mt-6 text-base sm:text-xl font-bold max-w-md mx-auto lg:mx-0" style={{ ...FB, color: INK }}>Updates. Numbers. Announcements. Chat.</p>
               <p className="mt-1 text-base font-semibold max-w-md mx-auto lg:mx-0" style={{ ...FB, color: INK }}>One space for the whole team.</p>
             </div>
 
             {/* Sign-in card */}
-            <div className="cc-pop relative bg-white rounded-3xl p-7 sm:p-9 w-full max-w-md mx-auto space-y-6" style={{ ...CHUNK, boxShadow: `10px 10px 0 ${INK}` }}>
+            <div className="cc-pop cc-login-card relative bg-white rounded-3xl p-6 sm:p-9 w-full max-w-md mx-auto space-y-5 sm:space-y-6" style={{ ...CHUNK, boxShadow: `10px 10px 0 ${INK}` }}>
               <div className="flex items-center gap-4">
                 <div className="w-full">
-                  <img src={logoImg} alt="ChezaCheza Dance Foundation" className="h-12 w-auto object-contain" />
+                  <img src={logoImg} alt="ChezaCheza Dance Foundation" className="h-8 sm:h-10 max-w-full w-auto object-contain" />
                   <h2 className="text-3xl leading-none uppercase mt-4" style={{ ...FH, color: INK }}>{otpSent ? "Check your email" : "Sign in"}</h2>
                 </div>
               </div>
@@ -3270,7 +3277,7 @@ export default function ChezaChezaApp() {
                   <input type="email" autoFocus autoComplete="email" placeholder="name@chezachezadance.org" className="w-full text-base rounded-2xl px-4 py-3 bg-white text-gray-900 focus:outline-none font-semibold transition-shadow" style={{ border: `3px solid ${INK}` }} onFocus={e => e.target.style.boxShadow = `4px 4px 0 ${B.teal}`} onBlur={e => e.target.style.boxShadow = "none"} value={loginEmail} onChange={e => setLoginEmail(e.target.value)} />
                 </div>
                 {emailError && <div className="p-3 rounded-2xl text-sm font-bold flex items-center gap-2" style={{ background: "#fff0ee", border: `3px solid ${B.red}`, color: B.red }}><Ico name="alert" size={18} /> {emailError}</div>}
-                <button type="submit" disabled={authLoading} className="cc-tile w-full text-white rounded-full py-3.5 text-lg tracking-wide disabled:opacity-50" style={{ ...CHUNK, boxShadow: `5px 5px 0 ${INK}`, background: B.magenta, ...FH }}>{authLoading ? "Sending Code..." : "Send Login Code"}</button>
+                <button type="submit" disabled={authLoading} className="cc-tile cc-login-btn w-full text-white rounded-full py-3.5 text-lg tracking-wide disabled:opacity-50" style={{ ...CHUNK, boxShadow: `5px 5px 0 ${INK}`, background: B.magenta, ...FH }}>{authLoading ? "Sending Code..." : "Send Login Code"}</button>
               </form>
             ) : (
               <form onSubmit={handleVerifyCode} className="space-y-4 text-left">
@@ -3280,7 +3287,7 @@ export default function ChezaChezaApp() {
                   <OtpBoxes value={otpCode} onChange={setOtpCode} disabled={authLoading} />
                 </div>
                 {emailError && <div className="p-3 rounded-2xl text-sm font-bold flex items-center gap-2" style={{ background: "#fff0ee", border: `3px solid ${B.red}`, color: B.red }}><Ico name="alert" size={18} /> {emailError}</div>}
-                <button type="submit" disabled={authLoading || otpCode.length < 6} className="cc-tile w-full text-white rounded-full py-3.5 text-lg tracking-wide disabled:opacity-50" style={{ ...CHUNK, boxShadow: `5px 5px 0 ${INK}`, background: B.magenta, ...FH }}>{authLoading ? "Verifying..." : "Enter Workspace"}</button>
+                <button type="submit" disabled={authLoading || otpCode.length < 6} className="cc-tile cc-login-btn w-full text-white rounded-full py-3.5 text-lg tracking-wide disabled:opacity-50" style={{ ...CHUNK, boxShadow: `5px 5px 0 ${INK}`, background: B.magenta, ...FH }}>{authLoading ? "Verifying..." : "Enter Workspace"}</button>
                 <button type="button" onClick={() => { setOtpSent(false); setOtpCode(""); setEmailError("") }} className="w-full text-sm font-bold underline underline-offset-4" style={{ color: INK }}>Use a different email</button>
               </form>
             )}
@@ -3298,7 +3305,7 @@ export default function ChezaChezaApp() {
             <div className="max-w-6xl mx-auto px-4 py-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3" style={{ borderBottom: `2px dashed ${B.indigo}33` }}>
                 <div className="flex items-center gap-3 min-w-0">
-                  <img src={logoImg} alt="ChezaCheza" className="h-9 sm:h-10 w-auto object-contain" />
+                  <img src={logoImg} alt="ChezaCheza" className="h-[18px] sm:h-7 w-auto object-contain flex-none" />
                   <span className="text-[22px] leading-none flex-none"><MmmSticker tilt={-4} /></span>
                   <div className="min-w-0 ml-1">
                     <h1 className="text-lg leading-none uppercase" style={{ ...FH, color: B.indigo }}>Workspace</h1>
