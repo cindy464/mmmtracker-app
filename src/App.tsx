@@ -2527,8 +2527,8 @@ const WORLD_META: Record<Exclude<WorldId, "hub">, { title: string; color: string
 function TileArt({ variant, fg }: { variant: number; fg: string }) {
   const v = variant % 4
   return (
-    <svg aria-hidden="true" viewBox="60 0 160 120" className="absolute right-2 top-2 h-[46%] w-auto pointer-events-none" preserveAspectRatio="xMaxYMin meet">
-      {v === 0 && <><SunMark cx={168} cy={50} r={20} fill={fg} stroke={INK} /><polyline points={zigzag(92, 104, 5, 12, 10)} fill="none" stroke={INK} strokeWidth="5" strokeLinejoin="round" /></>}
+    <svg aria-hidden="true" viewBox="60 0 160 120" className="absolute right-2 top-2 h-[30%] sm:h-[46%] w-auto pointer-events-none" preserveAspectRatio="xMaxYMin meet">
+      {v === 0 && <><SunMark cx={168} cy={50} r={20} fill={fg} stroke={INK} /><polyline points={zigzag(80, 26, 4, 11, 9)} fill="none" stroke={INK} strokeWidth="5" strokeLinejoin="round" /></>}
       {v === 1 && <><polyline points={zigzag(96, 30, 5, 22, 14)} fill="none" stroke={INK} strokeWidth="6" strokeLinejoin="round" /><path d={spiralPath(178, 74, 2.6, 9)} fill="none" stroke={fg} strokeWidth="4.5" strokeLinecap="round" /></>}
       {v === 2 && <><polygon points="112,100 128,70 144,100" fill={fg} stroke={INK} strokeWidth="3" strokeLinejoin="round" /><polygon points="150,100 172,58 194,100" fill={fg} stroke={INK} strokeWidth="3" strokeLinejoin="round" /><g fill={INK}><rect x="200" y="20" width="6" height="40" rx="2" /><rect x="210" y="20" width="6" height="40" rx="2" /><rect x="190" y="20" width="6" height="40" rx="2" /></g></>}
       {v === 3 && <><path d={spiralPath(172, 50, 2.6, 9)} fill="none" stroke={INK} strokeWidth="4.5" strokeLinecap="round" /><polyline points={zigzag(100, 106, 5, 20, 12)} fill="none" stroke={fg} strokeWidth="6" strokeLinejoin="round" /><polygon points="104,30 112,16 120,30" fill={fg} stroke={INK} strokeWidth="2.5" /></>}
@@ -2557,7 +2557,7 @@ function WorldTile({ title, blurb, stat, color, ink, icon, glyph, variant, big, 
         {locked && <span className="text-xs font-extrabold px-2.5 py-1 rounded-full" style={{ ...FN, border: `2px dashed ${INK}` }}>{lockLabel}</span>}
       </div>
       <div className="relative z-10 mt-6 max-w-[85%]">
-        <h3 className={`${big ? "text-4xl sm:text-6xl" : "text-3xl"} leading-none uppercase`} style={{ ...FH, ...(ink === "#fff" && !locked ? { textShadow: `3px 3px 0 ${INK}` } : {}) }}>{title}</h3>
+        <h3 className={`${big ? "text-[34px] sm:text-6xl" : "text-3xl"} leading-none uppercase break-words`} style={{ ...FH, ...(ink === "#fff" && !locked ? { textShadow: `3px 3px 0 ${INK}` } : {}) }}>{title}</h3>
         <p className="text-sm font-semibold mt-2 opacity-90" style={{ ...FB }}>{blurb}</p>
       </div>
       {!locked && (
@@ -2701,7 +2701,7 @@ export default function ChezaChezaApp() {
   const [root, setRoot] = useState<Root | null>(null)
   const [session, setSession] = useState<Session | null>(null)
   const [authLoading, setAuthLoading] = useState(false)
-  const [loginEmail, setLoginEmail] = useState("")
+  const [loginEmail, setLoginEmail] = useState(() => { try { return localStorage.getItem("mmm_last_email") || "" } catch { return "" } })
   const [otpSent, setOtpSent] = useState(false)
   const [otpCode, setOtpCode] = useState("")
   const userEmail = session?.user?.email || ""
@@ -3148,6 +3148,7 @@ export default function ChezaChezaApp() {
       setEmailError(friendlyAuthError(error.message, "Couldn't send a login code. Try again."))
     } else {
       setOtpSent(true)
+      try { localStorage.setItem("mmm_last_email", email) } catch { /* private mode */ }
       showSuccessToast(`Code sent to ${email}. Check your inbox.`)
     }
   }
@@ -3231,7 +3232,7 @@ export default function ChezaChezaApp() {
   }
 
   return (
-    <div className="cc-app min-h-screen pb-20 relative" style={{ ...FB, background: B.cream }}>
+    <div className="cc-app min-h-screen pb-20 relative" style={{ ...FB, background: B.cream, overflowX: "clip" }}>
       <style>{FONT_IMPORT}</style>
       {(pullOffset > 0 || refreshing) && isEmailVerified && (
         <div
@@ -3273,7 +3274,7 @@ export default function ChezaChezaApp() {
               <form onSubmit={handleSendCode} className="space-y-4 text-left">
                 <div>
                   <label className="block text-sm font-extrabold mb-1.5" style={{ ...FB, color: INK }}>Your work email</label>
-                  <input type="email" autoFocus autoComplete="email" placeholder="name@chezachezadance.org" className="w-full text-base rounded-2xl px-4 py-3 bg-white text-gray-900 focus:outline-none font-semibold transition-shadow" style={{ border: `3px solid ${INK}` }} onFocus={e => e.target.style.boxShadow = `4px 4px 0 ${B.teal}`} onBlur={e => e.target.style.boxShadow = "none"} value={loginEmail} onChange={e => setLoginEmail(e.target.value)} />
+                  <input type="email" id="email" name="email" autoFocus autoComplete="username email" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="name@chezachezadance.org" className="w-full text-base rounded-2xl px-4 py-3 bg-white text-gray-900 focus:outline-none font-semibold transition-shadow" style={{ border: `3px solid ${INK}` }} onFocus={e => e.target.style.boxShadow = `4px 4px 0 ${B.teal}`} onBlur={e => e.target.style.boxShadow = "none"} value={loginEmail} onChange={e => setLoginEmail(e.target.value)} />
                 </div>
                 {emailError && <div className="p-3 rounded-2xl text-sm font-bold flex items-center gap-2" style={{ background: "#fff0ee", border: `3px solid ${B.red}`, color: B.red }}><Ico name="alert" size={18} /> {emailError}</div>}
                 <button type="submit" disabled={authLoading} className="cc-tile cc-login-btn w-full text-white rounded-full py-3.5 text-lg tracking-wide disabled:opacity-50" style={{ ...CHUNK, boxShadow: `5px 5px 0 ${INK}`, background: B.magenta, ...FH }}>{authLoading ? "Sending Code..." : "Send Login Code"}</button>
