@@ -7,6 +7,7 @@ import mouthIcon from "@/imports/icons/mouth.png"
 import lightbulbIcon from "@/imports/icons/lightbulb.png"
 import sunIcon from "@/imports/icons/sun.png"
 import dancerIcon from "@/imports/icons/dancer.png"
+import { computeNeedsYou, type NeedsYou } from "../supabase/functions/_shared/needsYou"
 
 // ─── Brand Theme ─────────────────────────────────────────────────────────────
 const B = {
@@ -2724,8 +2725,118 @@ function WorldTile({ title, blurb, stat, color, ink, icon, glyph, variant, big, 
   )
 }
 
-function PortalHub({ meeting, firstName, canSeeAdmin, onEnter, onOpenAI, onOpenAdmin }: {
-  meeting: Meeting; firstName: string; canSeeAdmin: boolean; onEnter: (w: WorldId) => void; onOpenAI: () => void; onOpenAdmin: () => void
+// ─── "Needs you" card (Home) ────────────────────────────────────────────────
+// Overdue action items, missing reports and low hub numbers at a glance.
+// Read-only: it only looks at the week logs and never changes them.
+function NeedsYouCard({ needs, onOpen, onSendBrief }: {
+  needs: NeedsYou
+  onOpen: (world: WorldId, meetingId?: string) => void
+  onSendBrief?: () => void
+}) {
+  const [showAll, setShowAll] = useState(false)
+  const who = (o: string) => o.includes("@") ? firstNameOf(o) : o
+  if (needs.count === 0) {
+    return (
+      <section aria-label="Needs you" className="rounded-3xl px-5 py-4 flex items-center gap-3" style={{ ...CHUNK, backgroundColor: B.green, backgroundImage: PATTERN, color: INK }}>
+        <span className="w-10 h-10 rounded-xl flex items-center justify-center flex-none" style={{ background: "#fff", border: `2.5px solid ${INK}` }}><Ico name="check" size={20} /></span>
+        <div className="min-w-0">
+          <h2 className="text-2xl uppercase leading-none" style={FH}>All clear</h2>
+          <p className="text-sm font-semibold mt-1" style={FB}>Nothing overdue, every report is in and hub numbers look normal.</p>
+        </div>
+      </section>
+    )
+  }
+  const overdue = showAll ? needs.overdue : needs.overdue.slice(0, 4)
+  const Row = ({ onClick, children, tone }: { onClick: () => void; children: React.ReactNode; tone: string }) => (
+    <li>
+      <button type="button" onClick={onClick} className="cc-plain w-full text-left flex items-start gap-2.5 rounded-2xl px-3 py-2.5 hover:bg-[#F7F1EE] focus-visible:outline focus-visible:outline-2" style={{ color: INK }}>
+        <span aria-hidden="true" className="mt-1.5 w-2.5 h-2.5 rounded-full flex-none" style={{ background: tone, border: `1.5px solid ${INK}` }} />
+        <span className="flex-1 min-w-0">{children}</span>
+      </button>
+    </li>
+  )
+  const Group = ({ icon, color, title, count, children }: { icon: IcoName; color: string; title: string; count: number; children: React.ReactNode }) => (
+    <div className="min-w-0">
+      <div className="flex items-center gap-2 px-1 mb-1.5">
+        <span className="w-8 h-8 rounded-lg flex items-center justify-center flex-none" style={{ background: color, color: color === B.gold || color === B.teal ? INK : "#fff", border: `2px solid ${INK}` }}><Ico name={icon} size={16} /></span>
+        <h3 className="flex-1 font-extrabold text-base" style={FB}>{title}</h3>
+        <span className="text-xs font-extrabold px-2 py-0.5 rounded-full" style={{ ...FN, background: "#fff", border: `2px solid ${INK}` }}>{count}</span>
+      </div>
+      <ul className="space-y-0.5">{children}</ul>
+    </div>
+  )
+  const hubIssues = (needs.noHubNumbers ? 1 : needs.missingHubs.length) + needs.lowHubs.length
+  return (
+    <section aria-label="Needs you" className="relative rounded-3xl overflow-hidden" style={{ ...CHUNK, background: "#fff", color: INK }}>
+      <div className="relative flex items-center gap-3 px-5 py-4" style={{ backgroundColor: B.magenta, backgroundImage: PATTERN, color: "#fff", borderBottom: `3px solid ${INK}` }}>
+        <svg aria-hidden="true" viewBox="0 0 120 40" className="hidden sm:block absolute right-3 top-2 h-8 w-auto opacity-90 pointer-events-none">
+          <polyline points={zigzag(4, 24, 4, 14, 10)} fill="none" stroke={B.gold} strokeWidth="5" strokeLinejoin="round" />
+          <polygon points="84,34 94,16 104,34" fill={B.teal} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
+        </svg>
+        <span className="w-11 h-11 rounded-xl flex items-center justify-center flex-none" style={{ background: "#fff", color: INK, border: `2.5px solid ${INK}` }}><Ico name="bell" size={22} /></span>
+        <div className="min-w-0 relative">
+          <h2 className="text-3xl sm:text-4xl uppercase leading-none" style={{ ...FH, textShadow: `3px 3px 0 ${INK}` }}>Needs you</h2>
+          <p className="text-sm font-semibold mt-1 opacity-95" style={FB}><em>{needs.count} thing{needs.count === 1 ? "" : "s"} to look at, Week {needs.weekNumber}</em></p>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 p-4 sm:p-5">
+        {needs.overdue.length > 0 && (
+          <Group icon="clock" color={B.red} title="Overdue actions" count={needs.overdue.length}>
+            {overdue.map(o => (
+              <Row key={o.meetingId + o.id} tone={B.red} onClick={() => onOpen("departments", o.meetingId)}>
+                <span className="block font-bold text-sm leading-snug line-clamp-2" style={FB}>{o.text}</span>
+                <span className="block text-xs font-semibold mt-0.5 text-gray-500" style={FB}>
+                  {o.mine ? <strong style={{ color: B.magenta }}>Yours</strong> : who(o.owner) || "No owner"} · {o.dept} · <strong style={{ color: B.red }}>{o.daysLate} day{o.daysLate === 1 ? "" : "s"} late</strong>{o.weekNumber !== needs.weekNumber ? ` · Wk ${o.weekNumber}` : ""}
+                </span>
+              </Row>
+            ))}
+            {needs.overdue.length > 4 && (
+              <li><button type="button" onClick={() => setShowAll(v => !v)} className="cc-plain text-sm font-extrabold px-3 py-2 underline underline-offset-4" style={{ ...FB, color: INK }}>{showAll ? "Show fewer" : `Show all ${needs.overdue.length}`}</button></li>
+            )}
+          </Group>
+        )}
+        {needs.missingDepts.length > 0 && (
+          <Group icon="layers" color={B.gold} title="Reports missing" count={needs.missingDepts.length}>
+            <li className="px-1 pt-1">
+              <div className="flex flex-wrap gap-2">
+                {needs.missingDepts.map(d => (
+                  <button key={d.id} type="button" onClick={() => onOpen("departments")} className="cc-plain text-xs sm:text-sm font-bold px-3 py-1.5 rounded-full" style={{ ...FB, background: "#FFF6DC", color: INK, border: `2px solid ${INK}` }}>{d.name}</button>
+                ))}
+              </div>
+            </li>
+          </Group>
+        )}
+        {hubIssues > 0 && (
+          <Group icon="chart" color={B.teal} title="Hub numbers" count={hubIssues}>
+            {needs.noHubNumbers && (
+              <Row tone={B.gold} onClick={() => onOpen("departments")}><span className="block font-bold text-sm" style={FB}>No hub numbers in yet</span><span className="block text-xs font-semibold text-gray-500" style={FB}>All {needs.hubsTotal} hubs are still empty this week</span></Row>
+            )}
+            {needs.lowHubs.map(h => (
+              <Row key={h.community + h.hub} tone={B.red} onClick={() => onOpen("numbers")}>
+                <span className="block font-bold text-sm" style={FB}>{h.hub} is low: {h.now}</span>
+                <span className="block text-xs font-semibold text-gray-500" style={FB}>{h.community} · usually about {h.usual} · <strong style={{ color: B.red }}>down {h.dropPct}%</strong></span>
+              </Row>
+            ))}
+            {needs.missingHubs.length > 0 && (
+              <Row tone={B.gold} onClick={() => onOpen("departments")}>
+                <span className="block font-bold text-sm" style={FB}>{needs.missingHubs.length} hub{needs.missingHubs.length === 1 ? "" : "s"} with no numbers</span>
+                <span className="block text-xs font-semibold text-gray-500" style={FB}>{needs.missingHubs.map(h => h.hub).join(", ")}</span>
+              </Row>
+            )}
+          </Group>
+        )}
+      </div>
+      {onSendBrief && (
+        <div className="px-5 pb-4 -mt-1 flex justify-end">
+          <button type="button" onClick={onSendBrief} className="cc-plain text-xs font-bold underline underline-offset-4 inline-flex items-center gap-1.5" style={{ ...FB, color: INK }}><Ico name="mail" size={14} /> Send me the Monday summary now</button>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function PortalHub({ meeting, firstName, canSeeAdmin, onEnter, onOpenAI, onOpenAdmin, needsYou }: {
+  meeting: Meeting; firstName: string; canSeeAdmin: boolean; onEnter: (w: WorldId) => void; onOpenAI: () => void; onOpenAdmin: () => void; needsYou?: React.ReactNode
 }) {
   const n = (v: string) => Math.max(0, parseInt(v) || 0)
   const hubs = meeting.impactData.flatMap(c => c.hubs)
@@ -2808,6 +2919,8 @@ function PortalHub({ meeting, firstName, canSeeAdmin, onEnter, onOpenAI, onOpenA
           })}
         </ol>
       </section>
+
+      {needsYou}
 
       <div style={{ borderTop: `3px solid ${INK}` }} />
 
@@ -3347,6 +3460,21 @@ export default function ChezaChezaApp() {
   const binnedMeetings = root.meetings.filter(m => m.deleted)
   let activeMeeting = liveMeetings.find(m => m.id === root.activeMeetingId) || liveMeetings[0]
 
+  // "Needs you" card on Home: worked out fresh from the week logs (read-only).
+  let needsYou: NeedsYou | null = null
+  try { if (activeMeeting) needsYou = computeNeedsYou(liveMeetings as any, activeMeeting as any, userEmail || "", new Date().toLocaleDateString("en-CA")) } catch { needsYou = null }
+  function openFromNeeds(w: WorldId, meetingId?: string) {
+    if (root && meetingId && meetingId !== root.activeMeetingId) setRoot({ ...root, activeMeetingId: meetingId })
+    enterWorld(w)
+  }
+  async function sendMeBrief() {
+    try {
+      const { data, error } = await supabase.functions.invoke("monday-brief", { body: { action: "me" } })
+      if (error || !data?.ok) { showSuccessToast("Couldn't send the summary. Try again later."); return }
+      showSuccessToast(data.emailed ? "Summary sent to your bell and email." : "Summary sent to your bell.")
+    } catch { showSuccessToast("Couldn't send the summary. Try again later.") }
+  }
+
   function ensureRootFields(r: Root): Root {
     return { ...r, meetings: r.meetings.map(ensureMeetingFields) }
   }
@@ -3644,6 +3772,7 @@ export default function ChezaChezaApp() {
                     onEnter={enterWorld}
                     onOpenAI={() => setShowAI(true)}
                     onOpenAdmin={() => { setViewMode("admin"); try { window.scrollTo({ top: 0 }) } catch { } }}
+                    needsYou={needsYou && <NeedsYouCard needs={needsYou} onOpen={openFromNeeds} onSendBrief={sendMeBrief} />}
                   />
                 )}
                 {world !== "hub" && <WorldBanner world={world} onBack={() => enterWorld("hub")} />}
