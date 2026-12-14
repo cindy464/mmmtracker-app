@@ -1,4 +1,4 @@
-// "Needs you": what a manager should look at this week, worked out from the
+// The week's to-do (once called "Needs you"): what a manager should look at this week, worked out from the
 // workspace data. Read-only: it never changes anything.
 // Shared by the app's Home card (src/App.tsx) and the Monday summary
 // (supabase/functions/monday-brief), so both always say the same thing.
@@ -6,10 +6,10 @@
 type NHub = { name: string; junior?: string; senior?: string }
 type NCommunity = { name: string; hubs: NHub[] }
 type NAction = { id: string; text: string; owner: string; deadline: string; status: string }
-type NDept = { id: string; name: string; update: string; actionItems?: NAction[] }
+type NDept = { id: string; name: string; update: string; actionItems?: NAction[]; isLocked?: boolean }
 export type NMeeting = { id: string; weekNumber: number; date: string; deleted?: boolean; departments: NDept[]; impactData: NCommunity[] }
 
-export interface NeedsOverdue { id: string; text: string; owner: string; deadline: string; daysLate: number; dept: string; deptId: string; meetingId: string; weekNumber: number; mine: boolean }
+export interface NeedsOverdue { id: string; text: string; owner: string; deadline: string; daysLate: number; dept: string; deptId: string; meetingId: string; weekNumber: number; mine: boolean; status: string; locked: boolean }
 export interface NeedsLowHub { hub: string; community: string; now: number; usual: number; dropPct: number }
 export interface NeedsYou {
   weekNumber: number
@@ -48,13 +48,15 @@ export function computeNeedsYou(meetings: NMeeting[], active: NMeeting, me: stri
   for (const m of recent) {
     for (const d of m.departments || []) {
       for (const a of d.actionItems || []) {
-        if (!a || a.status === "accomplished" || !a.deadline || !/^\d{4}-\d{2}-\d{2}$/.test(a.deadline)) continue
+        if (!a || !plain(a.text)) continue
+        // Newest copy decides: if it's done (or not late), older copies don't count.
+        const key = `${plain(a.text).toLowerCase()}|${(a.owner || "").toLowerCase()}`
+        if (seen.has(key)) continue
+        seen.add(key)
+        if (a.status === "accomplished" || !a.deadline || !/^\d{4}-\d{2}-\d{2}$/.test(a.deadline)) continue
         const late = today - dayNumber(a.deadline)
         if (late <= 0) continue
-        const key = `${plain(a.text).toLowerCase()}|${(a.owner || "").toLowerCase()}`
-        if (!plain(a.text) || seen.has(key)) continue
-        seen.add(key)
-        overdue.push({ id: a.id, text: plain(a.text), owner: a.owner || "", deadline: a.deadline, daysLate: late, dept: d.name, deptId: d.id, meetingId: m.id, weekNumber: m.weekNumber, mine: !!meLower && (a.owner || "").toLowerCase() === meLower })
+        overdue.push({ id: a.id, text: plain(a.text), owner: a.owner || "", deadline: a.deadline, daysLate: late, dept: d.name, deptId: d.id, meetingId: m.id, weekNumber: m.weekNumber, mine: !!meLower && (a.owner || "").toLowerCase() === meLower, status: a.status || "pending", locked: !!d.isLocked })
       }
     }
   }
@@ -93,17 +95,16 @@ export function computeNeedsYou(meetings: NMeeting[], active: NMeeting, me: stri
 
 // Plain-text Monday summary, used for the alert body and the email.
 export function needsYouSummary(n: NeedsYou): { title: string; body: string } {
-  if (n.count === 0) return { title: `Week ${n.weekNumber}: all clear`, body: "Nothing overdue, every department has reported and hub numbers look normal." }
+  if (n.count === 0) return { title: `Week ${n.weekNumber} to-do: all done`, body: "Nothing overdue, every department has reported and hub numbers look normal." }
   const lines: string[] = []
   if (n.overdue.length) {
-    lines.push(`${n.overdue.length} overdue action item${n.overdue.length === 1 ? "" : "s"}:`)
+    lines.push(`Close ${n.overdue.length} overdue action${n.overdue.length === 1 ? "" : "s"}:`)
     for (const o of n.overdue.slice(0, 5)) lines.push(`• ${o.text}${o.owner ? ` (${o.owner.split("@")[0]})` : ""}, ${o.daysLate} day${o.daysLate === 1 ? "" : "s"} late`)
     if (n.overdue.length > 5) lines.push(`• and ${n.overdue.length - 5} more`)
   }
-  if (n.missingDepts.length) lines.push(`${n.missingDepts.length} department report${n.missingDepts.length === 1 ? "" : "s"} still missing: ${n.missingDepts.map(d => d.name).join(", ")}`)
-  if (n.noHubNumbers) lines.push("No hub numbers entered yet this week.")
-  else if (n.missingHubs.length) lines.push(`${n.missingHubs.length} hub${n.missingHubs.length === 1 ? "" : "s"} with no numbers: ${n.missingHubs.map(h => h.hub).join(", ")}`)
-  if (n.lowHubs.length) lines.push(`Low attendance: ${n.lowHubs.map(h => `${h.hub} ${h.now} (usually ${h.usual})`).join(", ")}`)
-  const parts = [n.overdue.length && `${n.overdue.length} overdue`, n.missingDepts.length && `${n.missingDepts.length} reports missing`, n.lowHubs.length && `${n.lowHubs.length} low hubs`].filter(Boolean)
-  return { title: `Week ${n.weekNumber}: ${parts.length ? parts.join(", ") : "a few things need you"}`, body: lines.join("\n") }
+  if (n.missingDepts.length) lines.push(`Get ${n.missingDepts.length} report${n.missingDepts.length === 1 ? "" : "s"} in: ${n.missingDepts.map(d => d.name).join(", ")}`)
+  if (n.noHubNumbers) lines.push("Get this week's hub numbers in.")
+  else if (n.missingHubs.length) lines.push(`Get numbers in for: ${n.missingHubs.map(h => h.hub).join(", ")}`)
+  if (n.lowHubs.length) lines.push(`Check in on low attendance: ${n.lowHubs.map(h => `${h.hub} ${h.now} (usually ${h.usual})`).join(", ")}`)
+  return { title: `Week ${n.weekNumber} to-do: ${n.count} thing${n.count === 1 ? "" : "s"} to tick off`, body: lines.join("\n") }
 }

@@ -1,4 +1,4 @@
-// monday-brief: the Monday "Needs you" summary for managers.
+// monday-brief: the Monday to-do summary for managers (same list as the Home to-do card).
 // It READS the workspace (app_state) and never changes it. For each person it
 // adds one alert to their bell, sends a phone push, and emails them if the
 // alerts Gmail is set up (GMAIL_USER / GMAIL_APP_PASSWORD secrets).
@@ -27,7 +27,7 @@ function emailHtml(title: string, body: string) {
   return `<!doctype html><html><body style="margin:0;padding:32px 16px;background:#F7F1EE;font-family:'Segoe UI',Arial,sans-serif;">
   <table role="presentation" width="100%" style="max-width:460px;margin:0 auto;"><tr><td>
     <div style="background:#C31C6C;border-radius:24px;padding:28px;border:3px solid #433D7B;box-shadow:6px 6px 0 #433D7B;">
-      <div style="color:#fff;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;opacity:.85;margin-bottom:10px;">ChezaCheza MMM · Monday summary</div>
+      <div style="color:#fff;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;opacity:.85;margin-bottom:10px;">ChezaCheza MMM · Monday to-do</div>
       <div style="color:#fff;font-size:26px;font-weight:800;line-height:1.15;margin-bottom:16px;">${esc(title)}</div>
       <div style="background:#fff;border-radius:14px;padding:18px;color:#433D7B;font-size:14px;line-height:1.6;white-space:pre-wrap;border:2px solid #433D7B;">${esc(body)}</div>
       <div style="margin-top:20px;"><a href="${APP_URL}" style="display:inline-block;background:#FDBF21;color:#433D7B;text-decoration:none;font-weight:800;font-size:14px;padding:12px 22px;border-radius:999px;border:2px solid #433D7B;">Open MMM</a></div>
@@ -94,7 +94,7 @@ Deno.serve(async (req) => {
       }
       if (mail) {
         try {
-          await mail.sendMail({ from: `"ChezaCheza MMM" <${gUser}>`, to, subject: `MMM Monday summary: ${title}`, html: emailHtml(title, body), text: `${title}\n\n${body}\n\nOpen MMM: ${APP_URL}` })
+          await mail.sendMail({ from: `"ChezaCheza MMM" <${gUser}>`, to, subject: `MMM Monday to-do: ${title}`, html: emailHtml(title, body), text: `${title}\n\n${body}\n\nOpen MMM: ${APP_URL}` })
           emailed++
         } catch { /* email is a bonus; the bell alert is already in */ }
       }

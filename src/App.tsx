@@ -7,7 +7,7 @@ import mouthIcon from "@/imports/icons/mouth.png"
 import lightbulbIcon from "@/imports/icons/lightbulb.png"
 import sunIcon from "@/imports/icons/sun.png"
 import dancerIcon from "@/imports/icons/dancer.png"
-import { computeNeedsYou, type NeedsYou } from "../supabase/functions/_shared/needsYou"
+import { computeNeedsYou, type NeedsYou, type NeedsOverdue } from "../supabase/functions/_shared/needsYou"
 
 // ─── Brand Theme ─────────────────────────────────────────────────────────────
 const B = {
@@ -2725,110 +2725,156 @@ function WorldTile({ title, blurb, stat, color, ink, icon, glyph, variant, big, 
   )
 }
 
-// ─── "Needs you" card (Home) ────────────────────────────────────────────────
-// Overdue action items, missing reports and low hub numbers at a glance.
-// Read-only: it only looks at the week logs and never changes them.
-function NeedsYouCard({ needs, onOpen, onSendBrief }: {
+// ─── Week to-do card (Home) ─────────────────────────────────────────────────
+// Overdue action items, missing reports and hub numbers as one to-do list.
+// Ticking an overdue action marks it Accomplished (the same as choosing it in
+// Departments). Reports and hub numbers tick themselves once they are in.
+// Ticking a low-attendance check-in only remembers it on this device.
+function TickBox({ checked, onClick, label, disabled }: { checked: boolean; onClick?: () => void; label: string; disabled?: boolean }) {
+  return (
+    <button type="button" role="checkbox" aria-checked={checked} aria-label={label} onClick={onClick} disabled={disabled}
+      className="cc-plain cc-no-tap flex-none w-11 h-11 -m-1.5 flex items-center justify-center rounded-xl disabled:cursor-default">
+      <span className="w-7 h-7 rounded-lg flex items-center justify-center transition-colors" style={{ border: `2.5px solid ${INK}`, background: checked ? B.green : "#fff", color: INK, boxShadow: checked ? "none" : `2px 2px 0 ${INK}` }}>
+        {checked && <Ico name="check" size={17} stroke={3} />}
+      </span>
+    </button>
+  )
+}
+
+function NeedsYouCard({ needs, onOpen, onSendBrief, onSetActionDone }: {
   needs: NeedsYou
   onOpen: (world: WorldId, meetingId?: string) => void
   onSendBrief?: () => void
+  onSetActionDone?: (o: NeedsOverdue, done: boolean) => boolean
 }) {
   const [showAll, setShowAll] = useState(false)
+  // Actions ticked here stay on the list (crossed out) until you leave Home.
+  const [ticked, setTicked] = useState<{ o: NeedsOverdue; idx: number }[]>([])
+  const checkKey = `mmm_todo_checked_w${needs.weekNumber}`
+  const [checks, setChecks] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(checkKey) || "[]") } catch { return [] } })
+  const toggleCheck = (k: string) => setChecks(prev => {
+    const next = prev.includes(k) ? prev.filter(x => x !== k) : [...prev, k]
+    try { localStorage.setItem(checkKey, JSON.stringify(next)) } catch { }
+    return next
+  })
   const who = (o: string) => o.includes("@") ? firstNameOf(o) : o
-  if (needs.count === 0) {
+
+  const tickedKeys = new Set(ticked.map(t => t.o.meetingId + t.o.id))
+  // Ticked items stay where they were, crossed out.
+  const actions = needs.overdue.filter(o => !tickedKeys.has(o.meetingId + o.id))
+  for (const t of [...ticked].sort((a, b) => a.idx - b.idx)) actions.splice(Math.min(t.idx, actions.length), 0, t.o)
+  const shownActions = showAll ? actions : actions.slice(0, 4)
+  const lowDone = needs.lowHubs.filter(h => checks.includes(`low:${h.community}:${h.hub}`)).length
+  const total = needs.count + ticked.length
+  const done = ticked.length + lowDone
+  const left = total - done
+
+  function tickAction(o: NeedsOverdue, isDone: boolean) {
+    if (!onSetActionDone) return
+    if (!onSetActionDone(o, !isDone)) return
+    const idx = actions.findIndex(a => a.meetingId === o.meetingId && a.id === o.id)
+    setTicked(prev => isDone ? prev.filter(t => !(t.o.meetingId === o.meetingId && t.o.id === o.id)) : [...prev, { o, idx: Math.max(0, idx) }])
+  }
+
+  const Item = ({ checked, onTick, tickLabel, onOpenRow, title, meta, tickDisabled }: {
+    checked: boolean; onTick?: () => void; tickLabel: string; onOpenRow: () => void; title: React.ReactNode; meta?: React.ReactNode; tickDisabled?: boolean
+  }) => (
+    <li className="flex items-start gap-3 py-2.5" style={{ borderBottom: `2px dashed #E4DDEF` }}>
+      <TickBox checked={checked} onClick={onTick} label={tickLabel} disabled={tickDisabled} />
+      <button type="button" onClick={onOpenRow} className="cc-plain flex-1 min-w-0 text-left rounded-lg focus-visible:outline focus-visible:outline-2" style={{ color: INK }}>
+        <span className={`block font-bold text-[15px] leading-snug ${checked ? "line-through opacity-60" : ""}`} style={FB}>{title}</span>
+        {meta && <span className={`block text-xs font-semibold mt-0.5 text-gray-500 ${checked ? "opacity-60" : ""}`} style={FB}>{meta}</span>}
+      </button>
+    </li>
+  )
+  const Group = ({ title, color, children }: { title: string; color: string; children: React.ReactNode }) => (
+    <div className="min-w-0">
+      <h3 className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wide mb-1" style={{ ...FB, color: INK }}>
+        <span aria-hidden="true" className="w-3 h-3 rounded-full" style={{ background: color, border: `2px solid ${INK}` }} />{title}
+      </h3>
+      <ul>{children}</ul>
+    </div>
+  )
+
+  if (total === 0) {
     return (
-      <section aria-label="Needs you" className="rounded-3xl px-5 py-4 flex items-center gap-3" style={{ ...CHUNK, backgroundColor: B.green, backgroundImage: PATTERN, color: INK }}>
+      <section aria-label="This week's to-do" className="rounded-3xl px-5 py-4 flex items-center gap-3" style={{ ...CHUNK, backgroundColor: B.green, backgroundImage: PATTERN, color: INK }}>
         <span className="w-10 h-10 rounded-xl flex items-center justify-center flex-none" style={{ background: "#fff", border: `2.5px solid ${INK}` }}><Ico name="check" size={20} /></span>
         <div className="min-w-0">
-          <h2 className="text-2xl uppercase leading-none" style={FH}>All clear</h2>
+          <h2 className="text-2xl uppercase leading-none" style={FH}>To-do all done</h2>
           <p className="text-sm font-semibold mt-1" style={FB}>Nothing overdue, every report is in and hub numbers look normal.</p>
         </div>
       </section>
     )
   }
-  const overdue = showAll ? needs.overdue : needs.overdue.slice(0, 4)
-  const Row = ({ onClick, children, tone }: { onClick: () => void; children: React.ReactNode; tone: string }) => (
-    <li>
-      <button type="button" onClick={onClick} className="cc-plain w-full text-left flex items-start gap-2.5 rounded-2xl px-3 py-2.5 hover:bg-[#F7F1EE] focus-visible:outline focus-visible:outline-2" style={{ color: INK }}>
-        <span aria-hidden="true" className="mt-1.5 w-2.5 h-2.5 rounded-full flex-none" style={{ background: tone, border: `1.5px solid ${INK}` }} />
-        <span className="flex-1 min-w-0">{children}</span>
-      </button>
-    </li>
-  )
-  const Group = ({ icon, color, title, count, children }: { icon: IcoName; color: string; title: string; count: number; children: React.ReactNode }) => (
-    <div className="min-w-0">
-      <div className="flex items-center gap-2 px-1 mb-1.5">
-        <span className="w-8 h-8 rounded-lg flex items-center justify-center flex-none" style={{ background: color, color: color === B.gold || color === B.teal ? INK : "#fff", border: `2px solid ${INK}` }}><Ico name={icon} size={16} /></span>
-        <h3 className="flex-1 font-extrabold text-base" style={FB}>{title}</h3>
-        <span className="text-xs font-extrabold px-2 py-0.5 rounded-full" style={{ ...FN, background: "#fff", border: `2px solid ${INK}` }}>{count}</span>
-      </div>
-      <ul className="space-y-0.5">{children}</ul>
-    </div>
-  )
-  const hubIssues = (needs.noHubNumbers ? 1 : needs.missingHubs.length) + needs.lowHubs.length
+
   return (
-    <section aria-label="Needs you" className="relative rounded-3xl overflow-hidden" style={{ ...CHUNK, background: "#fff", color: INK }}>
-      <div className="relative flex items-center gap-3 px-5 py-4" style={{ backgroundColor: B.magenta, backgroundImage: PATTERN, color: "#fff", borderBottom: `3px solid ${INK}` }}>
-        <svg aria-hidden="true" viewBox="0 0 120 40" className="hidden sm:block absolute right-3 top-2 h-8 w-auto opacity-90 pointer-events-none">
-          <polyline points={zigzag(4, 24, 4, 14, 10)} fill="none" stroke={B.gold} strokeWidth="5" strokeLinejoin="round" />
-          <polygon points="84,34 94,16 104,34" fill={B.teal} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
+    <section aria-label="This week's to-do" className="relative rounded-3xl overflow-hidden" style={{ ...CHUNK, background: "#fff", color: INK }}>
+      <div className="relative flex items-center gap-3 px-5 py-4" style={{ backgroundColor: B.teal, backgroundImage: PATTERN, color: INK, borderBottom: `3px solid ${INK}` }}>
+        <svg aria-hidden="true" viewBox="0 0 120 40" className="hidden sm:block absolute right-28 top-3 h-8 w-auto pointer-events-none">
+          <polyline points={zigzag(4, 24, 4, 14, 10)} fill="none" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
+          <polygon points="84,34 94,16 104,34" fill={B.gold} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
         </svg>
-        <span className="w-11 h-11 rounded-xl flex items-center justify-center flex-none" style={{ background: "#fff", color: INK, border: `2.5px solid ${INK}` }}><Ico name="bell" size={22} /></span>
-        <div className="min-w-0 relative">
-          <h2 className="text-3xl sm:text-4xl uppercase leading-none" style={{ ...FH, textShadow: `3px 3px 0 ${INK}` }}>Needs you</h2>
-          <p className="text-sm font-semibold mt-1 opacity-95" style={FB}><em>{needs.count} thing{needs.count === 1 ? "" : "s"} to look at, Week {needs.weekNumber}</em></p>
+        <span className="w-11 h-11 rounded-xl flex items-center justify-center flex-none" style={{ background: "#fff", color: INK, border: `2.5px solid ${INK}` }}><Ico name="check" size={22} stroke={3} /></span>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-[26px] sm:text-4xl uppercase leading-none" style={FH}>This week's to-do</h2>
+          <p className="text-sm font-semibold mt-1" style={FB}><em>{left === 0 ? "All ticked off. Nice work!" : `${left} to tick off · Week ${needs.weekNumber}`}</em></p>
+        </div>
+        <div className="flex-none text-center rounded-2xl px-3 py-1.5" style={{ background: "#fff", border: `2.5px solid ${INK}` }} aria-label={`${done} of ${total} done`}>
+          <span className="block leading-none" style={{ ...FN, fontSize: 22 }}>{done}/{total}</span>
+          <span className="block text-[11px] font-bold" style={FB}>done</span>
         </div>
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 p-4 sm:p-5">
-        {needs.overdue.length > 0 && (
-          <Group icon="clock" color={B.red} title="Overdue actions" count={needs.overdue.length}>
-            {overdue.map(o => (
-              <Row key={o.meetingId + o.id} tone={B.red} onClick={() => onOpen("departments", o.meetingId)}>
-                <span className="block font-bold text-sm leading-snug line-clamp-2" style={FB}>{o.text}</span>
-                <span className="block text-xs font-semibold mt-0.5 text-gray-500" style={FB}>
-                  {o.mine ? <strong style={{ color: B.magenta }}>Yours</strong> : who(o.owner) || "No owner"} · {o.dept} · <strong style={{ color: B.red }}>{o.daysLate} day{o.daysLate === 1 ? "" : "s"} late</strong>{o.weekNumber !== needs.weekNumber ? ` · Wk ${o.weekNumber}` : ""}
-                </span>
-              </Row>
-            ))}
-            {needs.overdue.length > 4 && (
-              <li><button type="button" onClick={() => setShowAll(v => !v)} className="cc-plain text-sm font-extrabold px-3 py-2 underline underline-offset-4" style={{ ...FB, color: INK }}>{showAll ? "Show fewer" : `Show all ${needs.overdue.length}`}</button></li>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-x-6 gap-y-5 p-4 sm:p-5">
+        {actions.length > 0 && (
+          <Group title="Close overdue actions" color={B.red}>
+            {shownActions.map(o => {
+              const isDone = tickedKeys.has(o.meetingId + o.id)
+              return (
+                <Item key={o.meetingId + o.id} checked={isDone} tickLabel={isDone ? `Undo: ${o.text}` : `Mark done: ${o.text}`}
+                  onTick={() => tickAction(o, isDone)} onOpenRow={() => onOpen("departments", o.meetingId)}
+                  title={o.text}
+                  meta={<>{o.mine ? <strong style={{ color: B.magenta }}>Yours</strong> : who(o.owner) || "No owner"} · {o.dept} · {isDone ? "done" : <strong style={{ color: B.red }}>{o.daysLate} day{o.daysLate === 1 ? "" : "s"} late</strong>}{o.weekNumber !== needs.weekNumber ? ` · Wk ${o.weekNumber}` : ""}</>} />
+              )
+            })}
+            {actions.length > 4 && (
+              <li><button type="button" onClick={() => setShowAll(v => !v)} className="cc-plain text-sm font-extrabold py-2 underline underline-offset-4" style={{ ...FB, color: INK }}>{showAll ? "Show fewer" : `Show all ${actions.length}`}</button></li>
             )}
           </Group>
         )}
         {needs.missingDepts.length > 0 && (
-          <Group icon="layers" color={B.gold} title="Reports missing" count={needs.missingDepts.length}>
-            <li className="px-1 pt-1">
-              <div className="flex flex-wrap gap-2">
-                {needs.missingDepts.map(d => (
-                  <button key={d.id} type="button" onClick={() => onOpen("departments")} className="cc-plain text-xs sm:text-sm font-bold px-3 py-1.5 rounded-full" style={{ ...FB, background: "#FFF6DC", color: INK, border: `2px solid ${INK}` }}>{d.name}</button>
-                ))}
-              </div>
-            </li>
+          <Group title="Get reports in" color={B.gold}>
+            {needs.missingDepts.map(d => (
+              <Item key={d.id} checked={false} tickDisabled tickLabel={`${d.name} report: ticks itself once it's written`} onOpenRow={() => onOpen("departments")}
+                title={`${d.name} report`} meta="Ticks itself once it's written" />
+            ))}
           </Group>
         )}
-        {hubIssues > 0 && (
-          <Group icon="chart" color={B.teal} title="Hub numbers" count={hubIssues}>
+        {(needs.noHubNumbers || needs.missingHubs.length > 0 || needs.lowHubs.length > 0) && (
+          <Group title="Hub numbers" color={B.teal}>
             {needs.noHubNumbers && (
-              <Row tone={B.gold} onClick={() => onOpen("departments")}><span className="block font-bold text-sm" style={FB}>No hub numbers in yet</span><span className="block text-xs font-semibold text-gray-500" style={FB}>All {needs.hubsTotal} hubs are still empty this week</span></Row>
+              <Item checked={false} tickDisabled tickLabel="Hub numbers: ticks itself once they're in" onOpenRow={() => onOpen("departments")}
+                title="Get this week's hub numbers in" meta={`All ${needs.hubsTotal} hubs are still empty`} />
             )}
-            {needs.lowHubs.map(h => (
-              <Row key={h.community + h.hub} tone={B.red} onClick={() => onOpen("numbers")}>
-                <span className="block font-bold text-sm" style={FB}>{h.hub} is low: {h.now}</span>
-                <span className="block text-xs font-semibold text-gray-500" style={FB}>{h.community} · usually about {h.usual} · <strong style={{ color: B.red }}>down {h.dropPct}%</strong></span>
-              </Row>
-            ))}
             {needs.missingHubs.length > 0 && (
-              <Row tone={B.gold} onClick={() => onOpen("departments")}>
-                <span className="block font-bold text-sm" style={FB}>{needs.missingHubs.length} hub{needs.missingHubs.length === 1 ? "" : "s"} with no numbers</span>
-                <span className="block text-xs font-semibold text-gray-500" style={FB}>{needs.missingHubs.map(h => h.hub).join(", ")}</span>
-              </Row>
+              <Item checked={false} tickDisabled tickLabel="Missing hub numbers: ticks itself once they're in" onOpenRow={() => onOpen("departments")}
+                title={`Numbers for ${needs.missingHubs.map(h => h.hub).join(", ")}`} meta="Ticks itself once they're in" />
             )}
+            {needs.lowHubs.map(h => {
+              const k = `low:${h.community}:${h.hub}`
+              const isDone = checks.includes(k)
+              return (
+                <Item key={k} checked={isDone} tickLabel={`Checked in on ${h.hub}`} onTick={() => toggleCheck(k)} onOpenRow={() => onOpen("numbers")}
+                  title={`Check in on ${h.hub}: ${h.now} this week`}
+                  meta={<>{h.community} · usually about {h.usual} · <strong style={{ color: B.red }}>down {h.dropPct}%</strong></>} />
+              )
+            })}
           </Group>
         )}
       </div>
       {onSendBrief && (
         <div className="px-5 pb-4 -mt-1 flex justify-end">
-          <button type="button" onClick={onSendBrief} className="cc-plain text-xs font-bold underline underline-offset-4 inline-flex items-center gap-1.5" style={{ ...FB, color: INK }}><Ico name="mail" size={14} /> Send me the Monday summary now</button>
+          <button type="button" onClick={onSendBrief} className="cc-plain text-xs font-bold underline underline-offset-4 inline-flex items-center gap-1.5" style={{ ...FB, color: INK }}><Ico name="mail" size={14} /> Send me the Monday to-do now</button>
         </div>
       )}
     </section>
@@ -3460,19 +3506,34 @@ export default function ChezaChezaApp() {
   const binnedMeetings = root.meetings.filter(m => m.deleted)
   let activeMeeting = liveMeetings.find(m => m.id === root.activeMeetingId) || liveMeetings[0]
 
-  // "Needs you" card on Home: worked out fresh from the week logs (read-only).
+  // Week to-do card on Home: worked out fresh from the week logs (read-only).
   let needsYou: NeedsYou | null = null
   try { if (activeMeeting) needsYou = computeNeedsYou(liveMeetings as any, activeMeeting as any, userEmail || "", new Date().toLocaleDateString("en-CA")) } catch { needsYou = null }
   function openFromNeeds(w: WorldId, meetingId?: string) {
     if (root && meetingId && meetingId !== root.activeMeetingId) setRoot({ ...root, activeMeetingId: meetingId })
     enterWorld(w)
   }
+  // Tick on the Home to-do: mark an action Accomplished (or undo back to its
+  // old status), exactly like picking it in Departments. Locked departments stay locked.
+  function setActionDoneFromTodo(o: NeedsOverdue, done: boolean): boolean {
+    if (!root) return false
+    const m = root.meetings.find(x => x.id === o.meetingId)
+    const dept = m?.departments.find(d => d.id === o.deptId)
+    if (!m || !dept) return false
+    if (dept.isLocked) { showSuccessToast(`${dept.name} is locked. Unlock it first in Departments.`); return false }
+    const status = done ? "accomplished" : (o.status && o.status !== "accomplished" ? o.status : "pending")
+    const departments = m.departments.map(d => d.id !== o.deptId ? d : { ...d, actionItems: (d.actionItems || []).map(a => a.id === o.id ? { ...a, status } : a) })
+    if (m.id === activeMeeting?.id) { updateActiveMeeting({ departments }); return true }
+    const log = [...(m.activityLog || []), { id: uid(), user: userEmail || "", action: "Departmental updates & action items", ts: Date.now() }].slice(-200)
+    setRoot({ ...root, meetings: root.meetings.map(x => x.id === m.id ? { ...x, departments, activityLog: log } : x), lastEditedBy: userEmail || root.lastEditedBy, lastEditedAt: new Date().toISOString() })
+    return true
+  }
   async function sendMeBrief() {
     try {
       const { data, error } = await supabase.functions.invoke("monday-brief", { body: { action: "me" } })
-      if (error || !data?.ok) { showSuccessToast("Couldn't send the summary. Try again later."); return }
-      showSuccessToast(data.emailed ? "Summary sent to your bell and email." : "Summary sent to your bell.")
-    } catch { showSuccessToast("Couldn't send the summary. Try again later.") }
+      if (error || !data?.ok) { showSuccessToast("Couldn't send the to-do. Try again later."); return }
+      showSuccessToast(data.emailed ? "To-do sent to your bell and email." : "To-do sent to your bell.")
+    } catch { showSuccessToast("Couldn't send the to-do. Try again later.") }
   }
 
   function ensureRootFields(r: Root): Root {
@@ -3772,7 +3833,7 @@ export default function ChezaChezaApp() {
                     onEnter={enterWorld}
                     onOpenAI={() => setShowAI(true)}
                     onOpenAdmin={() => { setViewMode("admin"); try { window.scrollTo({ top: 0 }) } catch { } }}
-                    needsYou={needsYou && <NeedsYouCard needs={needsYou} onOpen={openFromNeeds} onSendBrief={sendMeBrief} />}
+                    needsYou={needsYou && <NeedsYouCard needs={needsYou} onOpen={openFromNeeds} onSendBrief={sendMeBrief} onSetActionDone={setActionDoneFromTodo} />}
                   />
                 )}
                 {world !== "hub" && <WorldBanner world={world} onBack={() => enterWorld("hub")} />}
