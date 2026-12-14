@@ -37,6 +37,70 @@ async function sendFlashCardEmail(opts: { to: string; heading: string; body: str
   }
 }
 
+// ─── Alerts: in-app bell + phone push ───────────────────────────────────────
+// Alerts live in their own "notifications" table, never in app_state. If that
+// table is not there yet, these quietly do nothing and the app works as before.
+const VAPID_PUBLIC_KEY = "BMfxWJJ39uDxBxKSG34zHViUwDjjmhOWdf6IGrLWmk1rcyxXvpSNGHEBV2f5M92iqYogA7kcuFUXT4DtOif8dl8"
+
+interface MmmAlert { id: string; recipient_email: string; sender_email: string; kind: string; title: string; body: string | null; world: string | null; created_at: string; read_at: string | null }
+
+async function sendAlerts(list: { to: string; kind: string; title: string; body: string; world: string }[]): Promise<boolean> {
+  try {
+    const rows = list.map(a => ({ recipient_email: a.to.trim().toLowerCase(), kind: a.kind, title: a.title.slice(0, 140), body: a.body.slice(0, 500), world: a.world }))
+    const { data, error } = await supabase.from("notifications").insert(rows).select("id")
+    if (error || !data) return false
+    // Phone push is a bonus: if it fails, the bell still shows the alert.
+    supabase.functions.invoke("send-push", { body: { ids: data.map((r: { id: string }) => r.id) } }).catch(() => { })
+    return true
+  } catch {
+    return false
+  }
+}
+
+// "ok" = this phone/browser can get alerts. "ios-home" = iPhone, but MMM must be
+// added to the Home Screen first (Apple's rule). "none" = not supported here.
+function phoneAlertSupport(): "ok" | "ios-home" | "none" {
+  try {
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent)
+    const standalone = window.matchMedia?.("(display-mode: standalone)").matches || (navigator as any).standalone === true
+    if (ios && !standalone) return "ios-home"
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return "none"
+    return "ok"
+  } catch { return "none" }
+}
+
+function base64UrlToBytes(s: string): Uint8Array {
+  const pad = "=".repeat((4 - (s.length % 4)) % 4)
+  const raw = atob((s + pad).replace(/-/g, "+").replace(/_/g, "/"))
+  return Uint8Array.from(raw, c => c.charCodeAt(0))
+}
+
+async function turnOnPhoneAlerts(email: string): Promise<"on" | "denied" | "error"> {
+  try {
+    const perm = await Notification.requestPermission()
+    if (perm !== "granted") return "denied"
+    const reg = await navigator.serviceWorker.register("/sw.js")
+    await navigator.serviceWorker.ready
+    let sub = await reg.pushManager.getSubscription()
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlToBytes(VAPID_PUBLIC_KEY) as BufferSource })
+    const j = sub.toJSON() as { keys?: { p256dh?: string; auth?: string } }
+    const { error } = await supabase.from("push_subscriptions").upsert({
+      endpoint: sub.endpoint, user_email: email.toLowerCase(), p256dh: j.keys?.p256dh || "", auth: j.keys?.auth || "", user_agent: navigator.userAgent.slice(0, 200),
+    }, { onConflict: "endpoint" })
+    return error ? "error" : "on"
+  } catch {
+    return "error"
+  }
+}
+
+async function phoneAlertsAreOn(): Promise<boolean> {
+  try {
+    if (phoneAlertSupport() !== "ok" || Notification.permission !== "granted") return false
+    const reg = await navigator.serviceWorker.getRegistration("/sw.js")
+    return !!(await reg?.pushManager.getSubscription())
+  } catch { return false }
+}
+
 const FH: React.CSSProperties = { fontFamily: "'Ranchers', cursive", fontWeight: 400, letterSpacing: "0.02em" }
 const FB: React.CSSProperties = { fontFamily: "'Noto Sans', sans-serif" }
 const FM: React.CSSProperties = { fontFamily: "monospace" }
@@ -1361,6 +1425,11 @@ function TeamChatSection({ messages, onChange, currentUser, triggerToast }: {
       return
     }
     triggerToast(`Pinging ${mentioned.length} teammate(s)...`)
+    const alerted = await sendAlerts(mentioned.map(email => ({
+      to: email, kind: "mention", world: "chat",
+      title: `${firstNameOf(currentUser)} mentioned you in Team Chat`,
+      body: text.trim(),
+    })))
     const results = await Promise.all(mentioned.map(email => sendFlashCardEmail({
       to: email,
       subject: `ChezaCheza MMM: You were mentioned by ${currentUser}`,
@@ -1371,6 +1440,8 @@ function TeamChatSection({ messages, onChange, currentUser, triggerToast }: {
     })))
     if (results.every(r => r)) {
       triggerToast(`Pinged ${mentioned.length} teammate(s) by email.`)
+    } else if (alerted) {
+      triggerToast(`Pinged ${mentioned.length} teammate(s) in MMM.`)
     } else {
       const subject = encodeURIComponent(`ChezaCheza MMM: You were mentioned by ${currentUser}`)
       const body = encodeURIComponent(`${currentUser} mentioned you in the workspace chat:\n\n"${text.trim()}"\n\nOpen the MMM workspace to see the full conversation.`)
@@ -1660,6 +1731,11 @@ function DepartmentSection({ departments, onChange, onViewChange, currentUser, t
       return
     }
     triggerToast("Sending ping...")
+    const alerted = await sendAlerts([{
+      to: email, kind: "action", world: "departments",
+      title: `New action item in ${deptName}`,
+      body: `${item.text || "(untitled)"}${item.deadline ? ` · due ${item.deadline}` : ""}`,
+    }])
     const sent = await sendFlashCardEmail({
       to: email,
       subject: `ChezaCheza MMM: Action item assigned to you in ${deptName}`,
@@ -1670,6 +1746,8 @@ function DepartmentSection({ departments, onChange, onViewChange, currentUser, t
     })
     if (sent) {
       triggerToast(`Pinged ${email} by email.`)
+    } else if (alerted) {
+      triggerToast(`Pinged ${firstNameOf(email)} in MMM.`)
     } else {
       const subject = encodeURIComponent(`ChezaCheza MMM: Action item assigned to you in ${deptName}`)
       const body = encodeURIComponent(`You've been assigned an action item in ${deptName}.\n\nTask: ${item.text || "(untitled)"}\nDeadline: ${item.deadline || "Not set"}\n\nOpen the MMM workspace for full details.`)
@@ -2439,7 +2517,7 @@ function SunMark({ cx, cy, r, fill, stroke }: { cx: number; cy: number; r: numbe
 }
 
 // Icon set drawn in the same chunky line style (replaces emoji icons).
-type IcoName = "refresh" | "spark" | "shield" | "people" | "logout" | "lock" | "unlock" | "key" | "trash" | "close" | "plus" | "calendar" | "clock" | "check" | "alert" | "bulb" | "mail" | "download" | "history" | "star" | "trophy" | "undo" | "redo" | "down" | "up" | "userplus" | "userminus" | "hub" | "layers" | "chart" | "megaphone" | "chat" | "pulse" | "font" | "palette" | "marker" | "back" | "sun"
+type IcoName = "refresh" | "spark" | "shield" | "people" | "logout" | "lock" | "unlock" | "key" | "trash" | "close" | "plus" | "calendar" | "clock" | "check" | "alert" | "bulb" | "mail" | "download" | "history" | "star" | "trophy" | "undo" | "redo" | "down" | "up" | "userplus" | "userminus" | "hub" | "layers" | "chart" | "megaphone" | "chat" | "pulse" | "font" | "palette" | "marker" | "back" | "sun" | "bell"
 function Ico({ name, size = 18, className = "", stroke = 2.4 }: { name: IcoName; size?: number; className?: string; stroke?: number }) {
   const p: Record<IcoName, React.ReactNode> = {
     refresh: <><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" /><path d="M4 3v5h5" /><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" /><path d="M20 21v-5h-5" /></>,
@@ -2479,6 +2557,7 @@ function Ico({ name, size = 18, className = "", stroke = 2.4 }: { name: IcoName;
     palette: <><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 1.8-1 1.3-2.1-.6-1.3.2-2.4 1.6-2.4H17a3.5 3.5 0 0 0 3.5-3.5c0-5-3.8-9-8.5-9z" /><path d="M8 10h.1M11 7h.1M15 7.5h.1" /></>,
     marker: <><path d="M14.5 4.5l5 5L10 19H5v-5z" /><path d="M12 7l5 5" /><path d="M4 21h8" /></>,
     back: <><path d="M10 6l-6 6 6 6" /><path d="M4 12h16" /></>,
+    bell: <><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /><path d="M12 3v2" /></>,
     sun: <><circle cx="12" cy="12" r="4.5" /><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" /></>,
   }
   return (
@@ -2494,6 +2573,80 @@ function Emo({ e, size = 16 }: { e: string; size?: number }) {
 }
 
 // A square, chunky icon button in the portal style.
+// The bell's pop-up: your alerts, newest first, plus the switch for phone alerts.
+function AlertsPanel({ alerts, userEmail, onOpen, onMarkAllRead, onClose }: {
+  alerts: MmmAlert[]; userEmail: string; onOpen: (a: MmmAlert) => void; onMarkAllRead: () => void; onClose: () => void
+}) {
+  const support = phoneAlertSupport()
+  const [phone, setPhone] = useState<"checking" | "on" | "off" | "denied" | "busy" | "error">("checking")
+  useEffect(() => { phoneAlertsAreOn().then(on => setPhone(on ? "on" : (typeof Notification !== "undefined" && Notification.permission === "denied") ? "denied" : "off")) }, [])
+  const unread = alerts.filter(a => !a.read_at).length
+  const when = (ts: string) => { try { return new Date(ts).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) } catch { return "" } }
+  const tint: Record<string, string> = { mention: B.green, action: B.magenta, ping: B.teal }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/40 p-4" onClick={onClose}>
+      <div className="cc-pop cc-panel rounded-3xl overflow-hidden bg-white max-w-md w-full my-8 flex flex-col max-h-[85vh]" onClick={e => e.stopPropagation()} role="dialog" aria-label="Alerts">
+        <div className="flex items-center gap-3 px-5 py-3.5 flex-none" style={{ background: B.gold, borderBottom: `3px solid ${B.indigo}` }}>
+          <span className="w-9 h-9 rounded-xl flex items-center justify-center bg-white" style={{ color: B.indigo, border: `2.5px solid ${B.indigo}` }}><Ico name="bell" size={18} /></span>
+          <span className="flex-1 text-2xl leading-none uppercase" style={{ ...FH, color: B.indigo }}>Alerts</span>
+          {unread > 0 && <button type="button" onClick={onMarkAllRead} className="cc-plain cc-no-tap text-xs font-extrabold px-3 py-1.5 rounded-full bg-white" style={{ color: B.indigo, border: `2px solid ${B.indigo}`, ...FB }}>Mark all read</button>}
+          <button type="button" onClick={onClose} className="cc-plain w-9 h-9 rounded-full bg-white flex items-center justify-center" style={{ color: B.indigo, border: `2.5px solid ${B.indigo}` }} aria-label="Close"><Ico name="close" size={15} stroke={3} /></button>
+        </div>
+
+        <div className="overflow-y-auto px-4 py-4 space-y-3" style={{ background: B.cream }}>
+          {/* Phone alerts switch */}
+          {phone !== "on" && phone !== "checking" && (
+            <div className="rounded-2xl bg-white p-3.5" style={{ border: `2.5px solid ${B.indigo}`, boxShadow: `3px 3px 0 ${B.indigo}` }}>
+              <div className="text-sm font-extrabold" style={{ color: B.indigo, ...FB }}>Get alerts on this phone</div>
+              {support === "ios-home" ? (
+                <p className="text-xs mt-1 text-gray-600" style={FB}>On iPhone: tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. Open MMM from its icon, then tap the bell again.</p>
+              ) : support === "none" ? (
+                <p className="text-xs mt-1 text-gray-600" style={FB}>This browser can't show phone alerts. Your alerts still show here.</p>
+              ) : phone === "denied" ? (
+                <p className="text-xs mt-1 text-gray-600" style={FB}>Alerts are blocked for MMM. Allow notifications for this site in your browser or phone settings, then come back.</p>
+              ) : (
+                <>
+                  <p className="text-xs mt-1 text-gray-600" style={FB}>A pop-up on your phone when someone @mentions you or gives you an action item.</p>
+                  <button type="button" disabled={phone === "busy"} onClick={async () => { setPhone("busy"); const r = await turnOnPhoneAlerts(userEmail); setPhone(r === "on" ? "on" : r === "denied" ? "denied" : "error") }}
+                    className="cc-tile cc-plain mt-2.5 px-4 h-11 rounded-full text-sm font-extrabold disabled:opacity-60" style={{ background: B.magenta, color: "#fff", border: `2.5px solid ${B.indigo}`, boxShadow: `3px 3px 0 ${B.indigo}`, ...FB }}>
+                    {phone === "busy" ? "Turning on..." : "Turn on phone alerts"}
+                  </button>
+                  {phone === "error" && <p className="text-xs mt-2 font-bold" style={{ color: B.red, ...FB }}>That didn't work. Check your connection and try again.</p>}
+                </>
+              )}
+            </div>
+          )}
+          {phone === "on" && (
+            <div className="text-xs font-extrabold inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full" style={{ background: B.green, color: "#2B2659", border: `2px solid ${B.indigo}`, ...FB }}><Ico name="check" size={14} stroke={3} /> Phone alerts are on</div>
+          )}
+
+          {alerts.length === 0 ? (
+            <div className="text-center py-8">
+              <div className="text-xl uppercase" style={{ ...FH, color: B.indigo }}>All quiet</div>
+              <p className="text-sm text-gray-600 mt-1" style={FB}>When someone @mentions you or pings you about an action item, it lands here.</p>
+            </div>
+          ) : alerts.map(a => (
+            <button key={a.id} type="button" onClick={() => onOpen(a)}
+              className="cc-plain w-full text-left rounded-2xl bg-white p-3 flex gap-3 items-start"
+              style={{ border: `2.5px solid ${B.indigo}`, boxShadow: a.read_at ? "none" : `3px 3px 0 ${B.indigo}`, opacity: a.read_at ? 0.75 : 1 }}>
+              <Avatar email={a.sender_email} size={34} />
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-2">
+                  <span className="text-sm font-extrabold truncate" style={{ color: B.indigo, ...FB }}>{a.title}</span>
+                  {!a.read_at && <span className="w-2.5 h-2.5 rounded-full flex-none" style={{ background: tint[a.kind] || B.magenta, border: `1.5px solid ${B.indigo}` }} aria-label="New" />}
+                </span>
+                {a.body && <span className="block text-sm text-gray-700 mt-0.5 line-clamp-2" style={FB}>{a.body}</span>}
+                <span className="block text-[11px] text-gray-500 mt-1" style={FB}>{when(a.created_at)}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function IcoButton({ name, label, onClick, bg = "#fff", color, disabled, spin, children }: { name: IcoName; label: string; onClick: () => void; bg?: string; color?: string; disabled?: boolean; spin?: boolean; children?: React.ReactNode }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled} title={label} aria-label={label}
@@ -2713,6 +2866,10 @@ export default function ChezaChezaApp() {
   // Which "world" of the portal you are in. "hub" is the home screen of tiles.
   const [world, setWorld] = useState<WorldId>("hub")
   function enterWorld(w: WorldId) { setViewMode("team"); setWorld(w); try { window.scrollTo({ top: 0 }) } catch { } }
+  // Alerts bell: your own alerts from the notifications table, live.
+  const [alerts, setAlerts] = useState<MmmAlert[]>([])
+  const [showAlerts, setShowAlerts] = useState(false)
+  const unreadAlerts = alerts.filter(a => !a.read_at).length
   // Your role from the profiles table: "admin", "lead" or "staff".
   // "legacy" = roles aren't set up in the database yet, so the old shared
   // password screen still guards the Admin view (nothing breaks either way).
@@ -2877,6 +3034,52 @@ export default function ChezaChezaApp() {
     if (!userEmail || !channelRef.current) return
     channelRef.current.track({ session: SESSION_ID, user: userEmail, joinedAt: new Date().toISOString() }).catch(() => { })
   }, [userEmail])
+
+  // Load your alerts and listen for new ones while MMM is open.
+  useEffect(() => {
+    if (!userEmail) { setAlerts([]); return }
+    let alive = true
+    const me = userEmail.toLowerCase()
+    supabase.from("notifications").select("*").order("created_at", { ascending: false }).limit(50)
+      .then(({ data, error }) => { if (alive && !error && data) setAlerts(data as MmmAlert[]) })
+    const ch = supabase.channel(`alerts_${me}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `recipient_email=eq.${me}` }, (payload: any) => {
+        const a = payload.new as MmmAlert
+        if (!a?.id) return
+        setAlerts(prev => prev.some(x => x.id === a.id) ? prev : [a, ...prev].slice(0, 50))
+        setToastMessage(`New alert: ${a.title}`)
+      })
+      .subscribe()
+    return () => { alive = false; supabase.removeChannel(ch) }
+  }, [userEmail])
+
+  // Tapping a phone alert opens MMM in the right area (?world=chat, or a message
+  // from the alert helper when MMM is already open).
+  useEffect(() => {
+    const go = (w: unknown) => { if (typeof w === "string" && (w === "hub" || w in WORLD_META)) enterWorld(w as WorldId) }
+    try {
+      const w = new URLSearchParams(window.location.search).get("world")
+      if (w) { go(w); window.history.replaceState(null, "", window.location.pathname) }
+    } catch { }
+    const onMsg = (e: MessageEvent) => { if (e.data?.type === "mmm-open") go(e.data.world) }
+    try { navigator.serviceWorker?.addEventListener("message", onMsg) } catch { }
+    return () => { try { navigator.serviceWorker?.removeEventListener("message", onMsg) } catch { } }
+  }, [])
+
+  async function openAlert(a: MmmAlert) {
+    setShowAlerts(false)
+    if (!a.read_at) {
+      const now = new Date().toISOString()
+      setAlerts(prev => prev.map(x => x.id === a.id ? { ...x, read_at: now } : x))
+      supabase.from("notifications").update({ read_at: now }).eq("id", a.id).then(() => { })
+    }
+    if (a.world && (a.world === "hub" || a.world in WORLD_META)) enterWorld(a.world as WorldId)
+  }
+  function markAllAlertsRead() {
+    const now = new Date().toISOString()
+    setAlerts(prev => prev.map(x => x.read_at ? x : { ...x, read_at: now }))
+    supabase.from("notifications").update({ read_at: now }).is("read_at", null).then(() => { })
+  }
 
   // Poll every 12s as a safety net for realtime events missed across devices.
   useEffect(() => {
@@ -3253,6 +3456,7 @@ export default function ChezaChezaApp() {
         </div>
       )}
       {toastMessage && <SuccessToast message={toastMessage} onClose={() => setToastMessage(null)} />}
+      {showAlerts && <AlertsPanel alerts={alerts} userEmail={userEmail} onOpen={openAlert} onMarkAllRead={markAllAlertsRead} onClose={() => setShowAlerts(false)} />}
       {showAI && <AISummaryPanel meeting={activeMeeting} root={root} currentUser={userEmail} onClose={() => setShowAI(false)} />}
 
       {!isEmailVerified ? (
@@ -3330,6 +3534,12 @@ export default function ChezaChezaApp() {
                   <IcoButton name="refresh" label="Refresh: pull the latest saved data" bg={B.teal} spin={refreshing} disabled={refreshing}
                     onClick={async () => { setRefreshing(true); await reconcileWithServer(root); showSuccessToast("Pulled the latest from the shared workspace."); setRefreshing(false) }} />
                   <IcoButton name="spark" label="AI Assistant" bg={B.gold} onClick={() => setShowAI(true)} />
+                  <div className="relative">
+                    <IcoButton name="bell" label={unreadAlerts > 0 ? `Alerts: ${unreadAlerts} new` : "Alerts"} onClick={() => setShowAlerts(true)} />
+                    {unreadAlerts > 0 && (
+                      <span className="cc-pop pointer-events-none absolute -top-2 -right-2 min-w-[22px] h-[22px] px-1 rounded-full flex items-center justify-center text-[11px] font-extrabold" style={{ background: B.magenta, color: "#fff", border: `2px solid ${B.indigo}`, ...FB }}>{unreadAlerts > 9 ? "9+" : unreadAlerts}</span>
+                    )}
+                  </div>
                   <div
                     className="h-10 flex items-center gap-1.5 pl-1.5 pr-2.5 rounded-xl bg-white"
                     style={{ border: `2.5px solid ${B.indigo}` }}

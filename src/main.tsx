@@ -8,3 +8,8 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     <ChezaChezaApp />
   </React.StrictMode>
 )
+
+// Alert helper for phone/browser pop-ups. It does not cache the app.
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("/sw.js").catch(() => { }) })
+}
