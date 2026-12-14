@@ -7,7 +7,7 @@ import mouthIcon from "@/imports/icons/mouth.png"
 import lightbulbIcon from "@/imports/icons/lightbulb.png"
 import sunIcon from "@/imports/icons/sun.png"
 import dancerIcon from "@/imports/icons/dancer.png"
-import { computeNeedsYou, type NeedsYou, type NeedsOverdue } from "../supabase/functions/_shared/needsYou"
+import { computeNeedsYou, computeMyTodo, type NeedsYou, type NeedsOverdue } from "../supabase/functions/_shared/needsYou"
 
 // ─── Brand Theme ─────────────────────────────────────────────────────────────
 const B = {
@@ -2204,8 +2204,8 @@ function AdminStep({ n, icon, title, hint, color, extra }: { n: number; icon: Ic
   )
 }
 
-function EnhancedAdminPanel({ meeting, onUpdateMeeting, onSpawnWeek, onDeleteMeeting, onRestoreMeeting, onPermanentDelete, onRestoreFromHistory, triggerToast, currentUser, liveMeetings, binnedMeetings, onToggleNumbersLock, isNamedAdmin }: {
-  isNamedAdmin?: boolean; meeting: Meeting; onUpdateMeeting: (u: Partial<Meeting>) => void; onSpawnWeek: (wk: number, dateStr: string) => void; onDeleteMeeting: (id: string) => void; onRestoreMeeting: (id: string) => void; onPermanentDelete: (id: string) => void; onRestoreFromHistory: (state: Root) => void; triggerToast: (m: string) => void; currentUser: string; liveMeetings: Meeting[]; binnedMeetings: Meeting[]; onToggleNumbersLock: () => void
+function EnhancedAdminPanel({ meeting, onUpdateMeeting, onSpawnWeek, onDeleteMeeting, onRestoreMeeting, onPermanentDelete, onRestoreFromHistory, triggerToast, currentUser, liveMeetings, binnedMeetings, onToggleNumbersLock, isNamedAdmin, teamTodo }: {
+  isNamedAdmin?: boolean; teamTodo?: React.ReactNode; meeting: Meeting; onUpdateMeeting: (u: Partial<Meeting>) => void; onSpawnWeek: (wk: number, dateStr: string) => void; onDeleteMeeting: (id: string) => void; onRestoreMeeting: (id: string) => void; onPermanentDelete: (id: string) => void; onRestoreFromHistory: (state: Root) => void; triggerToast: (m: string) => void; currentUser: string; liveMeetings: Meeting[]; binnedMeetings: Meeting[]; onToggleNumbersLock: () => void
 }) {
   // Named admins (role = admin in the profiles table) go straight in. Everyone
   // else sees the old password screen only while roles aren't set up yet.
@@ -2316,6 +2316,8 @@ function EnhancedAdminPanel({ meeting, onUpdateMeeting, onSpawnWeek, onDeleteMee
           })}
         </div>
       </div>
+
+      {teamTodo}
 
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
         <div className="mb-4"><AdminStep n={1} icon="chart" color={B.magenta} title="Check this week's reports" hint="See which departments have reported, then tap a sticker to mark each one: Pending, At Risk, Accomplished or Protected." /></div>
@@ -2730,6 +2732,13 @@ function WorldTile({ title, blurb, stat, color, ink, icon, glyph, variant, big, 
 // Ticking an overdue action marks it Accomplished (the same as choosing it in
 // Departments). Reports and hub numbers tick themselves once they are in.
 // Ticking a low-attendance check-in only remembers it on this device.
+function dueLabel(daysLate: number): React.ReactNode {
+  if (isNaN(daysLate)) return "no deadline"
+  if (daysLate > 0) return <strong style={{ color: B.red }}>{daysLate} day{daysLate === 1 ? "" : "s"} late</strong>
+  if (daysLate === 0) return <strong style={{ color: B.magenta }}>due today</strong>
+  return `due in ${-daysLate} day${daysLate === -1 ? "" : "s"}`
+}
+
 function TickBox({ checked, onClick, label, disabled }: { checked: boolean; onClick?: () => void; label: string; disabled?: boolean }) {
   return (
     <button type="button" role="checkbox" aria-checked={checked} aria-label={label} onClick={onClick} disabled={disabled}
@@ -2741,8 +2750,9 @@ function TickBox({ checked, onClick, label, disabled }: { checked: boolean; onCl
   )
 }
 
-function NeedsYouCard({ needs, onOpen, onSendBrief, onSetActionDone }: {
+function NeedsYouCard({ needs, mine, onOpen, onSendBrief, onSetActionDone }: {
   needs: NeedsYou
+  mine?: NeedsOverdue[]   // given = "My to-do" on Home: only this person's own actions
   onOpen: (world: WorldId, meetingId?: string) => void
   onSendBrief?: () => void
   onSetActionDone?: (o: NeedsOverdue, done: boolean) => boolean
@@ -2761,12 +2771,14 @@ function NeedsYouCard({ needs, onOpen, onSendBrief, onSetActionDone }: {
 
   const tickedKeys = new Set(ticked.map(t => t.o.meetingId + t.o.id))
   // Ticked items stay where they were, crossed out.
-  const actions = needs.overdue.filter(o => !tickedKeys.has(o.meetingId + o.id))
+  const own = !!mine
+  const baseActions = mine || needs.overdue
+  const actions = baseActions.filter(o => !tickedKeys.has(o.meetingId + o.id))
   for (const t of [...ticked].sort((a, b) => a.idx - b.idx)) actions.splice(Math.min(t.idx, actions.length), 0, t.o)
-  const shownActions = showAll ? actions : actions.slice(0, 4)
+  const shownActions = showAll ? actions : actions.slice(0, own ? 6 : 4)
   const lowDone = needs.lowHubs.filter(h => checks.includes(`low:${h.community}:${h.hub}`)).length
-  const total = needs.count + ticked.length
-  const done = ticked.length + lowDone
+  const total = own ? baseActions.length + ticked.length : needs.count + ticked.length
+  const done = ticked.length + (own ? 0 : lowDone)
   const left = total - done
 
   function tickAction(o: NeedsOverdue, isDone: boolean) {
@@ -2789,27 +2801,26 @@ function NeedsYouCard({ needs, onOpen, onSendBrief, onSetActionDone }: {
   )
   const Group = ({ title, color, children }: { title: string; color: string; children: React.ReactNode }) => (
     <div className="min-w-0">
-      <h3 className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wide mb-1" style={{ ...FB, color: INK }}>
+{title && <h3 className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-wide mb-1" style={{ ...FB, color: INK }}>
         <span aria-hidden="true" className="w-3 h-3 rounded-full" style={{ background: color, border: `2px solid ${INK}` }} />{title}
-      </h3>
+      </h3>}
       <ul>{children}</ul>
     </div>
   )
 
   if (total === 0) {
     return (
-      <section aria-label="This week's to-do" className="rounded-3xl px-5 py-4 flex items-center gap-3" style={{ ...CHUNK, backgroundColor: B.green, backgroundImage: PATTERN, color: INK }}>
+      <section aria-label={own ? "My to-do" : "Team to-do"} className="rounded-3xl px-5 py-4 flex items-center gap-3" style={{ ...CHUNK, backgroundColor: B.green, backgroundImage: PATTERN, color: INK }}>
         <span className="w-10 h-10 rounded-xl flex items-center justify-center flex-none" style={{ background: "#fff", border: `2.5px solid ${INK}` }}><Ico name="check" size={20} /></span>
         <div className="min-w-0">
-          <h2 className="text-2xl uppercase leading-none" style={FH}>To-do all done</h2>
-          <p className="text-sm font-semibold mt-1" style={FB}>Nothing overdue, every report is in and hub numbers look normal.</p>
+          <h2 className="text-2xl uppercase leading-none" style={FH}>{own ? "My to-do: all done" : "Team to-do: all done"}</h2>
         </div>
       </section>
     )
   }
 
   return (
-    <section aria-label="This week's to-do" className="relative rounded-3xl overflow-hidden" style={{ ...CHUNK, background: "#fff", color: INK }}>
+    <section aria-label={own ? "My to-do" : "Team to-do"} className="relative rounded-3xl overflow-hidden" style={{ ...CHUNK, background: "#fff", color: INK }}>
       <div className="relative flex items-center gap-3 px-5 py-4" style={{ backgroundColor: B.teal, backgroundImage: PATTERN, color: INK, borderBottom: `3px solid ${INK}` }}>
         <svg aria-hidden="true" viewBox="0 0 120 40" className="hidden sm:block absolute right-28 top-3 h-8 w-auto pointer-events-none">
           <polyline points={zigzag(4, 24, 4, 14, 10)} fill="none" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
@@ -2817,24 +2828,23 @@ function NeedsYouCard({ needs, onOpen, onSendBrief, onSetActionDone }: {
         </svg>
         <span className="w-11 h-11 rounded-xl flex items-center justify-center flex-none" style={{ background: "#fff", color: INK, border: `2.5px solid ${INK}` }}><Ico name="check" size={22} stroke={3} /></span>
         <div className="min-w-0 flex-1">
-          <h2 className="text-[26px] sm:text-4xl uppercase leading-none" style={FH}>This week's to-do</h2>
-          <p className="text-sm font-semibold mt-1" style={FB}><em>{left === 0 ? "All ticked off. Nice work!" : `${left} to tick off · Week ${needs.weekNumber}`}</em></p>
+          <h2 className="text-[26px] sm:text-4xl uppercase leading-none" style={FH}>{own ? "My to-do" : "Team to-do"}</h2>
         </div>
         <div className="flex-none text-center rounded-2xl px-3 py-1.5" style={{ background: "#fff", border: `2.5px solid ${INK}` }} aria-label={`${done} of ${total} done`}>
           <span className="block leading-none" style={{ ...FN, fontSize: 22 }}>{done}/{total}</span>
           <span className="block text-[11px] font-bold" style={FB}>done</span>
         </div>
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-x-6 gap-y-5 p-4 sm:p-5">
+      <div className={own ? "p-4 sm:p-5 pt-2 sm:pt-3" : "grid grid-cols-1 lg:grid-cols-3 gap-x-6 gap-y-5 p-4 sm:p-5"}>
         {actions.length > 0 && (
-          <Group title="Close overdue actions" color={B.red}>
+          <Group title={own ? "" : "Close overdue actions"} color={B.red}>
             {shownActions.map(o => {
               const isDone = tickedKeys.has(o.meetingId + o.id)
               return (
                 <Item key={o.meetingId + o.id} checked={isDone} tickLabel={isDone ? `Undo: ${o.text}` : `Mark done: ${o.text}`}
                   onTick={() => tickAction(o, isDone)} onOpenRow={() => onOpen("departments", o.meetingId)}
                   title={o.text}
-                  meta={<>{o.mine ? <strong style={{ color: B.magenta }}>Yours</strong> : who(o.owner) || "No owner"} · {o.dept} · {isDone ? "done" : <strong style={{ color: B.red }}>{o.daysLate} day{o.daysLate === 1 ? "" : "s"} late</strong>}{o.weekNumber !== needs.weekNumber ? ` · Wk ${o.weekNumber}` : ""}</>} />
+                  meta={<>{own ? null : <>{o.mine ? <strong style={{ color: B.magenta }}>Yours</strong> : who(o.owner) || "No owner"} · </>}{o.dept} · {isDone ? "done" : dueLabel(o.daysLate)}{o.weekNumber !== needs.weekNumber ? ` · Wk ${o.weekNumber}` : ""}</>} />
               )
             })}
             {actions.length > 4 && (
@@ -2842,7 +2852,7 @@ function NeedsYouCard({ needs, onOpen, onSendBrief, onSetActionDone }: {
             )}
           </Group>
         )}
-        {needs.missingDepts.length > 0 && (
+        {!own && needs.missingDepts.length > 0 && (
           <Group title="Get reports in" color={B.gold}>
             {needs.missingDepts.map(d => (
               <Item key={d.id} checked={false} tickDisabled tickLabel={`${d.name} report: ticks itself once it's written`} onOpenRow={() => onOpen("departments")}
@@ -2850,7 +2860,7 @@ function NeedsYouCard({ needs, onOpen, onSendBrief, onSetActionDone }: {
             ))}
           </Group>
         )}
-        {(needs.noHubNumbers || needs.missingHubs.length > 0 || needs.lowHubs.length > 0) && (
+        {!own && (needs.noHubNumbers || needs.missingHubs.length > 0 || needs.lowHubs.length > 0) && (
           <Group title="Hub numbers" color={B.teal}>
             {needs.noHubNumbers && (
               <Item checked={false} tickDisabled tickLabel="Hub numbers: ticks itself once they're in" onOpenRow={() => onOpen("departments")}
@@ -2872,7 +2882,7 @@ function NeedsYouCard({ needs, onOpen, onSendBrief, onSetActionDone }: {
           </Group>
         )}
       </div>
-      {onSendBrief && (
+      {!own && onSendBrief && (
         <div className="px-5 pb-4 -mt-1 flex justify-end">
           <button type="button" onClick={onSendBrief} className="cc-plain text-xs font-bold underline underline-offset-4 inline-flex items-center gap-1.5" style={{ ...FB, color: INK }}><Ico name="mail" size={14} /> Send me the Monday to-do now</button>
         </div>
@@ -3508,6 +3518,8 @@ export default function ChezaChezaApp() {
 
   // Week to-do card on Home: worked out fresh from the week logs (read-only).
   let needsYou: NeedsYou | null = null
+  let myTodo: NeedsOverdue[] = []
+  try { if (activeMeeting) myTodo = computeMyTodo(liveMeetings as any, activeMeeting as any, userEmail || "", new Date().toLocaleDateString("en-CA")) } catch { myTodo = [] }
   try { if (activeMeeting) needsYou = computeNeedsYou(liveMeetings as any, activeMeeting as any, userEmail || "", new Date().toLocaleDateString("en-CA")) } catch { needsYou = null }
   function openFromNeeds(w: WorldId, meetingId?: string) {
     if (root && meetingId && meetingId !== root.activeMeetingId) setRoot({ ...root, activeMeetingId: meetingId })
@@ -3822,6 +3834,7 @@ export default function ChezaChezaApp() {
                 binnedMeetings={binnedMeetings}
                 onToggleNumbersLock={toggleNumbersLock}
                 isNamedAdmin={myRole === "admin"}
+                teamTodo={needsYou && <NeedsYouCard needs={needsYou} onOpen={openFromNeeds} onSendBrief={sendMeBrief} onSetActionDone={setActionDoneFromTodo} />}
               />
             ) : (
               <>
@@ -3833,7 +3846,7 @@ export default function ChezaChezaApp() {
                     onEnter={enterWorld}
                     onOpenAI={() => setShowAI(true)}
                     onOpenAdmin={() => { setViewMode("admin"); try { window.scrollTo({ top: 0 }) } catch { } }}
-                    needsYou={needsYou && <NeedsYouCard needs={needsYou} onOpen={openFromNeeds} onSendBrief={sendMeBrief} onSetActionDone={setActionDoneFromTodo} />}
+                    needsYou={needsYou && <NeedsYouCard needs={needsYou} mine={myTodo} onOpen={openFromNeeds} onSetActionDone={setActionDoneFromTodo} />}
                   />
                 )}
                 {world !== "hub" && <WorldBanner world={world} onBack={() => enterWorld("hub")} />}

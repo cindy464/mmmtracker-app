@@ -93,6 +93,34 @@ export function computeNeedsYou(meetings: NMeeting[], active: NMeeting, me: stri
   return { weekNumber: active.weekNumber, overdue, missingDepts, hubsTotal: hubsNow.length, missingHubs, noHubNumbers, lowHubs, count }
 }
 
+// One person's own to-do: their open action items (not Accomplished) from this
+// week and the 3 before it, newest copy only. daysLate > 0 = overdue,
+// <= 0 = due in that many days, NaN = no deadline. Overdue first, then by deadline.
+export function computeMyTodo(meetings: NMeeting[], active: NMeeting, me: string, todayIso: string): NeedsOverdue[] {
+  const meLower = (me || "").toLowerCase()
+  if (!meLower) return []
+  const live = meetings.filter(m => !m.deleted).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
+  const idx = Math.max(0, live.findIndex(m => m.id === active.id))
+  const today = dayNumber(todayIso)
+  const seen = new Set<string>()
+  const out: NeedsOverdue[] = []
+  for (const m of live.slice(idx, idx + LOOKBACK_WEEKS)) {
+    for (const d of m.departments || []) {
+      for (const a of d.actionItems || []) {
+        if (!a || !plain(a.text) || (a.owner || "").toLowerCase() !== meLower) continue
+        const key = plain(a.text).toLowerCase()
+        if (seen.has(key)) continue
+        seen.add(key)
+        if (a.status === "accomplished") continue
+        const hasDate = !!a.deadline && /^\d{4}-\d{2}-\d{2}$/.test(a.deadline)
+        out.push({ id: a.id, text: plain(a.text), owner: a.owner || "", deadline: a.deadline || "", daysLate: hasDate ? today - dayNumber(a.deadline) : NaN, dept: d.name, deptId: d.id, meetingId: m.id, weekNumber: m.weekNumber, mine: true, status: a.status || "pending", locked: !!d.isLocked })
+      }
+    }
+  }
+  const rank = (o: NeedsOverdue) => isNaN(o.daysLate) ? -1e9 : o.daysLate
+  return out.sort((a, b) => rank(b) - rank(a))
+}
+
 // Plain-text Monday summary, used for the alert body and the email.
 export function needsYouSummary(n: NeedsYou): { title: string; body: string } {
   if (n.count === 0) return { title: `Week ${n.weekNumber} to-do: all done`, body: "Nothing overdue, every department has reported and hub numbers look normal." }
