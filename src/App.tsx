@@ -42,7 +42,7 @@ const FB: React.CSSProperties = { fontFamily: "'Noto Sans', sans-serif" }
 const FM: React.CSSProperties = { fontFamily: "monospace" }
 const FN: React.CSSProperties = { fontFamily: "'Noto Sans', sans-serif", fontWeight: 800 }
 
-const FONT_IMPORT = `@import url('https://fonts.googleapis.com/css2?family=Ranchers&family=Baloo+2:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800;900&family=Quicksand:wght@400;500;600;700&family=Comic+Neue:wght@400;700&display=swap'); .rich-text-edit:empty::before{content:attr(data-placeholder);color:#9ca3af;pointer-events:none;} .rich-text-edit ol{list-style:decimal;margin-left:1.2em;padding-left:0.5em;} .rich-text-edit ul{list-style:disc;margin-left:1.2em;padding-left:0.5em;} .rich-text-edit li{display:list-item;} @keyframes cc-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}} .cc-shake{animation:cc-shake .4s ease-in-out;} @keyframes cc-float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(12px,-16px) scale(1.06)}} .cc-float{animation:cc-float 9s ease-in-out infinite;} .cc-float-slow{animation:cc-float 13s ease-in-out infinite reverse;} @keyframes cc-pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}} .cc-pop{animation:cc-pop .25s ease-out;} .cc-chips::-webkit-scrollbar{display:none;} .cc-chips{scrollbar-width:none;} .cc-tile{transition:transform .15s ease, box-shadow .15s ease;} button.cc-tile:not(:disabled):hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 #433D7B !important;} button.cc-tile:not(:disabled):active{transform:translate(3px,3px);box-shadow:2px 2px 0 #433D7B !important;} .cc-tile:focus-visible{outline:3px solid #C31C6C;outline-offset:4px;} @media (prefers-reduced-motion: reduce){.cc-tile{transition:none;} button.cc-tile:hover{transform:none;}} .cc-app input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),.cc-app textarea,.cc-app select{border:2.5px solid #433D7B;border-radius:14px;} .cc-app input:not([type=checkbox]):not([type=radio]):focus,.cc-app textarea:focus,.cc-app select:focus,.cc-app .rich-text-edit:focus{outline:none;box-shadow:3px 3px 0 #21B8C9;} .cc-app input[type=checkbox]{accent-color:#C31C6C;width:16px;height:16px;} .cc-app button[class*="bg-"][class*="text-white"]:not(.cc-tile):not(.cc-plain){border:2.5px solid #433D7B;border-radius:999px;box-shadow:3px 3px 0 #433D7B;font-weight:800;transition:transform .12s ease,box-shadow .12s ease;} .cc-app button[class*="bg-"][class*="text-white"]:not(.cc-tile):not(.cc-plain):not(:disabled):hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #433D7B;} .cc-app button[class*="bg-"][class*="text-white"]:not(.cc-tile):not(.cc-plain):not(:disabled):active{transform:translate(2px,2px);box-shadow:1px 1px 0 #433D7B;} .cc-app main .rounded-xl.border,.cc-app main .rounded-2xl.border,.cc-app main .rounded-lg.border,.cc-app main .rounded-xl.border-2,.cc-app main .rounded-2xl.border-2,.cc-app .cc-panel .rounded-xl.border,.cc-app .cc-panel .rounded-2xl.border{border:2.5px solid #433D7B;box-shadow:3px 3px 0 #433D7B;} .cc-panel{border:3px solid #433D7B;box-shadow:8px 8px 0 #433D7B !important;} .cc-app button[class*="bg-emerald-"],.cc-app button[class*="bg-green-"],.cc-app button[class*="bg-lime-"]{background-color:#A0BB42 !important;color:#433D7B !important;} .cc-app button[class*="bg-rose-"],.cc-app button[class*="bg-red-"]{background-color:#C53928 !important;color:#fff !important;} .cc-app button[class*="bg-pink-"],.cc-app button[class*="bg-fuchsia-"]{background-color:#C31C6C !important;color:#fff !important;} .cc-app button[class*="bg-indigo-"][class*="text-white"],.cc-app button[class*="bg-blue-"][class*="text-white"],.cc-app button[class*="bg-violet-"][class*="text-white"],.cc-app button[class*="bg-purple-"][class*="text-white"]{background-color:#433D7B !important;color:#fff !important;} .cc-app button[class*="bg-orange-"][class*="text-white"],.cc-app button[class*="bg-amber-"][class*="text-white"],.cc-app button[class*="bg-yellow-"][class*="text-white"]{background-color:#FDBF21 !important;color:#433D7B !important;} .cc-app button[class*="bg-teal-"][class*="text-white"],.cc-app button[class*="bg-cyan-"][class*="text-white"],.cc-app button[class*="bg-sky-"][class*="text-white"]{background-color:#21B8C9 !important;color:#433D7B !important;} .cc-app main [class*="text-emerald-9"],.cc-app main [class*="text-rose-9"],.cc-app main [class*="text-indigo-9"],.cc-app main [class*="text-gray-9"]{color:#433D7B;} @media (prefers-reduced-motion: reduce){.cc-float,.cc-float-slow,.cc-shake,.cc-pop{animation:none;}} @media (max-width: 639px){.cc-app main .rounded-xl.border,.cc-app main .rounded-2xl.border,.cc-app main .rounded-lg.border,.cc-app main .rounded-xl.border-2,.cc-app main .rounded-2xl.border-2{border-width:2px;box-shadow:2px 2px 0 #433D7B;} .cc-app main .border .rounded-xl.border,.cc-app main .border .rounded-2xl.border,.cc-app main .border .rounded-lg.border{box-shadow:none;border-width:1.5px;} .cc-app input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),.cc-app textarea,.cc-app select{border-width:2px;font-size:16px;} .cc-app input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;min-width:165px;text-align:left;display:inline-flex;align-items:center;padding-left:34px !important;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23433D7B' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:10px center;background-size:17px 17px;} .cc-app input[type=date]::-webkit-date-and-time-value{text-align:left;} .cc-login-card{box-shadow:5px 5px 0 #433D7B !important;} .cc-login-btn:not(:active){box-shadow:3px 3px 0 #433D7B !important;} .cc-panel{box-shadow:5px 5px 0 #433D7B !important;} .cc-app button.cc-tile:not(.cc-login-btn):not(:active){box-shadow:4px 4px 0 #433D7B !important;}}`
+const FONT_IMPORT = `@import url('https://fonts.googleapis.com/css2?family=Ranchers&family=Baloo+2:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800;900&family=Quicksand:wght@400;500;600;700&family=Comic+Neue:wght@400;700&display=swap'); .rich-text-edit:empty::before{content:attr(data-placeholder);color:#9ca3af;pointer-events:none;} .rich-text-edit ol{list-style:decimal;margin-left:1.2em;padding-left:0.5em;} .rich-text-edit ul{list-style:disc;margin-left:1.2em;padding-left:0.5em;} .rich-text-edit li{display:list-item;} @keyframes cc-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}} .cc-shake{animation:cc-shake .4s ease-in-out;} @keyframes cc-float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(12px,-16px) scale(1.06)}} .cc-float{animation:cc-float 9s ease-in-out infinite;} .cc-float-slow{animation:cc-float 13s ease-in-out infinite reverse;} @keyframes cc-pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}} .cc-pop{animation:cc-pop .25s ease-out;} .cc-chips::-webkit-scrollbar{display:none;} .cc-chips{scrollbar-width:none;} .cc-tile{transition:transform .15s ease, box-shadow .15s ease;} button.cc-tile:not(:disabled):hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 #433D7B !important;} button.cc-tile:not(:disabled):active{transform:translate(3px,3px);box-shadow:2px 2px 0 #433D7B !important;} .cc-tile:focus-visible{outline:3px solid #C31C6C;outline-offset:4px;} @media (prefers-reduced-motion: reduce){.cc-tile{transition:none;} button.cc-tile:hover{transform:none;}} .cc-app input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),.cc-app textarea,.cc-app select{border:2.5px solid #433D7B;border-radius:14px;} .cc-app input:not([type=checkbox]):not([type=radio]):focus,.cc-app textarea:focus,.cc-app select:focus,.cc-app .rich-text-edit:focus{outline:none;box-shadow:3px 3px 0 #21B8C9;} .cc-app input[type=checkbox]{accent-color:#C31C6C;width:16px;height:16px;} .cc-app button[class*="bg-"][class*="text-white"]:not(.cc-tile):not(.cc-plain){border:2.5px solid #433D7B;border-radius:999px;box-shadow:3px 3px 0 #433D7B;font-weight:800;transition:transform .12s ease,box-shadow .12s ease;} .cc-app button[class*="bg-"][class*="text-white"]:not(.cc-tile):not(.cc-plain):not(:disabled):hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #433D7B;} .cc-app button[class*="bg-"][class*="text-white"]:not(.cc-tile):not(.cc-plain):not(:disabled):active{transform:translate(2px,2px);box-shadow:1px 1px 0 #433D7B;} .cc-app main .rounded-xl.border,.cc-app main .rounded-2xl.border,.cc-app main .rounded-lg.border,.cc-app main .rounded-xl.border-2,.cc-app main .rounded-2xl.border-2,.cc-app .cc-panel .rounded-xl.border,.cc-app .cc-panel .rounded-2xl.border{border:2.5px solid #433D7B;box-shadow:3px 3px 0 #433D7B;} .cc-panel{border:3px solid #433D7B;box-shadow:8px 8px 0 #433D7B !important;} .cc-app button[class*="bg-emerald-"],.cc-app button[class*="bg-green-"],.cc-app button[class*="bg-lime-"]{background-color:#A0BB42 !important;color:#433D7B !important;} .cc-app button[class*="bg-rose-"],.cc-app button[class*="bg-red-"]{background-color:#C53928 !important;color:#fff !important;} .cc-app button[class*="bg-pink-"],.cc-app button[class*="bg-fuchsia-"]{background-color:#C31C6C !important;color:#fff !important;} .cc-app button[class*="bg-indigo-"][class*="text-white"],.cc-app button[class*="bg-blue-"][class*="text-white"],.cc-app button[class*="bg-violet-"][class*="text-white"],.cc-app button[class*="bg-purple-"][class*="text-white"]{background-color:#433D7B !important;color:#fff !important;} .cc-app button[class*="bg-orange-"][class*="text-white"],.cc-app button[class*="bg-amber-"][class*="text-white"],.cc-app button[class*="bg-yellow-"][class*="text-white"]{background-color:#FDBF21 !important;color:#433D7B !important;} .cc-app button[class*="bg-teal-"][class*="text-white"],.cc-app button[class*="bg-cyan-"][class*="text-white"],.cc-app button[class*="bg-sky-"][class*="text-white"]{background-color:#21B8C9 !important;color:#433D7B !important;} .cc-app main [class*="text-emerald-9"],.cc-app main [class*="text-rose-9"],.cc-app main [class*="text-indigo-9"],.cc-app main [class*="text-gray-9"]{color:#433D7B;} @media (prefers-reduced-motion: reduce){.cc-float,.cc-float-slow,.cc-shake,.cc-pop{animation:none;}} .cc-app .text-gray-400,.cc-app .text-gray-300{color:#6b6790 !important;} .cc-app .text-gray-500{color:#5b5688 !important;} .cc-app input::placeholder,.cc-app textarea::placeholder{color:#77739a;opacity:1;} .cc-app button[class*="bg-teal-"][class*="text-white"],.cc-app button[class*="bg-cyan-"][class*="text-white"],.cc-app button[class*="bg-sky-"][class*="text-white"],.cc-app button[class*="bg-emerald-"],.cc-app button[class*="bg-green-"],.cc-app button[class*="bg-lime-"]{color:#2B2659 !important;} @keyframes cc-shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}} .cc-shimmer{background:linear-gradient(90deg,#ece5e1 0%,#f9f5f3 40%,#ece5e1 80%);background-size:800px 100%;animation:cc-shimmer 1.3s linear infinite;border-radius:16px;} @media (prefers-reduced-motion: reduce){.cc-shimmer{animation:none;}} @media (max-width: 639px){.cc-app main p:not([class*="text-xs"]):not([class*="text-[1"]),.cc-app .rich-text-edit,.cc-app main li{font-size:16px;line-height:1.5;} .cc-app [class*="text-[10px]"],.cc-app [class*="text-[11px]"]{font-size:12px !important;} .cc-app button:not(.cc-no-tap){min-height:44px;} .cc-app main button.p-1,.cc-app main button.p-1\.5,.cc-app main button.p-2{min-width:44px;display:inline-flex;align-items:center;justify-content:center;} .cc-app nav.cc-chips button{min-height:44px;} .cc-app main .rounded-xl.border,.cc-app main .rounded-2xl.border,.cc-app main .rounded-lg.border,.cc-app main .rounded-xl.border-2,.cc-app main .rounded-2xl.border-2{border-width:2px;box-shadow:2px 2px 0 #433D7B;} .cc-app main .border .rounded-xl.border,.cc-app main .border .rounded-2xl.border,.cc-app main .border .rounded-lg.border{box-shadow:none;border-width:1.5px;} .cc-app input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),.cc-app textarea,.cc-app select{border-width:2px;font-size:16px;} .cc-app input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;min-width:165px;text-align:left;display:inline-flex;align-items:center;padding-left:34px !important;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23433D7B' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:10px center;background-size:17px 17px;} .cc-app input[type=date]::-webkit-date-and-time-value{text-align:left;} .cc-login-card{box-shadow:5px 5px 0 #433D7B !important;} .cc-login-btn:not(:active){box-shadow:3px 3px 0 #433D7B !important;} .cc-panel{box-shadow:5px 5px 0 #433D7B !important;} .cc-app button.cc-tile:not(.cc-login-btn):not(:active){box-shadow:4px 4px 0 #433D7B !important;}}`
 
 // Make any text safe to show as page code (so a chat message can never run code).
 function escapeHtml(s: string): string {
@@ -998,7 +998,7 @@ function RichTextEditor({ value, onChange, disabled, placeholder, draftKey }: {
             className="text-xs font-bold px-4 py-1.5 rounded-lg transition-all"
             style={isDirty
               ? { background: B.magenta, color: "white", cursor: "pointer" }
-              : { background: "#D6EEF5", color: "#5B8A96", cursor: "default" }
+              : { background: "#D6EEF5", color: "#2f5e69", cursor: "default" }
             }
           >
             {isDirty ? "Submit Update" : "✓ Submitted"}
@@ -1819,22 +1819,22 @@ function DepartmentSection({ departments, onChange, onViewChange, currentUser, t
               {dept.id === "gc" && (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 rounded-xl border" style={{ background: "rgba(56, 189, 248, 0.08)", borderColor: "rgba(56, 189, 248, 0.3)" }}>
                   <div className="text-center">
-                    <span className="text-[10px] font-bold uppercase tracking-wider" style={{ ...FB, color: "#0284c7" }}>1:1s: Parents</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider" style={{ ...FB, color: "#0369a1" }}>1:1s: Parents</span>
                     <div className="text-xl font-bold mb-1" style={{ ...FH, color: B.teal }}>{Math.max(0, parseInt(meeting.gcCounters.oneOnOnesParents) || 0)}</div>
                     <input type="number" min="0" disabled={dept.isLocked} className="w-full text-xs border rounded px-2 py-1 font-bold focus:outline-none" value={meeting.gcCounters.oneOnOnesParents} onChange={e => { onCounterChange({ gcCounters: { ...meeting.gcCounters, oneOnOnesParents: e.target.value } }); triggerToast("1:1s (Parents) counter updated.") }} />
                   </div>
                   <div className="text-center">
-                    <span className="text-[10px] font-bold uppercase tracking-wider" style={{ ...FB, color: "#0284c7" }}>1:1s: Children</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider" style={{ ...FB, color: "#0369a1" }}>1:1s: Children</span>
                     <div className="text-xl font-bold mb-1" style={{ ...FH, color: B.teal }}>{Math.max(0, parseInt(meeting.gcCounters.oneOnOnesChildren) || 0)}</div>
                     <input type="number" min="0" disabled={dept.isLocked} className="w-full text-xs border rounded px-2 py-1 font-bold focus:outline-none" value={meeting.gcCounters.oneOnOnesChildren} onChange={e => { onCounterChange({ gcCounters: { ...meeting.gcCounters, oneOnOnesChildren: e.target.value } }); triggerToast("1:1s (Children) counter updated.") }} />
                   </div>
                   <div className="text-center">
-                    <span className="text-[10px] font-bold uppercase tracking-wider" style={{ ...FB, color: "#0284c7" }}>Group Therapy</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider" style={{ ...FB, color: "#0369a1" }}>Group Therapy</span>
                     <div className="text-xl font-bold mb-1" style={{ ...FH, color: B.teal }}>{Math.max(0, parseInt(meeting.gcCounters.groupTherapy) || 0)}</div>
                     <input type="number" min="0" disabled={dept.isLocked} className="w-full text-xs border rounded px-2 py-1 font-bold focus:outline-none" value={meeting.gcCounters.groupTherapy} onChange={e => { onCounterChange({ gcCounters: { ...meeting.gcCounters, groupTherapy: e.target.value } }); triggerToast("Group therapy counter updated.") }} />
                   </div>
                   <div className="text-center">
-                    <span className="text-[10px] font-bold uppercase tracking-wider" style={{ ...FB, color: "#0284c7" }}>Family Therapy</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider" style={{ ...FB, color: "#0369a1" }}>Family Therapy</span>
                     <div className="text-xl font-bold mb-1" style={{ ...FH, color: B.teal }}>{Math.max(0, parseInt(meeting.gcCounters.familyTherapy) || 0)}</div>
                     <input type="number" min="0" disabled={dept.isLocked} className="w-full text-xs border rounded px-2 py-1 font-bold focus:outline-none" value={meeting.gcCounters.familyTherapy} onChange={e => { onCounterChange({ gcCounters: { ...meeting.gcCounters, familyTherapy: e.target.value } }); triggerToast("Family therapy counter updated.") }} />
                   </div>
@@ -2497,7 +2497,7 @@ function Emo({ e, size = 16 }: { e: string; size?: number }) {
 function IcoButton({ name, label, onClick, bg = "#fff", color, disabled, spin, children }: { name: IcoName; label: string; onClick: () => void; bg?: string; color?: string; disabled?: boolean; spin?: boolean; children?: React.ReactNode }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled} title={label} aria-label={label}
-      className="cc-tile cc-plain h-10 min-w-[40px] px-2.5 rounded-xl flex items-center justify-center gap-1.5 text-xs font-extrabold disabled:opacity-60"
+      className="cc-tile cc-plain h-11 min-w-[44px] px-2.5 rounded-xl flex items-center justify-center gap-1.5 text-xs font-extrabold disabled:opacity-60"
       style={{ background: bg, color: color || B.indigo, border: `2.5px solid ${B.indigo}`, boxShadow: `3px 3px 0 ${B.indigo}`, ...FB }}>
       <span className={spin ? "animate-spin inline-flex" : "inline-flex"}><Ico name={name} size={18} /></span>{children}
     </button>
@@ -3124,7 +3124,17 @@ export default function ChezaChezaApp() {
     return () => { if (saveTimer.current) clearTimeout(saveTimer.current) }
   }, [root])
 
-  if (!root) return <div className="p-10 text-center font-bold" style={{ ...FB }}>Loading Workspace Logs...</div>
+  if (!root) return (
+    <div className="min-h-screen px-4 py-8 max-w-5xl mx-auto space-y-5" style={{ ...FB, background: B.cream, paddingTop: "max(2rem, env(safe-area-inset-top))" }} role="status" aria-live="polite">
+      <style>{FONT_IMPORT}</style>
+      <span className="sr-only">Loading your workspace</span>
+      <div className="flex items-center gap-3"><div className="cc-shimmer h-8 w-40" /><div className="cc-shimmer h-8 w-20" /></div>
+      <div className="cc-shimmer h-11 w-64" />
+      <div className="cc-shimmer h-28 w-full" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5"><div className="cc-shimmer h-44" /><div className="cc-shimmer h-44" /></div>
+      <p className="text-center text-sm font-bold" style={{ color: B.indigo }}>Loading your workspace</p>
+    </div>
+  )
 
   const liveMeetings = root.meetings.filter(m => !m.deleted)
   const binnedMeetings = root.meetings.filter(m => m.deleted)
@@ -3232,7 +3242,7 @@ export default function ChezaChezaApp() {
   }
 
   return (
-    <div className="cc-app min-h-screen pb-20 relative" style={{ ...FB, background: B.cream, overflowX: "clip" }}>
+    <div className="cc-app min-h-screen pb-28 sm:pb-20 relative" style={{ ...FB, background: B.cream, overflowX: "clip", paddingLeft: "env(safe-area-inset-left)", paddingRight: "env(safe-area-inset-right)" }}>
       <style>{FONT_IMPORT}</style>
       {(pullOffset > 0 || refreshing) && isEmailVerified && (
         <div
@@ -3301,7 +3311,7 @@ export default function ChezaChezaApp() {
         <GreetingScreen userName={userEmail} onCheckIn={() => setIsCheckedIn(true)} />
       ) : (
         <>
-          <header className="relative sm:sticky sm:top-0 z-20" style={{ background: B.cream, borderBottom: `3px solid ${B.indigo}` }}>
+          <header className="relative sm:sticky sm:top-0 z-20" style={{ background: B.cream, borderBottom: `3px solid ${B.indigo}`, paddingTop: "env(safe-area-inset-top)" }}>
             <div className="max-w-6xl mx-auto px-4 py-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 pb-2 sm:pb-3" style={{ borderBottom: `2px dashed ${B.indigo}33` }}>
                 <div className="flex items-center gap-3 min-w-0">
@@ -3448,6 +3458,29 @@ export default function ChezaChezaApp() {
               </>
             )}
           </main>
+
+          {showSaved && (
+            <div className="sm:hidden fixed left-1/2 -translate-x-1/2 z-40 cc-pop px-4 py-2 rounded-full font-extrabold text-sm inline-flex items-center gap-1.5" role="status" style={{ bottom: "calc(84px + env(safe-area-inset-bottom))", background: B.green, color: "#2B2659", border: `2.5px solid ${B.indigo}`, boxShadow: `3px 3px 0 ${B.indigo}`, ...FB }}><Ico name="check" size={16} stroke={3.2} /> Saved</div>
+          )}
+
+          <nav className="sm:hidden fixed bottom-0 left-0 right-0 z-30 grid grid-cols-5" aria-label="Main areas" style={{ background: B.cream, borderTop: `3px solid ${B.indigo}`, paddingBottom: "env(safe-area-inset-bottom)" }}>
+            {([
+              { id: "hub", label: "Home", glyph: "hub", color: B.teal },
+              { id: "announcements", label: "News", glyph: "megaphone", color: B.gold },
+              { id: "departments", label: "Depts", glyph: "layers", color: B.indigo },
+              { id: "numbers", label: "Numbers", glyph: "chart", color: B.magenta },
+              { id: "chat", label: "Chat", glyph: "chat", color: B.green },
+            ] as { id: WorldId; label: string; glyph: IcoName; color: string }[]).map(t => {
+              const on = viewMode !== "admin" && world === t.id
+              return (
+                <button key={t.id} type="button" onClick={() => enterWorld(t.id)} aria-current={on ? "page" : undefined}
+                  className="cc-plain flex flex-col items-center justify-center gap-0.5 min-h-[60px] text-[12px] font-extrabold" style={{ ...FB, color: B.indigo }}>
+                  <span className="w-11 h-7 rounded-full inline-flex items-center justify-center" style={{ background: on ? t.color : "transparent", color: on && (t.color === B.indigo || t.color === B.magenta) ? "#fff" : B.indigo, border: on ? `2px solid ${B.indigo}` : "2px solid transparent" }}><Ico name={t.glyph} size={18} /></span>
+                  {t.label}
+                </button>
+              )
+            })}
+          </nav>
         </>
       )}
     </div>

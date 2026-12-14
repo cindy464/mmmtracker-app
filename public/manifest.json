@@ -1,13 +1,26 @@
 {
+  "id": "/",
   "name": "ChezaCheza MMM",
-  "short_name": "ChezaCheza MMM",
+  "short_name": "MMM",
   "description": "ChezaCheza Dance Foundation Monthly Management Meeting workspace",
+  "lang": "en",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#F7F1EE",
   "theme_color": "#C31C6C",
   "icons": [
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }
