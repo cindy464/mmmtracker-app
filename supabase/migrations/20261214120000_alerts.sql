@@ -60,3 +60,11 @@ create policy "Staff manage own devices" on public.push_subscriptions
     lower(user_email) = lower(auth.jwt() ->> 'email')
     and (auth.jwt() ->> 'email') ilike '%@chezachezadance.org'
   );
+
+-- 3. Server-only settings (phone alert keys). RLS on with no policies:
+-- only the server (service role) can read it, never the app.
+create table if not exists public.app_secrets (
+  name  text primary key,
+  value text not null
+);
+alter table public.app_secrets enable row level security;

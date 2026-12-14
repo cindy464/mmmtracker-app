@@ -40,7 +40,6 @@ async function sendFlashCardEmail(opts: { to: string; heading: string; body: str
 // ─── Alerts: in-app bell + phone push ───────────────────────────────────────
 // Alerts live in their own "notifications" table, never in app_state. If that
 // table is not there yet, these quietly do nothing and the app works as before.
-const VAPID_PUBLIC_KEY = "BMfxWJJ39uDxBxKSG34zHViUwDjjmhOWdf6IGrLWmk1rcyxXvpSNGHEBV2f5M92iqYogA7kcuFUXT4DtOif8dl8"
 
 interface MmmAlert { id: string; recipient_email: string; sender_email: string; kind: string; title: string; body: string | null; world: string | null; created_at: string; read_at: string | null }
 
@@ -82,7 +81,12 @@ async function turnOnPhoneAlerts(email: string): Promise<"on" | "denied" | "erro
     const reg = await navigator.serviceWorker.register("/sw.js")
     await navigator.serviceWorker.ready
     let sub = await reg.pushManager.getSubscription()
-    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlToBytes(VAPID_PUBLIC_KEY) as BufferSource })
+    if (!sub) {
+      // The server holds the push keys; we only need its public half.
+      const { data } = await supabase.functions.invoke("send-push", { body: { action: "publicKey" } })
+      if (!data?.publicKey) return "error"
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlToBytes(data.publicKey) as BufferSource })
+    }
     const j = sub.toJSON() as { keys?: { p256dh?: string; auth?: string } }
     const { error } = await supabase.from("push_subscriptions").upsert({
       endpoint: sub.endpoint, user_email: email.toLowerCase(), p256dh: j.keys?.p256dh || "", auth: j.keys?.auth || "", user_agent: navigator.userAgent.slice(0, 200),
