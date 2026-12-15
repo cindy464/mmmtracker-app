@@ -1800,22 +1800,25 @@ function DepartmentSection({ departments, onChange, onViewChange, currentUser, t
 
   const anyCollapsed = departments.some(d => d.expanded === false)
 
+  // The Present button now sits in the Departments banner; it sends this event.
+  const startPresent = () => {
+    if (!media.available) { triggerToast("Present isn't ready yet. Try again in a moment."); return }
+    if (buildSlides(presentDepts, media).length) setPresent({}); else triggerToast("Nothing to present yet: add an update, photo or video first.")
+  }
+  const startPresentRef = useRef(startPresent)
+  startPresentRef.current = startPresent
+  useEffect(() => {
+    const h = () => startPresentRef.current()
+    window.addEventListener("mmm-present", h)
+    return () => window.removeEventListener("mmm-present", h)
+  }, [])
+
   return (
     <Section id="sec-departments" title="Departmental Updates & Action Items" icon={<img src={sunIcon} className="w-5 h-5 object-contain" alt="" />} color={B.indigo} expanded={exp} onToggle={() => setExp(!exp)}>
       {present && slides.length > 0 && (
         <PresentMode slides={slides} store={media} start={presentStart} weekLabel={`Week ${meeting.weekNumber} MMM`} onClose={() => setPresent(null)} sb={supabase} currentUser={currentUser} />
       )}
       <div className="flex justify-end gap-2 flex-wrap">
-        {media.available && (
-          <button
-            onClick={() => { if (buildSlides(presentDepts, media).length) setPresent({}); else triggerToast("Nothing to present yet: add an update, photo or video first.") }}
-            className="text-xs font-bold text-indigo-900 px-3 py-1.5 rounded-lg border border-indigo-200 transition-all hover:scale-105 mb-1"
-            style={{ background: B.gold }}
-            title="Show every department's update, photos and videos full screen"
-          >
-            <span className="inline-flex items-center gap-1.5"><Ico name="spark" size={14} stroke={3} />Present the meeting</span>
-          </button>
-        )}
         <button
           onClick={() => onViewChange(departments.map(d => ({ ...d, expanded: anyCollapsed })))}
           className="text-xs font-bold text-indigo-700 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg border border-indigo-200 transition-all hover:scale-105 mb-1"
@@ -2555,7 +2558,7 @@ function SunMark({ cx, cy, r, fill, stroke }: { cx: number; cy: number; r: numbe
 }
 
 // Icon set drawn in the same chunky line style (replaces emoji icons).
-type IcoName = "refresh" | "spark" | "shield" | "people" | "logout" | "lock" | "unlock" | "key" | "trash" | "close" | "plus" | "calendar" | "clock" | "check" | "alert" | "bulb" | "mail" | "download" | "history" | "star" | "trophy" | "undo" | "redo" | "down" | "up" | "userplus" | "userminus" | "hub" | "layers" | "chart" | "megaphone" | "chat" | "pulse" | "font" | "palette" | "marker" | "back" | "sun" | "bell"
+type IcoName = "refresh" | "spark" | "shield" | "people" | "logout" | "lock" | "unlock" | "key" | "trash" | "close" | "plus" | "calendar" | "clock" | "check" | "alert" | "bulb" | "mail" | "download" | "history" | "star" | "trophy" | "undo" | "redo" | "down" | "up" | "userplus" | "userminus" | "hub" | "layers" | "chart" | "megaphone" | "chat" | "pulse" | "font" | "palette" | "marker" | "back" | "sun" | "bell" | "play"
 function Ico({ name, size = 18, className = "", stroke = 2.4 }: { name: IcoName; size?: number; className?: string; stroke?: number }) {
   const p: Record<IcoName, React.ReactNode> = {
     refresh: <><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" /><path d="M4 3v5h5" /><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" /><path d="M20 21v-5h-5" /></>,
@@ -2596,6 +2599,7 @@ function Ico({ name, size = 18, className = "", stroke = 2.4 }: { name: IcoName;
     marker: <><path d="M14.5 4.5l5 5L10 19H5v-5z" /><path d="M12 7l5 5" /><path d="M4 21h8" /></>,
     back: <><path d="M10 6l-6 6 6 6" /><path d="M4 12h16" /></>,
     bell: <><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /><path d="M12 3v2" /></>,
+    play: <><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M10 7.5v5l4-2.5z" /><path d="M12 16v4" /><path d="M8 20h8" /></>,
     sun: <><circle cx="12" cy="12" r="4.5" /><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" /></>,
   }
   return (
@@ -3052,10 +3056,15 @@ function WorldBanner({ world, onBack, deptMenu }: { world: Exclude<WorldId, "hub
     <div className="relative rounded-3xl p-6 mb-7 flex items-center gap-4 flex-wrap" style={{ ...CHUNK, backgroundColor: m.color, backgroundImage: PATTERN, color: m.ink }}>
       <TileArt variant={world.length} fg={m.ink === "#fff" ? B.gold : B.cream} />
       <Notches />
-      <button type="button" onClick={onBack} className="cc-tile relative z-10 text-sm font-extrabold pl-3 pr-4 py-2 rounded-full inline-flex items-center gap-1.5" style={{ ...FB, background: "#fff", color: INK, border: `2.5px solid ${INK}`, boxShadow: `3px 3px 0 ${INK}` }}><Ico name="hub" size={16} /> Home</button>
       {deptMenu
         ? <DeptJumpMenu items={deptMenu.items} onJump={deptMenu.onJump} glyph={<Ico name={m.glyph} size={24} />} />
         : <span className="relative z-10 w-12 h-12 rounded-2xl flex items-center justify-center flex-none" style={{ background: "#fff", color: INK, border: `2.5px solid ${INK}` }}><Ico name={m.glyph} size={24} /></span>}
+      <button type="button" onClick={onBack} className="cc-tile relative z-10 text-sm font-extrabold pl-3 pr-4 py-2 rounded-full inline-flex items-center gap-1.5" style={{ ...FB, background: "#fff", color: INK, border: `2.5px solid ${INK}`, boxShadow: `3px 3px 0 ${INK}` }}><Ico name="hub" size={16} /> Home</button>
+      {deptMenu && (
+        <button type="button" onClick={() => window.dispatchEvent(new Event("mmm-present"))} title="Show every department's update, photos and videos full screen"
+          className="cc-tile relative z-10 text-sm font-extrabold pl-3 pr-4 py-2 rounded-full inline-flex items-center gap-1.5"
+          style={{ ...FB, background: B.gold, color: INK, border: `2.5px solid ${INK}`, boxShadow: `3px 3px 0 ${INK}` }}><Ico name="play" size={18} /> Present</button>
+      )}
       <div className="relative z-10 min-w-0">
         <h1 className="text-4xl sm:text-5xl leading-none uppercase" style={{ ...FH, ...(m.ink === "#fff" ? { textShadow: `3px 3px 0 ${INK}` } : {}) }}>{m.title}</h1>
       </div>
