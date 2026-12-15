@@ -107,7 +107,7 @@ export function computeMyTodo(meetings: NMeeting[], active: NMeeting, me: string
   for (const m of live.slice(idx, idx + LOOKBACK_WEEKS)) {
     for (const d of m.departments || []) {
       for (const a of d.actionItems || []) {
-        if (!a || !plain(a.text) || (a.owner || "").toLowerCase() !== meLower) continue
+        if (!a || !plain(a.text) || (a.owner || "").trim().toLowerCase() !== meLower) continue
         const key = plain(a.text).toLowerCase()
         if (seen.has(key)) continue
         seen.add(key)
