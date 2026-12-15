@@ -152,7 +152,6 @@ export function DeptMedia({ sb, store, meetingId, deptId, deptName, currentUser,
   const [busy, setBusy] = useState("")
   const [linkOpen, setLinkOpen] = useState(false)
   const [link, setLink] = useState("")
-  const [linkCaption, setLinkCaption] = useState("")
   const [armed, setArmed] = useState("") // "tap again to remove" (no browser pop-ups)
   if (!store.available) return null
   const mine = store.items.filter(i => i.dept_id === deptId)
@@ -187,10 +186,10 @@ export function DeptMedia({ sb, store, meetingId, deptId, deptName, currentUser,
     const url = link.trim()
     if (!/^https?:\/\//i.test(url)) { toast("Paste a full link that starts with https://"); return }
     setBusy("Adding link…")
-    const { error } = await sb.from("meeting_media").insert({ meeting_id: meetingId, dept_id: deptId, kind: "link", url, caption: linkCaption.trim().slice(0, 200) })
+    const { error } = await sb.from("meeting_media").insert({ meeting_id: meetingId, dept_id: deptId, kind: "link", url, caption: "" })
     setBusy("")
     if (error) { toast("Could not add the link."); return }
-    setLink(""); setLinkCaption(""); setLinkOpen(false)
+    setLink(""); setLinkOpen(false)
     toast("Video link added to the presentation.")
     store.reload()
   }
@@ -204,83 +203,55 @@ export function DeptMedia({ sb, store, meetingId, deptId, deptName, currentUser,
     store.reload()
   }
 
-  const saveCaption = async (m: MediaItem, caption: string) => {
-    if (caption === m.caption) return
-    await sb.from("meeting_media").update({ caption: caption.slice(0, 200) }).eq("id", m.id)
-    store.reload()
-  }
+
+
+  const iconBtn = (bg: string): React.CSSProperties => ({ width: 40, height: 40, minHeight: 0, borderRadius: 999, background: bg, color: C.indigo, border: `2px solid ${C.indigo}`, display: "inline-flex", alignItems: "center", justifyContent: "center", flex: "none" })
 
   return (
-    <div className="rounded-xl p-3" style={{ background: C.cream, border: `2px dashed ${accent}` }}>
-      <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
-        <span className="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5" style={{ ...FB, color: C.indigo }}>
-          <Glyph name="film" size={15} /> Photos & videos for the meeting ({mine.length})
+    <div className="space-y-2">
+      <div className="flex items-center gap-2">
+        <span className="text-xs font-bold flex items-center gap-1.5 mr-auto min-w-0" style={{ ...FB, color: C.indigo }}>
+          <Glyph name="film" size={15} /> <span className="truncate">Photos & videos{mine.length ? ` (${mine.length})` : ""}</span>
         </span>
-        <div className="flex items-center gap-2 flex-wrap">
-          {!locked && (
-            <>
-              <button type="button" disabled={!!busy} onClick={() => fileRef.current?.click()} className="text-xs font-bold flex items-center gap-1 px-2.5 py-1 rounded-lg border bg-white transition-all hover:scale-105" style={{ borderColor: C.indigo, color: C.indigo }}>
-                <Glyph name="camera" size={14} /> Add photo or video
-              </button>
-              <button type="button" disabled={!!busy} onClick={() => setLinkOpen(v => !v)} className="text-xs font-bold flex items-center gap-1 px-2.5 py-1 rounded-lg border bg-white transition-all hover:scale-105" style={{ borderColor: C.indigo, color: C.indigo }}>
-                <Glyph name="link" size={14} /> Add video link
-              </button>
-            </>
-          )}
-          {mine.length > 0 && (
-            <button type="button" onClick={() => onPresent()} className="text-xs font-bold flex items-center gap-1 px-2.5 py-1 rounded-lg border transition-all hover:scale-105" style={{ borderColor: C.indigo, color: C.indigo, background: C.gold }}>
-              <Glyph name="screen" size={14} /> Present
-            </button>
-          )}
-        </div>
+        {!locked && <button type="button" disabled={!!busy} onClick={() => fileRef.current?.click()} className="cc-no-tap" style={iconBtn("#fff")} title="Add photo or video" aria-label="Add photo or video"><Glyph name="camera" size={17} /></button>}
+        {!locked && <button type="button" disabled={!!busy} onClick={() => setLinkOpen(v => !v)} className="cc-no-tap" style={iconBtn(linkOpen ? C.cream : "#fff")} title="Add a YouTube or Drive link" aria-label="Add video link"><Glyph name="link" size={17} /></button>}
+        {mine.length > 0 && <button type="button" onClick={() => onPresent()} className="cc-no-tap" style={iconBtn(C.gold)} title="Present this department" aria-label="Present"><Glyph name="screen" size={17} /></button>}
         <input ref={fileRef} type="file" accept="image/*,video/*" multiple className="hidden" onChange={e => upload(e.target.files)} />
       </div>
 
-      {busy && <div className="text-xs font-bold mb-2 cc-shimmer px-3 py-2" style={{ ...FB, color: C.indigo }}>{busy}</div>}
+      {busy && <div className="text-xs font-bold cc-shimmer px-3 py-1.5" style={{ ...FB, color: C.indigo }}>{busy}</div>}
 
       {linkOpen && !locked && (
-        <div className="flex flex-col sm:flex-row gap-2 mb-2">
-          <input value={link} onChange={e => setLink(e.target.value)} placeholder="YouTube or Google Drive link" className="flex-1 text-sm px-3 py-2 bg-white" style={FB} />
-          <input value={linkCaption} onChange={e => setLinkCaption(e.target.value)} placeholder="Caption (optional)" className="sm:w-48 text-sm px-3 py-2 bg-white" style={FB} />
-          <button type="button" onClick={addLink} className="text-xs font-bold px-3 py-2 rounded-lg bg-indigo-600 text-white">Add</button>
+        <div className="flex gap-2">
+          <input value={link} onChange={e => setLink(e.target.value)} placeholder="Paste a YouTube or Drive link" className="flex-1 min-w-0 text-sm px-3 py-2 bg-white" style={FB} />
+          <button type="button" onClick={addLink} className="text-xs font-bold px-3 py-2 rounded-lg bg-indigo-600 text-white flex-none">Add</button>
         </div>
       )}
 
-      {mine.length === 0 && !busy && (
-        <p className="text-xs" style={{ ...FB, color: "#5b5688" }}>
-          {locked ? `No photos or videos for ${deptName} this week.` : "Show the team what happened: add photos or short clips (up to 50 MB), or a YouTube / Drive link for longer videos."}
-        </p>
-      )}
-
       {mine.length > 0 && (
-        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+        <div className="flex gap-2 overflow-x-auto cc-chips pb-1">
           {mine.map(m => {
             const src = store.urls[m.id]
             const thumb = m.kind === "link" ? youTubeThumb(m.url || "") : null
             const canEdit = !locked && m.uploaded_by.toLowerCase() === me
             return (
-              <div key={m.id} className="relative group">
-                <button type="button" onClick={() => onPresent(m.id)} className="block w-full aspect-square rounded-lg overflow-hidden bg-white" style={{ border: `2px solid ${C.indigo}` }} title={m.caption || "Show full screen"}>
+              <div key={m.id} className="relative flex-none">
+                <button type="button" onClick={() => onPresent(m.id)} className="cc-no-tap block w-16 h-16 rounded-lg overflow-hidden bg-white relative" style={{ border: `2px solid ${C.indigo}`, minHeight: 0 }} title={m.caption || "Show full screen"}>
                   {m.kind === "photo" && src && <img src={src} alt={m.caption || ""} className="w-full h-full object-cover" loading="lazy" />}
                   {m.kind === "video" && src && <video src={src + "#t=0.5"} className="w-full h-full object-cover" muted playsInline preload="metadata" />}
-                  {m.kind === "link" && (thumb ? <img src={thumb} alt="" className="w-full h-full object-cover" /> : <span className="w-full h-full flex items-center justify-center" style={{ color: C.indigo, background: C.gold }}><Glyph name="link" size={26} /></span>)}
+                  {m.kind === "link" && (thumb ? <img src={thumb} alt="" className="w-full h-full object-cover" /> : <span className="w-full h-full flex items-center justify-center" style={{ color: C.indigo, background: C.gold }}><Glyph name="link" size={20} /></span>)}
                   {!src && m.kind !== "link" && <span className="w-full h-full block cc-shimmer" />}
                   {m.kind !== "photo" && (
                     <span className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                      <span className="w-9 h-9 rounded-full flex items-center justify-center" style={{ background: C.magenta, color: "#fff", border: `2px solid ${C.indigo}` }}><Glyph name="play" size={16} /></span>
+                      <span className="w-6 h-6 rounded-full flex items-center justify-center" style={{ background: C.magenta, color: "#fff", border: `1.5px solid ${C.indigo}` }}><Glyph name="play" size={11} /></span>
                     </span>
                   )}
                 </button>
                 {canEdit && (
-                  <button type="button" onClick={() => remove(m)} className="cc-no-tap absolute top-1 right-1 h-7 px-1.5 min-w-[28px] rounded-full flex items-center justify-center gap-1 text-[11px] font-bold" style={{ background: armed === m.id ? C.red : "#fff", color: armed === m.id ? "#fff" : C.red, border: `2px solid ${C.indigo}`, minHeight: 0 }} title="Remove">
-                    <Glyph name="trash" size={13} />{armed === m.id && "Tap again"}
+                  <button type="button" onClick={() => remove(m)} className="cc-no-tap absolute -top-1.5 -right-1.5 h-6 px-1 min-w-[24px] rounded-full flex items-center justify-center gap-1 text-[10px] font-bold" style={{ background: armed === m.id ? C.red : "#fff", color: armed === m.id ? "#fff" : C.red, border: `1.5px solid ${C.indigo}`, minHeight: 0 }} title="Remove" aria-label="Remove">
+                    <Glyph name={armed === m.id ? "trash" : "close"} size={11} />{armed === m.id && "Sure?"}
                   </button>
                 )}
-                {canEdit ? (
-                  <input defaultValue={m.caption} onBlur={e => saveCaption(m, e.target.value)} placeholder="Caption" className="mt-1 w-full text-[11px] px-2 py-1 bg-white" style={{ ...FB, borderWidth: 1.5, borderRadius: 8 }} />
-                ) : m.caption ? (
-                  <p className="mt-1 text-[11px] truncate" style={{ ...FB, color: C.indigo }}>{m.caption}</p>
-                ) : null}
               </div>
             )
           })}
@@ -314,9 +285,15 @@ function countLine(p: number, v: number) {
   return parts.length ? ` · ${parts.join(" · ")}` : ""
 }
 
-export function PresentMode({ slides, store, start, weekLabel, onClose }: {
-  slides: Slide[]; store: MediaStore; start: number; weekLabel: string; onClose: () => void
+export function PresentMode({ slides, store, start, weekLabel, onClose, sb, currentUser }: {
+  slides: Slide[]; store: MediaStore; start: number; weekLabel: string; onClose: () => void; sb?: SupabaseClient; currentUser?: string
 }) {
+  const saveCaption = async (m: MediaItem, caption: string) => {
+    const c = caption.trim().slice(0, 200)
+    if (!sb || c === m.caption) return
+    await sb.from("meeting_media").update({ caption: c }).eq("id", m.id)
+    store.reload()
+  }
   const [i, setI] = useState(Math.max(0, Math.min(start, slides.length - 1)))
   const touchX = useRef<number | null>(null)
   const go = useCallback((d: number) => setI(v => Math.max(0, Math.min(slides.length - 1, v + d))), [slides.length])
@@ -375,7 +352,9 @@ export function PresentMode({ slides, store, start, weekLabel, onClose }: {
         {s.type === "media" && (
           <p className="text-sm sm:text-base">
             <span className="font-bold" style={{ color: C.gold }}>{s.dept.name}</span>
-            {s.item.caption ? <> · {s.item.caption}</> : null}
+            {sb && currentUser && s.item.uploaded_by.toLowerCase() === currentUser.toLowerCase()
+              ? <> · <input key={s.item.id} defaultValue={s.item.caption} placeholder="Add a caption" onKeyDown={e => { e.stopPropagation(); if (e.key === "Enter") (e.target as HTMLInputElement).blur() }} onBlur={e => saveCaption(s.item, e.target.value)} className="bg-transparent text-white placeholder-white/60 px-2 py-0.5 w-48 sm:w-72" style={{ border: "1.5px dashed rgba(255,255,255,.6)", borderRadius: 8, fontSize: 15 }} /></>
+              : s.item.caption ? <> · {s.item.caption}</> : null}
             <span className="opacity-70"> · added by {(s.item.uploaded_by.split("@")[0] || "").replace(/^./, c => c.toUpperCase())}</span>
           </p>
         )}

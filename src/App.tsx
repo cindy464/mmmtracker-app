@@ -1809,7 +1809,7 @@ function DepartmentSection({ departments, onChange, onViewChange, currentUser, t
   return (
     <Section id="sec-departments" title="Departmental Updates & Action Items" icon={<img src={sunIcon} className="w-5 h-5 object-contain" alt="" />} color={B.indigo} expanded={exp} onToggle={() => setExp(!exp)}>
       {present && slides.length > 0 && (
-        <PresentMode slides={slides} store={media} start={presentStart} weekLabel={`Week ${meeting.weekNumber} MMM`} onClose={() => setPresent(null)} />
+        <PresentMode slides={slides} store={media} start={presentStart} weekLabel={`Week ${meeting.weekNumber} MMM`} onClose={() => setPresent(null)} sb={supabase} currentUser={currentUser} />
       )}
       <div className="flex justify-end gap-2 flex-wrap">
         {media.available && (
@@ -2712,8 +2712,8 @@ function MmmSticker({ size, tilt = -3, bg = B.magenta }: { size?: string; tilt?:
 type WorldId = "hub" | "numbers" | "departments" | "announcements" | "chat" | "staffing" | "activity"
 
 const WORLD_META: Record<Exclude<WorldId, "hub">, { title: string; color: string; ink: string; blurb: string; icon: string; glyph: IcoName }> = {
-  numbers:       { title: "Impact Numbers",  color: B.magenta, ink: "#fff", blurb: "Everyone we reached this week. Live.",       icon: dancerIcon,    glyph: "chart" },
-  departments:   { title: "Departments",     color: B.indigo,  ink: "#fff", blurb: "Share updates. Close actions. Count heads.", icon: sunIcon,       glyph: "layers" },
+  numbers:       { title: "Impact Numbers",  color: B.magenta, ink: "#fff", blurb: "Everyone we reached this week.",       icon: dancerIcon,    glyph: "chart" },
+  departments:   { title: "Departments",     color: B.indigo,  ink: "#fff", blurb: "Share updates and close actions.", icon: sunIcon,       glyph: "layers" },
   announcements: { title: "Announcements",   color: B.gold,    ink: INK,    blurb: "Reminders and urgent news for the team.",   icon: lightbulbIcon, glyph: "megaphone" },
   chat:          { title: "Team Chat",       color: B.green,   ink: INK,    blurb: "Talk, cheer and @ping your teammates.",     icon: mouthIcon,     glyph: "chat" },
   staffing:      { title: "Staffing",        color: B.red,     ink: "#fff", blurb: "Who joined, who left, who is on leave.",    icon: fistIcon,      glyph: "people" },
@@ -3030,7 +3030,7 @@ function PortalHub({ meeting, firstName, canSeeAdmin, onEnter, onOpenAI, onOpenA
           <WorldTile variant={3} {...WORLD_META.numbers} stat={`${reached.toLocaleString()} reached`} onClick={() => onEnter("numbers")} />
           <WorldTile variant={0} {...WORLD_META.chat} stat={`${meeting.chatMessages.length} message${meeting.chatMessages.length === 1 ? "" : "s"}`} onClick={() => onEnter("chat")} />
           <WorldTile variant={1} {...WORLD_META.activity} stat={`${(meeting.activityLog || []).length} update${(meeting.activityLog || []).length === 1 ? "" : "s"}`} onClick={() => onEnter("activity")} />
-          <WorldTile variant={2} title="AI Assistant" color={B.teal} ink={INK} icon={lightbulbIcon} glyph="spark" blurb="Summaries, agendas, donor emails. Fast." stat="10 helpers" onClick={onOpenAI} />
+          <WorldTile variant={2} title="AI Assistant" color={B.teal} ink={INK} icon={lightbulbIcon} glyph="spark" blurb="Summaries, agendas and donor emails." stat="10 helpers" onClick={onOpenAI} />
           {canSeeAdmin && <WorldTile variant={3} title="Admin" color={B.indigo} ink="#fff" icon={heartIcon} glyph="shield" blurb="Week logs, stickers, history, CSV export." stat="Admins only" onClick={onOpenAdmin} />}
         </div>
 
