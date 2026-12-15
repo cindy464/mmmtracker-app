@@ -33,10 +33,40 @@ export function completeOrgEmail(raw: string): string {
   return s
 }
 
+// Work emails that have signed in on this phone or computer, newest first.
+// Kept only on this device; used to predict the rest of a name as you type.
+const KNOWN_KEY = "mmm_known_emails"
+function knownEmails(): string[] {
+  try {
+    const list = JSON.parse(localStorage.getItem(KNOWN_KEY) || "[]")
+    const last = localStorage.getItem("mmm_last_email") || ""
+    return [...new Set([...(Array.isArray(list) ? list : []), last].map(e => String(e).trim().toLowerCase()).filter(isOrgEmail))]
+  } catch { return [] }
+}
+export function rememberLoginEmail(email: string) {
+  try {
+    const e = email.trim().toLowerCase()
+    if (!isOrgEmail(e)) return
+    localStorage.setItem(KNOWN_KEY, JSON.stringify([e, ...knownEmails().filter(x => x !== e)].slice(0, 8)))
+  } catch { /* private mode */ }
+}
+
+// Best guess for the full sign-in from what's typed so far: a known name from
+// this device first, otherwise the name plus @chezachezadance.org.
+function predictEmail(raw: string, known: string[]): string {
+  const s = (raw || "").trim().toLowerCase()
+  if (!s) return ""
+  const hit = known.find(e => e.startsWith(s) && e !== s)
+  return hit || completeOrgEmail(raw)
+}
+
+// What "Send Login Code" uses: exactly what the box shows, grey part included.
+export function predictLoginEmail(raw: string): string { return predictEmail(raw, knownEmails()) }
+
 // The grey bit still to come, shown after what you typed.
-function orgEmailSuffix(raw: string): string {
+function orgEmailSuffix(raw: string, known: string[]): string {
   if (!raw || /\s$/.test(raw) || raw.trim() !== raw) return ""
-  const full = completeOrgEmail(raw)
+  const full = predictEmail(raw, known)
   return full.toLowerCase().startsWith(raw.toLowerCase()) ? full.slice(raw.length) : ""
 }
 
@@ -44,8 +74,13 @@ export function OrgEmailInput({ value, onChange, className, style, onFocus, onBl
   value: string; onChange: (v: string) => void; className?: string; style?: React.CSSProperties
   onFocus?: React.FocusEventHandler<HTMLInputElement>; onBlur?: React.FocusEventHandler<HTMLInputElement>
 }) {
-  const suffix = orgEmailSuffix(value)
+  const [known] = useState(knownEmails)
+  const suffix = orgEmailSuffix(value, known)
+  const full = value + suffix
+  // Quick picks: people who signed in here before (tap to fill everything).
+  const picks = known.filter(e => e !== full.toLowerCase() && (!value.trim() || e.startsWith(value.trim().toLowerCase()))).slice(0, 4)
   return (
+    <div>
     <div className="relative">
       <input
         type="text" inputMode="email" id="email" name="email" autoFocus autoComplete="username email"
@@ -68,6 +103,27 @@ export function OrgEmailInput({ value, onChange, className, style, onFocus, onBl
           <span style={{ color: "transparent" }}>{value}</span><span style={{ color: "#9a96b8" }}>{suffix}</span>
         </div>
       )}
+    </div>
+    {suffix && value.trim() && (
+      <button type="button" onClick={() => onChange(full)}
+        className="mt-2 w-full inline-flex items-center gap-2 rounded-2xl px-3 py-2 text-left text-sm font-bold bg-white"
+        style={{ ...FB, color: C.indigo, border: `2px dashed ${C.indigo}`, minHeight: 44 }}>
+        <MiniAvatar email={full.toLowerCase()} label={full} size={24} />
+        <span className="min-w-0 truncate">Fill in <strong>{full.toLowerCase()}</strong></span>
+      </button>
+    )}
+    {!suffix && picks.length > 0 && (
+      <div className="mt-2 flex flex-wrap items-center gap-2" style={FB}>
+        <span className="text-xs font-bold" style={{ color: "#6b6790" }}>Used here before:</span>
+        {picks.map(e => (
+          <button key={e} type="button" onClick={() => onChange(e)}
+            className="inline-flex items-center gap-1.5 rounded-full pl-1 pr-3 text-sm font-bold bg-white"
+            style={{ color: C.indigo, border: `2px solid ${C.indigo}`, minHeight: 36 }} title={e}>
+            <MiniAvatar email={e} label={e} size={24} /> {cap(e.split("@")[0].split(".")[0])}
+          </button>
+        ))}
+      </div>
+    )}
     </div>
   )
 }
