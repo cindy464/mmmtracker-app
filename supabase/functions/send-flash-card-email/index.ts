@@ -85,6 +85,9 @@ Deno.serve(async (req: Request) => {
     if (!resendRes.ok) return reply({ error: resendData?.message || "Resend API error" }, resendRes.status);
     return reply({ success: true, id: resendData?.id, via: "resend" });
   } catch (err) {
+    // Log what went wrong (never the password) so problems can be traced in Supabase logs.
+    const e = err as { code?: string; responseCode?: number; response?: string; command?: string; message?: string };
+    console.error("send-flash-card-email failed", JSON.stringify({ code: e?.code, responseCode: e?.responseCode, command: e?.command, response: e?.response, message: e?.message }));
     return reply({ error: String(err) }, 500);
   }
 });
