@@ -290,7 +290,7 @@ export function DeptMedia({ sb, store, meetingId, deptId, deptName, currentUser,
 
 // ─── Full-screen presentation ────────────────────────────────────────────────
 export interface PresentDept { id: string; name: string; color: string; updateHtml: string }
-type Slide = { type: "title"; dept: PresentDept; count: number } | { type: "media"; dept: PresentDept; item: MediaItem }
+type Slide = { type: "title"; dept: PresentDept; photos: number; videos: number } | { type: "media"; dept: PresentDept; item: MediaItem }
 
 export function buildSlides(depts: PresentDept[], store: MediaStore, onlyWithMedia = false): Slide[] {
   const out: Slide[] = []
@@ -298,13 +298,19 @@ export function buildSlides(depts: PresentDept[], store: MediaStore, onlyWithMed
     const media = store.items.filter(i => i.dept_id === d.id)
     const hasText = !!d.updateHtml.replace(/<[^>]*>|&nbsp;/g, "").trim()
     if (!media.length && (onlyWithMedia || !hasText)) return
-    out.push({ type: "title", dept: d, count: media.length })
+    out.push({ type: "title", dept: d, photos: media.filter(m => m.kind === "photo").length, videos: media.filter(m => m.kind !== "photo").length })
     media.forEach(item => out.push({ type: "media", dept: d, item }))
   })
   return out
 }
 
-function inkOn(bg: string) { return [C.gold, C.green, C.teal, "#FCC559"].includes(bg) ? C.indigo : "#fff" }
+function inkOn(bg: string) { return [C.gold, C.green, C.teal, "#FCC559", C.cream].includes(bg) ? C.indigo : "#fff" }
+// The stage is indigo, so an indigo department card turns cream to stay visible.
+function onStage(color: string) { return color.toLowerCase() === C.indigo.toLowerCase() ? C.cream : color }
+function countLine(p: number, v: number) {
+  const parts = [p ? `${p} photo${p === 1 ? "" : "s"}` : "", v ? `${v} video${v === 1 ? "" : "s"}` : ""].filter(Boolean)
+  return parts.length ? ` · ${parts.join(" · ")}` : ""
+}
 
 export function PresentMode({ slides, store, start, weekLabel, onClose }: {
   slides: Slide[]; store: MediaStore; start: number; weekLabel: string; onClose: () => void
@@ -329,7 +335,7 @@ export function PresentMode({ slides, store, start, weekLabel, onClose }: {
 
   if (!slides.length) return null
   const s = slides[i]
-  const color = s.dept.color
+  const color = onStage(s.dept.color)
   const ink = inkOn(color)
 
   return (
@@ -349,7 +355,7 @@ export function PresentMode({ slides, store, start, weekLabel, onClose }: {
       <div className="flex-1 min-h-0 flex items-center justify-center px-3 sm:px-16 pb-2 relative">
         {s.type === "title" ? (
           <div key={i} className="cc-pop w-full max-w-4xl rounded-3xl p-6 sm:p-10 max-h-full overflow-auto" style={{ background: color, color: ink, border: `4px solid #fff`, boxShadow: `10px 10px 0 ${C.gold}` }}>
-            <div className="text-xs font-bold uppercase tracking-widest opacity-80 mb-2">Department update{s.count ? ` · ${s.count} photo${s.count === 1 ? "" : "s"} & video${s.count === 1 ? "" : "s"}` : ""}</div>
+            <div className="text-xs font-bold uppercase tracking-widest opacity-80 mb-2">Department update{countLine(s.photos, s.videos)}</div>
             <h2 className="text-3xl sm:text-5xl leading-tight mb-4" style={FH}>{s.dept.name.toUpperCase()}</h2>
             {s.dept.updateHtml.replace(/<[^>]*>|&nbsp;/g, "").trim()
               ? <div className="text-base sm:text-xl leading-relaxed rounded-2xl p-4 sm:p-6 rich-text-edit" style={{ background: "#fff", color: "#1E1E1E", border: `3px solid ${C.indigo}` }} dangerouslySetInnerHTML={{ __html: s.dept.updateHtml }} />
@@ -376,7 +382,7 @@ export function PresentMode({ slides, store, start, weekLabel, onClose }: {
       {/* progress dots, one colour block per department */}
       <div className="flex gap-1 px-4 sm:px-6 pb-4 overflow-x-auto cc-chips" style={{ paddingBottom: "max(16px, env(safe-area-inset-bottom))" }}>
         {slides.map((sl, k) => (
-          <button key={k} type="button" onClick={() => setI(k)} className="cc-no-tap flex-1 min-w-[8px] h-2.5 rounded-full" style={{ minHeight: 0, background: k === i ? "#fff" : sl.dept.color, opacity: k === i ? 1 : sl.type === "title" ? 0.9 : 0.5 }} title={sl.dept.name} />
+          <button key={k} type="button" onClick={() => setI(k)} className="cc-no-tap flex-1 min-w-[8px] h-2.5 rounded-full" style={{ minHeight: 0, background: k === i ? "#fff" : onStage(sl.dept.color), opacity: k === i ? 1 : sl.type === "title" ? 0.9 : 0.5 }} title={sl.dept.name} />
         ))}
       </div>
     </div>
