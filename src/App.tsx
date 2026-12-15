@@ -1999,14 +1999,7 @@ function DepartmentSection({ departments, onChange, onViewChange, currentUser, t
                         <input disabled={dept.isLocked} className="w-full sm:w-auto sm:flex-1 min-w-0 text-xs border border-gray-300 rounded px-2 py-1 font-medium bg-white focus:outline-none" placeholder="Action item task description..." value={item.text} onChange={e => updateActionItem(dept.id, item.id, { text: e.target.value })} />
                         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                           <PersonPicker disabled={dept.isLocked} value={item.owner} onChange={owner => updateActionItem(dept.id, item.id, { owner })} />
-                          <button type="button" disabled={dept.isLocked} onClick={() => notifyOwner(item, dept.name)} className="text-gray-400 hover:text-blue-600 p-1 disabled:opacity-40 disabled:hover:text-gray-400 transition-all hover:scale-125" title="Email-ping the owner instantly">🔔</button>
-                          <button
-                            type="button"
-                            disabled={dept.isLocked || !item.owner.includes("@")}
-                            onClick={() => { window.location.href = `mailto:${item.owner.trim()}?subject=${encodeURIComponent(`ChezaCheza MMM: ${item.text || "Action item"}`)}` }}
-                            className="text-gray-400 hover:text-red-500 p-1 disabled:opacity-40 disabled:hover:text-gray-400 transition-all hover:scale-125"
-                            title="Open your own email app to write to them directly"
-                          ><Ico name="mail" size={16} /></button>
+                          <button type="button" disabled={dept.isLocked} onClick={() => notifyOwner(item, dept.name)} className="text-gray-400 hover:text-blue-600 p-1 disabled:opacity-40 disabled:hover:text-gray-400 transition-all hover:scale-125" title="Ping the owner: bell, phone alert and email">🔔</button>
                           <input disabled={dept.isLocked} type="date" className="flex-none w-[170px] min-w-[170px] sm:w-32 sm:min-w-0 text-xs border border-gray-300 rounded px-2 py-1 bg-white focus:outline-none" value={item.deadline} onChange={e => updateActionItem(dept.id, item.id, { deadline: e.target.value })} />
                           <select disabled={dept.isLocked} className="flex-none text-xs border rounded px-2 py-1 font-bold bg-white" style={{ color: st.text, borderColor: st.border }} value={item.status} onChange={e => updateActionItem(dept.id, item.id, { status: e.target.value })}>
                             <option value="pending">🕒 Pending</option>
