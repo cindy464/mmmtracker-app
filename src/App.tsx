@@ -8,7 +8,7 @@ import lightbulbIcon from "@/imports/icons/lightbulb.png"
 import sunIcon from "@/imports/icons/sun.png"
 import dancerIcon from "@/imports/icons/dancer.png"
 import { useMeetingMedia, DeptMedia, PresentMode, buildSlides, type PresentDept } from "./media"
-import { PeopleContext, usePeople, usePeopleDirectory, nameFor, PersonPicker, MentionComposer, mentionEmails, highlightMentions, OrgEmailInput, completeOrgEmail } from "./people"
+import { PeopleContext, usePeople, usePeopleDirectory, nameFor, PersonPicker, MentionComposer, mentionEmails, highlightMentions, OrgEmailInput, completeOrgEmail, rememberLoginEmail, predictLoginEmail } from "./people"
 import { DeptJumpMenu, type DeptMenuItem } from "./deptmenu"
 import { computeNeedsYou, computeMyTodo, type NeedsYou, type NeedsOverdue } from "../supabase/functions/_shared/needsYou"
 
@@ -3600,7 +3600,8 @@ export default function ChezaChezaApp() {
 
   async function handleSendCode(e: React.FormEvent) {
     e.preventDefault()
-    const email = completeOrgEmail(loginEmail)
+    const email = predictLoginEmail(loginEmail)
+    if (email !== loginEmail) setLoginEmail(email)
     if (!email.endsWith("@chezachezadance.org")) {
       setEmailError("Access Denied. Only valid @chezachezadance.org workspace addresses are authorized.")
       return
@@ -3613,6 +3614,7 @@ export default function ChezaChezaApp() {
     } else {
       setOtpSent(true)
       try { localStorage.setItem("mmm_last_email", email) } catch { /* private mode */ }
+      rememberLoginEmail(email)
       showSuccessToast(`Code sent to ${email}. Check your inbox.`)
     }
   }
