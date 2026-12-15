@@ -1779,6 +1779,14 @@ function DepartmentSection({ departments, onChange, onViewChange, currentUser, t
   // Every lock or unlock now goes through one calm window that says what will
   // happen, instead of locking instantly on a single tap.
   function handleLockToggle(dept: Dept) {
+    // A department that already has a PIN locks in one tap, with no question
+    // box. Change PIN / Remove PIN stay in the small PIN box shown when unlocking.
+    if (!dept.isLocked && dept.lockPin) {
+      setLockModalDept(null)
+      updateDept(dept.id, { isLocked: true })
+      triggerToast("Locked. Edits are paused for now.")
+      return
+    }
     // Tapping the lock again closes the PIN box.
     setLockModalDept(cur => cur?.id === dept.id ? null : dept)
   }
@@ -1893,7 +1901,7 @@ function DepartmentSection({ departments, onChange, onViewChange, currentUser, t
                     type="button"
                     onClick={() => handleLockToggle(dept)}
                     className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400 hover:text-gray-700 transition-all hover:scale-110"
-                    title={dept.isLocked ? "Type the PIN to edit" : "Lock for now"}
+                    title={dept.isLocked ? "Type the PIN to edit" : dept.lockPin ? "Lock now" : "Choose a PIN to lock"}
                     aria-expanded={lockModalDept?.id === dept.id}
                   >
                     {dept.isLocked ? <span style={{ color: B.indigo }}><Ico name="lock" size={18} /></span> : <Ico name="unlock" size={18} />}
