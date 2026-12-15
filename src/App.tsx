@@ -2755,7 +2755,6 @@ function WorldTile({ title, blurb, stat, color, ink, icon, glyph, variant, big, 
       </div>
       <div className="relative z-10 mt-6 max-w-[85%]">
         <h3 className={`${big ? "text-[34px] sm:text-6xl" : "text-3xl"} leading-none uppercase break-words`} style={{ ...FH, ...(ink === "#fff" && !locked ? { textShadow: `3px 3px 0 ${INK}` } : {}) }}>{title}</h3>
-        <p className="text-sm font-semibold mt-2 opacity-90" style={{ ...FB }}>{blurb}</p>
       </div>
       {!locked && (
         <span className="relative z-10 self-start mt-4 text-sm font-extrabold pl-4 pr-3 py-1.5 rounded-full inline-flex items-center gap-1.5" style={{ ...FB, background: INK, color: "#fff", border: "2.5px solid #fff" }}>Let's go <Ico name="back" size={15} className="rotate-180" /></span>
@@ -3054,7 +3053,6 @@ function WorldBanner({ world, onBack }: { world: Exclude<WorldId, "hub">; onBack
       <span className="relative z-10 w-12 h-12 rounded-2xl flex items-center justify-center flex-none" style={{ background: "#fff", color: INK, border: `2.5px solid ${INK}` }}><Ico name={m.glyph} size={24} /></span>
       <div className="relative z-10 min-w-0">
         <h1 className="text-4xl sm:text-5xl leading-none uppercase" style={{ ...FH, ...(m.ink === "#fff" ? { textShadow: `3px 3px 0 ${INK}` } : {}) }}>{m.title}</h1>
-        <p className="text-sm font-bold mt-1.5" style={{ ...FB }}>{m.blurb}</p>
       </div>
     </div>
   )
