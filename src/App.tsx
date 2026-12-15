@@ -2733,6 +2733,18 @@ function TileArt({ variant, fg }: { variant: number; fg: string }) {
   )
 }
 
+// Ticket cut-outs: two half-circle notches bitten out of a card's sides, the
+// same shape the old "Next up" ticket had. The card must not clip its overflow.
+function Notches({ top = "50%" }: { top?: string }) {
+  const base: React.CSSProperties = { position: "absolute", top, marginTop: -12, width: 24, height: 24, borderRadius: 999, background: B.cream, zIndex: 20, pointerEvents: "none" }
+  return (
+    <>
+      <span aria-hidden="true" style={{ ...base, left: -14, borderRight: `3px solid ${INK}` }} />
+      <span aria-hidden="true" style={{ ...base, right: -14, borderLeft: `3px solid ${INK}` }} />
+    </>
+  )
+}
+
 function WorldTile({ title, blurb, stat, color, ink, icon, glyph, variant, big, onClick, locked, lockLabel }: {
   title: string; blurb: string; stat?: string; color: string; ink: string; icon?: string; glyph?: IcoName; variant: number; big?: boolean; onClick?: () => void; locked?: boolean; lockLabel?: string
 }) {
@@ -2742,12 +2754,13 @@ function WorldTile({ title, blurb, stat, color, ink, icon, glyph, variant, big, 
       onClick={locked ? undefined : onClick}
       disabled={locked}
       aria-label={locked ? `${title}: ${lockLabel}` : `Enter ${title}`}
-      className={`cc-tile relative overflow-hidden text-left rounded-3xl p-5 flex flex-col justify-between ${big ? "sm:col-span-2 min-h-[230px]" : "min-h-[200px]"} ${locked ? "cursor-not-allowed" : ""}`}
+      className={`cc-tile relative text-left rounded-3xl p-5 flex flex-col justify-between ${big ? "sm:col-span-2 min-h-[230px]" : "min-h-[200px]"} ${locked ? "cursor-not-allowed" : ""}`}
       style={locked
         ? { border: `3px dashed ${INK}`, background: "#fff", color: INK, boxShadow: "none" }
         : { ...CHUNK, backgroundColor: color, backgroundImage: PATTERN, color: ink }}
     >
       {!locked && <TileArt variant={variant} fg={ink === "#fff" ? B.gold : B.cream} />}
+      {!locked && <Notches />}
       <div className="relative z-10 flex items-center gap-2">
         {(glyph || icon) && !locked && <span className="w-10 h-10 rounded-xl flex items-center justify-center flex-none" style={{ background: "#fff", color: INK, border: `2.5px solid ${INK}` }}>{glyph ? <Ico name={glyph} size={20} /> : <img src={icon} alt="" className="w-6 h-6 object-contain" />}</span>}
         {stat && <span className="text-xs font-extrabold px-2.5 py-1 rounded-full" style={{ ...FN, background: "#fff", color: INK, border: `2px solid ${INK}` }}>{stat}</span>}
@@ -2846,7 +2859,8 @@ function NeedsYouCard({ needs, mine, onOpen, onSendBrief, onSetActionDone }: {
 
   if (total === 0) {
     return (
-      <section aria-label={own ? "My to-do" : "Team to-do"} className="rounded-3xl px-5 py-4 flex items-center gap-3" style={{ ...CHUNK, backgroundColor: B.green, backgroundImage: PATTERN, color: INK }}>
+      <section aria-label={own ? "My to-do" : "Team to-do"} className="relative rounded-3xl px-6 py-4 flex items-center gap-3" style={{ ...CHUNK, backgroundColor: B.green, backgroundImage: PATTERN, color: INK }}>
+        <Notches />
         <span className="w-10 h-10 rounded-xl flex items-center justify-center flex-none" style={{ background: "#fff", border: `2.5px solid ${INK}` }}><Ico name="check" size={20} /></span>
         <div className="min-w-0">
           <h2 className="text-2xl uppercase leading-none" style={FH}>{own ? "My to-do: all done" : "Team to-do: all done"}</h2>
@@ -2856,8 +2870,9 @@ function NeedsYouCard({ needs, mine, onOpen, onSendBrief, onSetActionDone }: {
   }
 
   return (
-    <section aria-label={own ? "My to-do" : "Team to-do"} className="relative rounded-3xl overflow-hidden" style={{ ...CHUNK, background: "#fff", color: INK }}>
-      <div className="relative flex items-center gap-3 px-5 py-4" style={{ backgroundColor: B.teal, backgroundImage: PATTERN, color: INK, borderBottom: `3px solid ${INK}` }}>
+    <section aria-label={own ? "My to-do" : "Team to-do"} className="relative rounded-3xl" style={{ ...CHUNK, background: "#fff", color: INK }}>
+      <div className="relative flex items-center gap-3 px-6 py-4 rounded-t-[21px]" style={{ backgroundColor: B.teal, backgroundImage: PATTERN, color: INK, borderBottom: `3px dashed ${INK}` }}>
+        <Notches top="calc(100% + 1.5px)" />
         <svg aria-hidden="true" viewBox="0 0 120 40" className="hidden sm:block absolute right-28 top-3 h-8 w-auto pointer-events-none">
           <polyline points={zigzag(4, 24, 4, 14, 10)} fill="none" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
           <polygon points="84,34 94,16 104,34" fill={B.gold} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
@@ -2937,7 +2952,6 @@ function PortalHub({ meeting, firstName, canSeeAdmin, onEnter, onOpenAI, onOpenA
   const reached = community + n(meeting.happySchoolsStudents) + n(meeting.beatMathare) + n(meeting.beatKibera) + gc
   const depts = meeting.departments
   const reported = depts.filter(d => htmlToPlain(d.update)).length
-  const missing = depts.find(d => !htmlToPlain(d.update))
   const actions = depts.flatMap(d => d.actionItems || [])
   const openActions = actions.filter(a => a.status !== "accomplished").length
   const atRisk = depts.filter(d => d.sticker === "hazard").length + actions.filter(a => a.status === "hazard").length
@@ -2955,7 +2969,6 @@ function PortalHub({ meeting, firstName, canSeeAdmin, onEnter, onOpenAI, onOpenA
 
   const d = new Date(meeting.date + "T00:00:00")
   const dateLabel = isNaN(d.getTime()) ? meeting.date : d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" })
-  const pct = depts.length ? reported / depts.length : 0
 
   return (
     <div className="space-y-8">
@@ -2975,25 +2988,15 @@ function PortalHub({ meeting, firstName, canSeeAdmin, onEnter, onOpenAI, onOpenA
             <p className="hidden sm:block mt-4 text-lg font-bold" style={{ ...FB, color: INK }}>Let's move this week forward, one step at a time.</p>
           </div>
 
-          {/* Ticket: how many departments have reported, with playful shapes tucked behind it */}
-          <div className="relative self-start lg:self-end mt-6 lg:mt-0">
-          <svg aria-hidden="true" viewBox="0 0 360 240" className="absolute -right-8 -top-8 w-[300px] sm:w-[360px] pointer-events-none">
+          {/* Playful brand shapes (the old "Next up" ticket was here) */}
+          <div aria-hidden="true" className="hidden lg:block self-end flex-none">
+          <svg aria-hidden="true" viewBox="0 0 360 240" className="w-[300px] pointer-events-none">
             <SunMark cx={300} cy={40} r={30} fill={B.red} stroke={INK} />
             <polygon points="6,214 30,170 54,214" fill={B.teal} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
             <polygon points="58,214 74,184 90,214" fill={B.green} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
             <polyline points={zigzag(20, 26, 6, 18, 12)} fill="none" stroke={B.magenta} strokeWidth="6" strokeLinejoin="round" />
             <path d={spiralPath(200, 206, 2.6, 9)} fill="none" stroke={B.red} strokeWidth="4.5" strokeLinecap="round" />
           </svg>
-          <div className="relative rounded-2xl px-8 py-4 min-w-[270px]" style={{ ...CHUNK, backgroundColor: B.gold, backgroundImage: PATTERN, color: INK }}>
-            <span aria-hidden="true" className="absolute -left-[14px] top-1/2 -mt-3 w-6 h-6 rounded-full" style={{ background: B.cream, borderRight: `3px solid ${INK}` }} />
-            <span aria-hidden="true" className="absolute -right-[14px] top-1/2 -mt-3 w-6 h-6 rounded-full" style={{ background: B.cream, borderLeft: `3px solid ${INK}` }} />
-            <p className="text-sm font-semibold" style={{ ...FB }}>{missing ? <>Next up: <strong>{missing.name}</strong></> : <>All departments have reported</>}</p>
-            <p className="leading-none mt-1" style={{ ...FN, fontWeight: 800, fontSize: 54 }}>{reported}/{depts.length}</p>
-            <p className="text-xs font-bold mt-1" style={{ ...FB }}>departments reported</p>
-            <div className="h-2.5 rounded-full mt-2 overflow-hidden" style={{ background: "#fff", border: `2px solid ${INK}` }}>
-              <div className="h-full" style={{ width: `${Math.round(pct * 100)}%`, background: B.magenta, transition: "width .6s ease" }} />
-            </div>
-          </div>
           </div>
         </div>
 
@@ -3047,8 +3050,9 @@ function PortalHub({ meeting, firstName, canSeeAdmin, onEnter, onOpenAI, onOpenA
 function WorldBanner({ world, onBack }: { world: Exclude<WorldId, "hub">; onBack: () => void }) {
   const m = WORLD_META[world]
   return (
-    <div className="relative overflow-hidden rounded-3xl p-6 mb-7 flex items-center gap-4 flex-wrap" style={{ ...CHUNK, backgroundColor: m.color, backgroundImage: PATTERN, color: m.ink }}>
+    <div className="relative rounded-3xl p-6 mb-7 flex items-center gap-4 flex-wrap" style={{ ...CHUNK, backgroundColor: m.color, backgroundImage: PATTERN, color: m.ink }}>
       <TileArt variant={world.length} fg={m.ink === "#fff" ? B.gold : B.cream} />
+      <Notches />
       <button type="button" onClick={onBack} className="cc-tile relative z-10 text-sm font-extrabold pl-3 pr-4 py-2 rounded-full inline-flex items-center gap-1.5" style={{ ...FB, background: "#fff", color: INK, border: `2.5px solid ${INK}`, boxShadow: `3px 3px 0 ${INK}` }}><Ico name="hub" size={16} /> Home</button>
       <span className="relative z-10 w-12 h-12 rounded-2xl flex items-center justify-center flex-none" style={{ background: "#fff", color: INK, border: `2.5px solid ${INK}` }}><Ico name={m.glyph} size={24} /></span>
       <div className="relative z-10 min-w-0">
