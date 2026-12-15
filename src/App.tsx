@@ -920,18 +920,6 @@ function GreetingScreen({ userName, onCheckIn }: {
 // Lookbook shapes shared by the sign-in and check-in screens (sun, zigzags,
 // movement triangles, spiral). No colour strips.
 // Safari says "Load failed" and Chrome "Failed to fetch" when the server can't be reached.
-// Login "predict and fill": "cindy" or "cindy@chez" becomes cindy@chezachezadance.org.
-const STAFF_DOMAIN = "chezachezadance.org"
-function completeStaffEmail(raw: string): string {
-  const v = raw.trim().toLowerCase().replace(/\s+/g, "")
-  if (!v) return ""
-  const at = v.indexOf("@")
-  if (at < 0) return `${v}@${STAFF_DOMAIN}`
-  const local = v.slice(0, at), dom = v.slice(at + 1)
-  if (local && STAFF_DOMAIN.startsWith(dom)) return `${local}@${STAFF_DOMAIN}`
-  return v
-}
-
 function friendlyAuthError(msg: string | undefined, fallback: string) {
   if (!msg) return fallback
   if (/load failed|failed to fetch|network|fetch/i.test(msg)) return "Can't reach the MMM server right now. Check your internet, wait a minute, then try again."
@@ -3609,8 +3597,7 @@ export default function ChezaChezaApp() {
 
   async function handleSendCode(e: React.FormEvent) {
     e.preventDefault()
-    const email = completeStaffEmail(loginEmail)
-    setLoginEmail(email)
+    const email = loginEmail.trim().toLowerCase()
     if (!email.endsWith("@chezachezadance.org")) {
       setEmailError("Access Denied. Only valid @chezachezadance.org workspace addresses are authorized.")
       return
@@ -3627,11 +3614,11 @@ export default function ChezaChezaApp() {
     }
   }
 
-  async function handleVerifyCode(e?: React.FormEvent, codeNow?: string) {
-    e?.preventDefault()
+  async function handleVerifyCode(e: React.FormEvent) {
+    e.preventDefault()
     const email = loginEmail.trim().toLowerCase()
     setEmailError(""); setAuthLoading(true)
-    const { error } = await supabase.auth.verifyOtp({ email, token: (codeNow ?? otpCode).trim(), type: "email" })
+    const { error } = await supabase.auth.verifyOtp({ email, token: otpCode.trim(), type: "email" })
     setAuthLoading(false)
     if (error) {
       setEmailError(friendlyAuthError(error.message, "That code didn't work. Check it and try again."))
@@ -3746,15 +3733,10 @@ export default function ChezaChezaApp() {
               </div>
 
             {!otpSent ? (
-              <form onSubmit={handleSendCode} noValidate className="space-y-4 text-left">
+              <form onSubmit={handleSendCode} className="space-y-4 text-left">
                 <div>
                   <label className="block text-sm font-extrabold mb-1.5" style={{ ...FB, color: INK }}>Your work email</label>
                   <input type="email" id="email" name="email" autoFocus autoComplete="username email" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="name@chezachezadance.org" className="w-full text-base rounded-2xl px-4 py-3 bg-white text-gray-900 focus:outline-none font-semibold transition-shadow" style={{ border: `3px solid ${INK}` }} onFocus={e => e.target.style.boxShadow = `4px 4px 0 ${B.teal}`} onBlur={e => e.target.style.boxShadow = "none"} value={loginEmail} onChange={e => setLoginEmail(e.target.value)} />
-                  {(() => { const guess = completeStaffEmail(loginEmail); return loginEmail.trim() && guess !== loginEmail.trim().toLowerCase() && guess.endsWith("@" + STAFF_DOMAIN) ? (
-                    <button type="button" onClick={() => { setLoginEmail(guess); setEmailError("") }} className="cc-plain mt-2 text-sm font-bold px-3 py-1.5 rounded-full inline-flex items-center gap-1.5 max-w-full" style={{ ...FB, background: "#E6F7F9", color: INK, border: `2px solid ${INK}` }}>
-                      <Ico name="check" size={14} stroke={3} /> <span className="truncate">Use {guess}</span>
-                    </button>
-                  ) : null })()}
                 </div>
                 {emailError && <div className="p-3 rounded-2xl text-sm font-bold flex items-center gap-2" style={{ background: "#fff0ee", border: `3px solid ${B.red}`, color: B.red }}><Ico name="alert" size={18} /> {emailError}</div>}
                 <button type="submit" disabled={authLoading} className="cc-tile cc-login-btn w-full text-white rounded-full py-3.5 text-lg tracking-wide disabled:opacity-50" style={{ ...CHUNK, boxShadow: `5px 5px 0 ${INK}`, background: B.magenta, ...FH }}>{authLoading ? "Sending Code..." : "Send Login Code"}</button>
@@ -3764,7 +3746,7 @@ export default function ChezaChezaApp() {
                 <div>
                   <label className="block text-sm font-extrabold mb-1" style={{ ...FB, color: INK }}>Your 6-digit code</label>
                   <p className="text-xs font-medium mb-3" style={{ color: "#6b6790" }}>Sent to {loginEmail.trim().toLowerCase()}. Check your inbox (and spam folder).</p>
-                  <OtpBoxes value={otpCode} onChange={v => { setOtpCode(v); if (/^\d{6}$/.test(v) && !authLoading) handleVerifyCode(undefined, v) }} disabled={authLoading} />
+                  <OtpBoxes value={otpCode} onChange={setOtpCode} disabled={authLoading} />
                 </div>
                 {emailError && <div className="p-3 rounded-2xl text-sm font-bold flex items-center gap-2" style={{ background: "#fff0ee", border: `3px solid ${B.red}`, color: B.red }}><Ico name="alert" size={18} /> {emailError}</div>}
                 <button type="submit" disabled={authLoading || otpCode.length < 6} className="cc-tile cc-login-btn w-full text-white rounded-full py-3.5 text-lg tracking-wide disabled:opacity-50" style={{ ...CHUNK, boxShadow: `5px 5px 0 ${INK}`, background: B.magenta, ...FH }}>{authLoading ? "Verifying..." : "Enter Workspace"}</button>
