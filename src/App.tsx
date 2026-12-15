@@ -8,6 +8,7 @@ import lightbulbIcon from "@/imports/icons/lightbulb.png"
 import sunIcon from "@/imports/icons/sun.png"
 import dancerIcon from "@/imports/icons/dancer.png"
 import { PeopleContext, usePeople, usePeopleDirectory, nameFor, PersonPicker, MentionComposer, mentionEmails, highlightMentions, OrgEmailInput, completeOrgEmail } from "./people"
+import { DeptJumpMenu, type DeptMenuItem } from "./deptmenu"
 import { computeNeedsYou, computeMyTodo, type NeedsYou, type NeedsOverdue } from "../supabase/functions/_shared/needsYou"
 
 // ─── Brand Theme ─────────────────────────────────────────────────────────────
@@ -1811,7 +1812,7 @@ function DepartmentSection({ departments, onChange, onViewChange, currentUser, t
 
           return (
             <React.Fragment key={dept.id}>
-            <div className="border rounded-2xl p-4 bg-white shadow-sm space-y-3 transition-all hover:shadow-md hover:-translate-y-0.5" style={{ borderColor: "#e5e7eb", borderLeftWidth: 4, borderLeftColor: accentColor, borderRightWidth: 4, borderRightColor: accentColor }}>
+            <div id={`dept-${dept.id}`} className="scroll-mt-24 sm:scroll-mt-44 border rounded-2xl p-4 bg-white shadow-sm space-y-3 transition-all hover:shadow-md hover:-translate-y-0.5" style={{ borderColor: "#e5e7eb", borderLeftWidth: 4, borderLeftColor: accentColor, borderRightWidth: 4, borderRightColor: accentColor }}>
               <div className={`w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${isExpanded ? "border-b border-gray-100 pb-3" : ""}`}>
                 <button
                   type="button"
@@ -3002,13 +3003,15 @@ function PortalHub({ meeting, firstName, canSeeAdmin, onEnter, onOpenAI, onOpenA
   )
 }
 
-function WorldBanner({ world, onBack }: { world: Exclude<WorldId, "hub">; onBack: () => void }) {
+function WorldBanner({ world, onBack, deptMenu }: { world: Exclude<WorldId, "hub">; onBack: () => void; deptMenu?: { items: DeptMenuItem[]; onJump: (id: string) => void } }) {
   const m = WORLD_META[world]
   return (
     <div className="relative overflow-hidden rounded-3xl p-6 mb-7 flex items-center gap-4 flex-wrap" style={{ ...CHUNK, backgroundColor: m.color, backgroundImage: PATTERN, color: m.ink }}>
       <TileArt variant={world.length} fg={m.ink === "#fff" ? B.gold : B.cream} />
       <button type="button" onClick={onBack} className="cc-tile relative z-10 text-sm font-extrabold pl-3 pr-4 py-2 rounded-full inline-flex items-center gap-1.5" style={{ ...FB, background: "#fff", color: INK, border: `2.5px solid ${INK}`, boxShadow: `3px 3px 0 ${INK}` }}><Ico name="hub" size={16} /> Home</button>
-      <span className="relative z-10 w-12 h-12 rounded-2xl flex items-center justify-center flex-none" style={{ background: "#fff", color: INK, border: `2.5px solid ${INK}` }}><Ico name={m.glyph} size={24} /></span>
+      {deptMenu
+        ? <DeptJumpMenu items={deptMenu.items} onJump={deptMenu.onJump} glyph={<Ico name={m.glyph} size={24} />} />
+        : <span className="relative z-10 w-12 h-12 rounded-2xl flex items-center justify-center flex-none" style={{ background: "#fff", color: INK, border: `2.5px solid ${INK}` }}><Ico name={m.glyph} size={24} /></span>}
       <div className="relative z-10 min-w-0">
         <h1 className="text-4xl sm:text-5xl leading-none uppercase" style={{ ...FH, ...(m.ink === "#fff" ? { textShadow: `3px 3px 0 ${INK}` } : {}) }}>{m.title}</h1>
         <p className="text-sm font-bold mt-1.5" style={{ ...FB }}>{m.blurb}</p>
@@ -3850,7 +3853,18 @@ export default function ChezaChezaApp() {
                     needsYou={needsYou && <NeedsYouCard needs={needsYou} mine={myTodo} onOpen={openFromNeeds} onSetActionDone={setActionDoneFromTodo} />}
                   />
                 )}
-                {world !== "hub" && <WorldBanner world={world} onBack={() => enterWorld("hub")} />}
+                {world !== "hub" && <WorldBanner world={world} onBack={() => enterWorld("hub")} deptMenu={world === "departments" ? {
+                  items: activeMeeting.departments.map(d => {
+                    const rn = REGION_COMMUNITY_MAP[d.id]
+                    const cm = rn ? activeMeeting.impactData.find(c => c.name === rn) : null
+                    const st = SC[d.sticker || "pending"] || SC.pending
+                    return { id: d.id, name: d.name, color: cm ? cm.color : (DEPT_COLORS[d.id] || B.indigo), iconSrc: DEPT_ILLUSTRATED_ICONS[d.id], emoji: d.iconKey, status: st.label, statusColor: st.text, actions: d.actionItems?.length || 0, locked: !!d.isLocked }
+                  }),
+                  onJump: id => {
+                    updateActiveMeeting({ departments: activeMeeting.departments.map(d => d.id === id ? { ...d, expanded: true } : d) }, { viewOnly: true })
+                    setTimeout(() => document.getElementById(`dept-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80)
+                  },
+                } : undefined} />}
 
                 {world === "numbers" && <MainCounterSection meeting={activeMeeting} impactData={activeMeeting.impactData} />}
 
