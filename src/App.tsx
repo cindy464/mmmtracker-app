@@ -10,6 +10,7 @@ import dancerIcon from "@/imports/icons/dancer.png"
 import { useMeetingMedia, DeptMedia, PresentMode, buildSlides, type PresentDept } from "./media"
 import { PeopleContext, usePeople, usePeopleDirectory, nameFor, PersonPicker, MentionComposer, mentionEmails, highlightMentions, OrgEmailInput, completeOrgEmail, rememberLoginEmail, predictLoginEmail } from "./people"
 import { DeptJumpMenu, type DeptMenuItem, type AreaMenuItem } from "./deptmenu"
+import { installProblemCatcher, reportProblem, setProblemArea, AppHealthCard } from "./health"
 import { computeNeedsYou, computeMyTodo, type NeedsYou, type NeedsOverdue } from "../supabase/functions/_shared/needsYou"
 
 // ─── Brand Theme ─────────────────────────────────────────────────────────────
@@ -30,6 +31,8 @@ const SUPABASE_URL = "https://mtadbfenjfrdajibcejc.supabase.co";
 const SUPABASE_KEY =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im10YWRiZmVuamZyZGFqaWJjZWpjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyMjU2NDMsImV4cCI6MjEwMjgwMTY0M30.uu84lV3fwOSLP8HCqYR_zH5eGAq3Z_wnmPyNvNtshoc";
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY)
+// Bug catcher: quietly tells admins about problems before staff notice.
+installProblemCatcher(supabase)
 
 async function sendFlashCardEmail(opts: { to: string; heading: string; body: string; footer?: string; accentColor?: string; subject?: string }): Promise<boolean> {
   try {
@@ -3123,6 +3126,7 @@ export default function ChezaChezaApp() {
     window.addEventListener("scroll", onScroll, { passive: true })
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
+  useEffect(() => { setProblemArea(viewMode === "admin" ? "admin" : world) }, [world, viewMode])
   function enterWorld(w: WorldId) { setViewMode("team"); setWorld(w); try { window.scrollTo({ top: 0 }) } catch { } }
   // Alerts bell: your own alerts from the notifications table, live.
   const [alerts, setAlerts] = useState<MmmAlert[]>([])
@@ -3205,6 +3209,7 @@ export default function ChezaChezaApp() {
 
       if (error) {
         setSyncStatus("Shared sync unavailable. Local changes still active")
+        reportProblem("sync", `Workspace did not load: ${error.message}`)
       } else if (data?.state?.meetings) {
         const remoteVersion = (data as any).version ?? 0
         if (remoteVersion > lastKnownVersion) {
@@ -3234,8 +3239,9 @@ export default function ChezaChezaApp() {
       } else {
         setSyncStatus("Connected. Ready to record updates")
       }
-    } catch {
+    } catch (e) {
       setSyncStatus("Shared sync unavailable. Local changes still active")
+      reportProblem("sync", `Workspace did not load: ${(e as Error)?.message || e}`)
     } finally {
       supabaseReady.current = true
     }
@@ -3314,7 +3320,7 @@ export default function ChezaChezaApp() {
   // Tapping a phone alert opens MMM in the right area (?world=chat, or a message
   // from the alert helper when MMM is already open).
   useEffect(() => {
-    const go = (w: unknown) => { if (typeof w === "string" && (w === "hub" || w in WORLD_META)) enterWorld(w as WorldId) }
+    const go = (w: unknown) => { if (w === "admin") { setViewMode("admin"); return } if (typeof w === "string" && (w === "hub" || w in WORLD_META)) enterWorld(w as WorldId) }
     try {
       const w = new URLSearchParams(window.location.search).get("world")
       if (w) { go(w); window.history.replaceState(null, "", window.location.pathname) }
@@ -3331,6 +3337,7 @@ export default function ChezaChezaApp() {
       setAlerts(prev => prev.map(x => x.id === a.id ? { ...x, read_at: now } : x))
       supabase.from("notifications").update({ read_at: now }).eq("id", a.id).then(() => { })
     }
+    if (a.world === "admin") { setViewMode("admin"); return }
     if (a.world && (a.world === "hub" || a.world in WORLD_META)) enterWorld(a.world as WorldId)
   }
   function markAllAlertsRead() {
@@ -3537,6 +3544,7 @@ export default function ChezaChezaApp() {
 
           if (error) {
             setSyncStatus("Save issue. Your local copy is safe")
+            reportProblem("save", `Work did not save: ${error.message}`)
             break
           }
           if (data && data.length > 0) {
@@ -3553,6 +3561,7 @@ export default function ChezaChezaApp() {
           const { data: fresh } = await supabase.from("app_state").select("state, version").eq("id", 1).maybeSingle()
           if (!fresh?.state?.meetings) {
             setSyncStatus("Save issue. Your local copy is safe")
+            reportProblem("save", "Work did not save: could not fetch a teammate's newer copy to merge")
             break
           }
 
@@ -3947,7 +3956,10 @@ export default function ChezaChezaApp() {
                 binnedMeetings={binnedMeetings}
                 onToggleNumbersLock={toggleNumbersLock}
                 isNamedAdmin={myRole === "admin"}
-                teamTodo={needsYou && <NeedsYouCard needs={needsYou} onOpen={openFromNeeds} onSendBrief={sendMeBrief} onSetActionDone={setActionDoneFromTodo} />}
+                teamTodo={<>
+                  {myRole === "admin" && <AppHealthCard supabase={supabase} nameFor={(e: string) => nameFor(people, e)} />}
+                  {needsYou && <NeedsYouCard needs={needsYou} onOpen={openFromNeeds} onSendBrief={sendMeBrief} onSetActionDone={setActionDoneFromTodo} />}
+                </>}
               />
             ) : (
               <>
