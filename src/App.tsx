@@ -9,7 +9,7 @@ import sunIcon from "@/imports/icons/sun.png"
 import dancerIcon from "@/imports/icons/dancer.png"
 import { useMeetingMedia, DeptMedia, PresentMode, buildSlides, type PresentDept } from "./media"
 import { PeopleContext, usePeople, usePeopleDirectory, nameFor, PersonPicker, MentionComposer, mentionEmails, highlightMentions, OrgEmailInput, completeOrgEmail, rememberLoginEmail, predictLoginEmail } from "./people"
-import { DeptJumpMenu, type DeptMenuItem } from "./deptmenu"
+import { DeptJumpMenu, type DeptMenuItem, type AreaMenuItem } from "./deptmenu"
 import { computeNeedsYou, computeMyTodo, type NeedsYou, type NeedsOverdue } from "../supabase/functions/_shared/needsYou"
 
 // ─── Brand Theme ─────────────────────────────────────────────────────────────
@@ -1839,7 +1839,7 @@ function DepartmentSection({ departments, onChange, onViewChange, currentUser, t
 
           return (
             <React.Fragment key={dept.id}>
-            <div id={`dept-${dept.id}`} className="scroll-mt-24 sm:scroll-mt-44 border rounded-2xl p-4 bg-white shadow-sm space-y-3 transition-all hover:shadow-md hover:-translate-y-0.5" style={{ borderColor: "#e5e7eb", borderLeftWidth: 4, borderLeftColor: accentColor, borderRightWidth: 4, borderRightColor: accentColor }}>
+            <div id={`dept-${dept.id}`} className="scroll-mt-36 sm:scroll-mt-48 border rounded-2xl p-4 bg-white shadow-sm space-y-3 transition-all hover:shadow-md hover:-translate-y-0.5" style={{ borderColor: "#e5e7eb", borderLeftWidth: 4, borderLeftColor: accentColor, borderRightWidth: 4, borderRightColor: accentColor }}>
               <div className={`w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${isExpanded ? "border-b border-gray-100 pb-3" : ""}`}>
                 <button
                   type="button"
@@ -1965,7 +1965,10 @@ function DepartmentSection({ departments, onChange, onViewChange, currentUser, t
                 currentUser={currentUser}
                 locked={dept.isLocked}
                 accent={accentColor}
-                onPresent={mediaId => setPresent({ deptId: dept.id, mediaId })}
+                onPresent={mediaId => {
+                  if (!mediaId && !buildSlides(presentDepts, media).some(sl => sl.dept.id === dept.id)) { triggerToast(`Nothing to present for ${dept.name} yet: add an update, photo or video first.`); return }
+                  setPresent({ deptId: dept.id, mediaId })
+                }}
                 toast={triggerToast}
               />
 
@@ -2525,6 +2528,15 @@ function EnhancedAdminPanel({ meeting, onUpdateMeeting, onSpawnWeek, onDeleteMee
 // workspace. Each world opens the same section that existed before, so every
 // feature and every saved field stays exactly as it was.
 const INK = B.indigo
+const WORLD_CHIPS: { id: WorldId; label: string; color: string; glyph: IcoName }[] = [
+  { id: "hub",           label: "Home",          color: B.teal,    glyph: "hub" },
+  { id: "announcements", label: "Announcements", color: B.gold,    glyph: "megaphone" },
+  { id: "staffing",      label: "Staffing",      color: B.red,     glyph: "people" },
+  { id: "departments",   label: "Departments",   color: B.indigo,  glyph: "layers" },
+  { id: "numbers",       label: "Numbers",       color: B.magenta, glyph: "chart" },
+  { id: "chat",          label: "Chat",          color: B.green,   glyph: "chat" },
+  { id: "activity",      label: "Activity",      color: B.gold,    glyph: "pulse" },
+]
 const CHUNK: React.CSSProperties = { border: `3px solid ${INK}`, boxShadow: `6px 6px 0 ${INK}` }
 // ── ChezaCheza brand kit (from the Lookbook) ─────────────────────────────
 // Lookbook rules used here: off-white base, all colours equal, high-contrast
@@ -2558,7 +2570,7 @@ function SunMark({ cx, cy, r, fill, stroke }: { cx: number; cy: number; r: numbe
 }
 
 // Icon set drawn in the same chunky line style (replaces emoji icons).
-type IcoName = "refresh" | "spark" | "shield" | "people" | "logout" | "lock" | "unlock" | "key" | "trash" | "close" | "plus" | "calendar" | "clock" | "check" | "alert" | "bulb" | "mail" | "download" | "history" | "star" | "trophy" | "undo" | "redo" | "down" | "up" | "userplus" | "userminus" | "hub" | "layers" | "chart" | "megaphone" | "chat" | "pulse" | "font" | "palette" | "marker" | "back" | "sun" | "bell" | "play"
+type IcoName = "refresh" | "spark" | "shield" | "people" | "logout" | "lock" | "unlock" | "key" | "trash" | "close" | "plus" | "calendar" | "clock" | "check" | "alert" | "bulb" | "mail" | "download" | "history" | "star" | "trophy" | "undo" | "redo" | "down" | "up" | "userplus" | "userminus" | "hub" | "layers" | "chart" | "megaphone" | "chat" | "pulse" | "font" | "palette" | "marker" | "back" | "sun" | "bell" | "play" | "menu"
 function Ico({ name, size = 18, className = "", stroke = 2.4 }: { name: IcoName; size?: number; className?: string; stroke?: number }) {
   const p: Record<IcoName, React.ReactNode> = {
     refresh: <><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" /><path d="M4 3v5h5" /><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" /><path d="M20 21v-5h-5" /></>,
@@ -2599,6 +2611,7 @@ function Ico({ name, size = 18, className = "", stroke = 2.4 }: { name: IcoName;
     marker: <><path d="M14.5 4.5l5 5L10 19H5v-5z" /><path d="M12 7l5 5" /><path d="M4 21h8" /></>,
     back: <><path d="M10 6l-6 6 6 6" /><path d="M4 12h16" /></>,
     bell: <><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /><path d="M12 3v2" /></>,
+    menu: <><path d="M4 6.5h16" /><path d="M4 12h16" /><path d="M4 17.5h16" /></>,
     play: <><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M10 7.5v5l4-2.5z" /><path d="M12 16v4" /><path d="M8 20h8" /></>,
     sun: <><circle cx="12" cy="12" r="4.5" /><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" /></>,
   }
@@ -3093,6 +3106,15 @@ export default function ChezaChezaApp() {
   const [viewMode, setViewMode] = useState("team")
   // Which "world" of the portal you are in. "hub" is the home screen of tiles.
   const [world, setWorld] = useState<WorldId>("hub")
+  // The header stays at the top while you scroll. On phones it shrinks to the
+  // top row once you scroll down, so it doesn't take half the screen.
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 120)
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [])
   function enterWorld(w: WorldId) { setViewMode("team"); setWorld(w); try { window.scrollTo({ top: 0 }) } catch { } }
   // Alerts bell: your own alerts from the notifications table, live.
   const [alerts, setAlerts] = useState<MmmAlert[]>([])
@@ -3700,6 +3722,24 @@ export default function ChezaChezaApp() {
     setRoot(ensureRootFields(historicalState))
   }
 
+  // Departments list for the menus (banner button and the header's side menu).
+  const deptMenuItems: DeptMenuItem[] = (activeMeeting?.departments || []).map(d => {
+    const rn = REGION_COMMUNITY_MAP[d.id]
+    const cm = rn ? activeMeeting!.impactData.find(c => c.name === rn) : null
+    const st = SC[d.sticker || "pending"] || SC.pending
+    return { id: d.id, name: d.name, color: cm ? cm.color : (DEPT_COLORS[d.id] || B.indigo), iconSrc: DEPT_ILLUSTRATED_ICONS[d.id], emoji: d.iconKey, status: st.label, statusColor: st.text, actions: d.actionItems?.length || 0, locked: !!d.isLocked }
+  })
+  function jumpToDept(id: string) {
+    if (!activeMeeting) return
+    const wasHere = viewMode !== "admin" && world === "departments"
+    if (!wasHere) enterWorld("departments")
+    updateActiveMeeting({ departments: activeMeeting.departments.map(d => d.id === id ? { ...d, expanded: true } : d) }, { viewOnly: true })
+    const go = () => document.getElementById(`dept-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" })
+    // Scroll, then once more after photos and the header have settled.
+    setTimeout(go, wasHere ? 80 : 350)
+    setTimeout(go, wasHere ? 900 : 1200)
+  }
+
   function toggleNumbersLock() {
     if (!activeMeeting) return
     updateActiveMeeting({ numbersLocked: !activeMeeting.numbersLocked })
@@ -3778,10 +3818,25 @@ export default function ChezaChezaApp() {
         <GreetingScreen userName={userEmail} onCheckIn={() => setIsCheckedIn(true)} />
       ) : (
         <>
-          <header className="relative sm:sticky sm:top-0 z-20" style={{ background: B.cream, borderBottom: `3px solid ${B.indigo}`, paddingTop: "env(safe-area-inset-top)" }}>
+          <header className="sticky top-0 z-40" style={{ background: B.cream, borderBottom: `3px solid ${B.indigo}`, paddingTop: "env(safe-area-inset-top)" }}>
             <div className="max-w-6xl mx-auto px-4 py-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 pb-2 sm:pb-3" style={{ borderBottom: `2px dashed ${B.indigo}33` }}>
                 <div className="flex items-center gap-3 min-w-0">
+                  {activeMeeting && <DeptJumpMenu
+                    title="Menu"
+                    items={deptMenuItems}
+                    onJump={jumpToDept}
+                    glyph={null}
+                    areas={WORLD_CHIPS.map((c): AreaMenuItem => ({ id: c.id, label: c.label, color: c.color, current: viewMode !== "admin" && world === c.id, icon: <span style={{ color: [B.indigo, B.magenta, B.red].includes(c.color) ? "#fff" : B.indigo, display: "inline-flex" }}><Ico name={c.glyph} size={15} /></span> }))}
+                    onArea={id => enterWorld(id as WorldId)}
+                    trigger={(open, ref) => (
+                      <button ref={ref} type="button" onClick={open} title="Menu: areas and departments" aria-label="Open menu"
+                        className="cc-tile cc-plain h-11 w-11 rounded-xl flex items-center justify-center flex-none"
+                        style={{ background: B.indigo, color: "#fff", border: `2.5px solid ${B.indigo}`, boxShadow: `3px 3px 0 ${B.gold}` }}>
+                        <Ico name="menu" size={20} />
+                      </button>
+                    )}
+                  />}
                   <img src={logoImg} alt="ChezaCheza" className="h-[18px] sm:h-7 w-auto object-contain flex-none" />
                   <span className="text-[22px] leading-none flex-none"><MmmSticker tilt={-4} /></span>
                   <div className="min-w-0 ml-1">
@@ -3829,7 +3884,7 @@ export default function ChezaChezaApp() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-2">
+              <div className={`${scrolled ? "hidden sm:flex" : "flex"} items-center justify-between pt-2`}>
                 <div className="flex items-center gap-2">
                   <span className="hidden sm:inline text-sm uppercase" style={{ ...FH, color: B.indigo }}>Active log</span>
                   <select className="text-xs font-extrabold rounded-full px-3 py-1.5 cursor-pointer" style={{ background: B.gold, color: B.indigo }} value={activeMeeting.id} onChange={e => setRoot({ ...root, activeMeetingId: e.target.value })}>
@@ -3847,16 +3902,8 @@ export default function ChezaChezaApp() {
                 </span>
               </div>
 
-              <nav className="cc-chips flex items-center gap-2 pt-3 pb-1 overflow-x-auto" aria-label="Worlds">
-                {([
-                  { id: "hub",           label: "Home",          color: B.teal,    glyph: "hub" },
-                  { id: "announcements", label: "Announcements", color: B.gold,    glyph: "megaphone" },
-                  { id: "staffing",      label: "Staffing",      color: B.red,     glyph: "people" },
-                  { id: "departments",   label: "Departments",   color: B.indigo,  glyph: "layers" },
-                  { id: "numbers",       label: "Numbers",       color: B.magenta, glyph: "chart" },
-                  { id: "chat",          label: "Chat",          color: B.green,   glyph: "chat" },
-                  { id: "activity",      label: "Activity",      color: B.gold,    glyph: "pulse" },
-                ] as { id: WorldId; label: string; color: string; glyph: IcoName }[]).map(chip => {
+              <nav className={`cc-chips ${scrolled ? "hidden sm:flex" : "flex"} items-center gap-2 pt-3 pb-1 overflow-x-auto`} aria-label="Worlds">
+                {WORLD_CHIPS.map(chip => {
                   const on = viewMode !== "admin" && world === chip.id
                   return (
                     <button
@@ -3907,18 +3954,7 @@ export default function ChezaChezaApp() {
                     needsYou={needsYou && <NeedsYouCard needs={needsYou} mine={myTodo} onOpen={openFromNeeds} onSetActionDone={setActionDoneFromTodo} />}
                   />
                 )}
-                {world !== "hub" && <WorldBanner world={world} onBack={() => enterWorld("hub")} deptMenu={world === "departments" ? {
-                  items: activeMeeting.departments.map(d => {
-                    const rn = REGION_COMMUNITY_MAP[d.id]
-                    const cm = rn ? activeMeeting.impactData.find(c => c.name === rn) : null
-                    const st = SC[d.sticker || "pending"] || SC.pending
-                    return { id: d.id, name: d.name, color: cm ? cm.color : (DEPT_COLORS[d.id] || B.indigo), iconSrc: DEPT_ILLUSTRATED_ICONS[d.id], emoji: d.iconKey, status: st.label, statusColor: st.text, actions: d.actionItems?.length || 0, locked: !!d.isLocked }
-                  }),
-                  onJump: id => {
-                    updateActiveMeeting({ departments: activeMeeting.departments.map(d => d.id === id ? { ...d, expanded: true } : d) }, { viewOnly: true })
-                    setTimeout(() => document.getElementById(`dept-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80)
-                  },
-                } : undefined} />}
+                {world !== "hub" && <WorldBanner world={world} onBack={() => enterWorld("hub")} deptMenu={world === "departments" ? { items: deptMenuItems, onJump: jumpToDept } : undefined} />}
 
                 {world === "numbers" && <MainCounterSection meeting={activeMeeting} impactData={activeMeeting.impactData} />}
 

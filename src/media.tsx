@@ -215,7 +215,7 @@ export function DeptMedia({ sb, store, meetingId, deptId, deptName, currentUser,
         </span>
         {!locked && <button type="button" disabled={!!busy} onClick={() => fileRef.current?.click()} className="cc-no-tap" style={iconBtn("#fff")} title="Add photo or video" aria-label="Add photo or video"><Glyph name="camera" size={17} /></button>}
         {!locked && <button type="button" disabled={!!busy} onClick={() => setLinkOpen(v => !v)} className="cc-no-tap" style={iconBtn(linkOpen ? C.cream : "#fff")} title="Add a YouTube or Drive link" aria-label="Add video link"><Glyph name="link" size={17} /></button>}
-        {mine.length > 0 && <button type="button" onClick={() => onPresent()} className="cc-no-tap" style={iconBtn(C.gold)} title="Present this department" aria-label="Present"><Glyph name="screen" size={17} /></button>}
+        {<button type="button" onClick={() => onPresent()} className="cc-no-tap" style={iconBtn(C.gold)} title="Present this department" aria-label="Present"><Glyph name="screen" size={17} /></button>}
         <input ref={fileRef} type="file" accept="image/*,video/*" multiple className="hidden" onChange={e => upload(e.target.files)} />
       </div>
 
