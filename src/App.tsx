@@ -8,6 +8,7 @@ import lightbulbIcon from "@/imports/icons/lightbulb.png"
 import sunIcon from "@/imports/icons/sun.png"
 import dancerIcon from "@/imports/icons/dancer.png"
 import { useMeetingMedia, DeptMedia, PresentMode, buildSlides, type PresentDept } from "./media"
+import { PeopleContext, usePeople, usePeopleDirectory, nameFor, PersonPicker, MentionComposer, mentionEmails, highlightMentions, OrgEmailInput, completeOrgEmail } from "./people"
 import { computeNeedsYou, computeMyTodo, type NeedsYou, type NeedsOverdue } from "../supabase/functions/_shared/needsYou"
 
 // ─── Brand Theme ─────────────────────────────────────────────────────────────
@@ -1410,14 +1411,15 @@ function TeamChatSection({ messages, onChange, currentUser, triggerToast }: {
   const [exp, setExp] = useState(true)
   const [text, setText] = useState("")
   const scrollRef = useRef<HTMLDivElement>(null)
+  const people = usePeople()
 
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight
   }, [messages])
 
+  // @Kelvin (picked from the list) or an old-style @kelvin@chezachezadance.org.
   function extractMentions(t: string): string[] {
-    const matches = t.match(/@([\w.]+@chezachezadance\.org)/gi) || []
-    return matches.map(m => m.substring(1).toLowerCase())
+    return mentionEmails(t, people)
   }
 
   async function send() {
@@ -1430,7 +1432,8 @@ function TeamChatSection({ messages, onChange, currentUser, triggerToast }: {
       triggerToast("Message posted to team chat.")
       return
     }
-    triggerToast(`Pinging ${mentioned.length} teammate(s)...`)
+    const pingNames = mentioned.map(e => nameFor(people, e)).join(", ")
+    triggerToast(`Pinging ${pingNames}...`)
     const alerted = await sendAlerts(mentioned.map(email => ({
       to: email, kind: "mention", world: "chat",
       title: `${firstNameOf(currentUser)} mentioned you in Team Chat`,
@@ -1445,9 +1448,9 @@ function TeamChatSection({ messages, onChange, currentUser, triggerToast }: {
       accentColor: B.indigo,
     })))
     if (results.every(r => r)) {
-      triggerToast(`Pinged ${mentioned.length} teammate(s) by email.`)
+      triggerToast(`Pinged ${pingNames} by email.`)
     } else if (alerted) {
-      triggerToast(`Pinged ${mentioned.length} teammate(s) in MMM.`)
+      triggerToast(`Pinged ${pingNames} in MMM.`)
     } else {
       const subject = encodeURIComponent(`ChezaCheza MMM: You were mentioned by ${currentUser}`)
       const body = encodeURIComponent(`${currentUser} mentioned you in the workspace chat:\n\n"${text.trim()}"\n\nOpen the MMM workspace to see the full conversation.`)
@@ -1479,16 +1482,15 @@ function TeamChatSection({ messages, onChange, currentUser, triggerToast }: {
   return (
     <Section id="sec-chat" title="Team Chat & Pings" icon={<img src={mouthIcon} className="w-5 h-5 object-contain" alt="" />} color={B.indigo} badge={`${messages.length} messages`} expanded={exp} onToggle={() => setExp(!exp)}>
       <div className="bg-white rounded-xl p-2.5 mb-3 text-[11px] text-indigo-700 font-medium flex items-center gap-2 border border-indigo-100" style={{ ...FB }}>
-        <Ico name="bulb" size={15} /> Tag @name@chezachezadance.org to send them a real email ping instantly.
+        <Ico name="bulb" size={15} /> Type @ and pick a name to ping them.
       </div>
       <div ref={scrollRef} className="space-y-2 max-h-72 overflow-y-auto bg-white rounded-xl p-3 border border-gray-200">
         {messages.length === 0 ? (
           <p className="text-center text-xs text-gray-400 py-6" style={{ ...FB }}>No messages yet. Say hi to the team, {firstName}!</p>
         ) : messages.map(msg => {
-          const senderName = msg.sender.split("@")[0].split(".")[0]
-          const senderDisplay = senderName.charAt(0).toUpperCase() + senderName.slice(1)
+          const senderDisplay = nameFor(people, msg.sender)
           const isMe = msg.sender === currentUser
-          const renderedText = escapeHtml(msg.text).replace(/(@[\w.]+@chezachezadance\.org)/gi, '<span style="font-weight:700;color:#3b82f6">$1</span>')
+          const renderedText = highlightMentions(escapeHtml(msg.text), people)
           const hearted = msg.heartedBy.includes(currentUser)
           return (
             <div key={msg.id} className={`flex items-end gap-2 ${isMe ? "flex-row-reverse" : "flex-row"}`}>
@@ -1513,16 +1515,7 @@ function TeamChatSection({ messages, onChange, currentUser, triggerToast }: {
           )
         })}
       </div>
-      <div className="flex gap-2 mt-3">
-        <input
-          className="flex-1 text-xs border border-gray-300 rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 font-medium"
-          placeholder="Type a message... Use @name@chezachezadance.org to email-ping someone"
-          value={text}
-          onChange={e => setText(e.target.value)}
-          onKeyDown={e => { if (e.key === "Enter") send() }}
-        />
-        <button onClick={send} className="bg-indigo-800 hover:bg-indigo-900 text-white font-bold text-xs px-4 rounded-xl flex items-center gap-1 transition-all hover:scale-105">Send</button>
-      </div>
+      <MentionComposer value={text} onChange={setText} onSend={send} placeholder="Message... type @ to ping" />
     </Section>
   )
 }
@@ -1743,7 +1736,7 @@ function DepartmentSection({ departments, onChange, onViewChange, currentUser, t
   async function notifyOwner(item: ActionItem, deptName: string) {
     const email = item.owner.trim()
     if (!email.includes("@")) {
-      triggerToast("Add the owner's email first, e.g. name@chezachezadance.org.")
+      triggerToast("Pick an owner first, then tap the bell to ping them.")
       return
     }
     triggerToast("Sending ping...")
@@ -1761,7 +1754,7 @@ function DepartmentSection({ departments, onChange, onViewChange, currentUser, t
       accentColor: B.magenta,
     })
     if (sent) {
-      triggerToast(`Pinged ${email} by email.`)
+      triggerToast(`Pinged ${firstNameOf(email)} by email.`)
     } else if (alerted) {
       triggerToast(`Pinged ${firstNameOf(email)} in MMM.`)
     } else {
@@ -1998,7 +1991,7 @@ function DepartmentSection({ departments, onChange, onViewChange, currentUser, t
                       <div key={item.id} className="p-2.5 bg-gray-50 border border-gray-200 rounded-xl flex flex-col sm:flex-row items-start sm:items-center gap-2 text-xs">
                         <input disabled={dept.isLocked} className="w-full sm:w-auto sm:flex-1 min-w-0 text-xs border border-gray-300 rounded px-2 py-1 font-medium bg-white focus:outline-none" placeholder="Action item task description..." value={item.text} onChange={e => updateActionItem(dept.id, item.id, { text: e.target.value })} />
                         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                          <input disabled={dept.isLocked} className="flex-1 min-w-[160px] sm:flex-none sm:w-32 text-xs border border-gray-300 rounded px-2 py-1 bg-white focus:outline-none" placeholder="Owner email" value={item.owner} onChange={e => updateActionItem(dept.id, item.id, { owner: e.target.value })} />
+                          <PersonPicker disabled={dept.isLocked} value={item.owner} onChange={owner => updateActionItem(dept.id, item.id, { owner })} />
                           <button type="button" disabled={dept.isLocked} onClick={() => notifyOwner(item, dept.name)} className="text-gray-400 hover:text-blue-600 p-1 disabled:opacity-40 disabled:hover:text-gray-400 transition-all hover:scale-125" title="Email-ping the owner instantly">🔔</button>
                           <button
                             type="button"
@@ -2816,7 +2809,8 @@ function NeedsYouCard({ needs, mine, onOpen, onSendBrief, onSetActionDone }: {
     try { localStorage.setItem(checkKey, JSON.stringify(next)) } catch { }
     return next
   })
-  const who = (o: string) => o.includes("@") ? firstNameOf(o) : o
+  const people = usePeople()
+  const who = (o: string) => nameFor(people, o)
 
   const tickedKeys = new Set(ticked.map(t => t.o.meetingId + t.o.id))
   // Ticked items stay where they were, crossed out.
@@ -3075,6 +3069,12 @@ export default function ChezaChezaApp() {
   const [otpCode, setOtpCode] = useState("")
   const userEmail = session?.user?.email || ""
   const userEmailRef = useRef("")
+  // Everyone's names (profiles table), so people pick names, never type emails.
+  const seenEmails = (root?.meetings || []).flatMap(m => [
+    ...m.departments.flatMap(d => (d.actionItems || []).map(a => a.owner || "")),
+    ...(m.chatMessages || []).map(c => c.sender || ""),
+  ])
+  const people = usePeopleDirectory(supabase, session?.user?.id, seenEmails)
   userEmailRef.current = userEmail
   const isEmailVerified = !!session
   const [emailError, setEmailError] = useState("")
@@ -3597,7 +3597,7 @@ export default function ChezaChezaApp() {
 
   async function handleSendCode(e: React.FormEvent) {
     e.preventDefault()
-    const email = loginEmail.trim().toLowerCase()
+    const email = completeOrgEmail(loginEmail)
     if (!email.endsWith("@chezachezadance.org")) {
       setEmailError("Access Denied. Only valid @chezachezadance.org workspace addresses are authorized.")
       return
@@ -3616,7 +3616,7 @@ export default function ChezaChezaApp() {
 
   async function handleVerifyCode(e: React.FormEvent) {
     e.preventDefault()
-    const email = loginEmail.trim().toLowerCase()
+    const email = completeOrgEmail(loginEmail)
     setEmailError(""); setAuthLoading(true)
     const { error } = await supabase.auth.verifyOtp({ email, token: otpCode.trim(), type: "email" })
     setAuthLoading(false)
@@ -3693,6 +3693,7 @@ export default function ChezaChezaApp() {
   }
 
   return (
+    <PeopleContext.Provider value={people}>
     <div className="cc-app min-h-screen pb-28 sm:pb-20 relative" style={{ ...FB, background: B.cream, overflowX: "clip", paddingLeft: "env(safe-area-inset-left)", paddingRight: "env(safe-area-inset-right)" }}>
       <style>{FONT_IMPORT}</style>
       {(pullOffset > 0 || refreshing) && isEmailVerified && (
@@ -3735,8 +3736,8 @@ export default function ChezaChezaApp() {
             {!otpSent ? (
               <form onSubmit={handleSendCode} className="space-y-4 text-left">
                 <div>
-                  <label className="block text-sm font-extrabold mb-1.5" style={{ ...FB, color: INK }}>Your work email</label>
-                  <input type="email" id="email" name="email" autoFocus autoComplete="username email" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="name@chezachezadance.org" className="w-full text-base rounded-2xl px-4 py-3 bg-white text-gray-900 focus:outline-none font-semibold transition-shadow" style={{ border: `3px solid ${INK}` }} onFocus={e => e.target.style.boxShadow = `4px 4px 0 ${B.teal}`} onBlur={e => e.target.style.boxShadow = "none"} value={loginEmail} onChange={e => setLoginEmail(e.target.value)} />
+                  <label className="block text-sm font-extrabold mb-1.5" style={{ ...FB, color: INK }}>Your name</label>
+                  <OrgEmailInput className="w-full text-base rounded-2xl px-4 py-3 bg-white text-gray-900 focus:outline-none font-semibold transition-shadow" style={{ border: `3px solid ${INK}` }} onFocus={e => e.target.style.boxShadow = `4px 4px 0 ${B.teal}`} onBlur={e => e.target.style.boxShadow = "none"} value={loginEmail} onChange={setLoginEmail} />
                 </div>
                 {emailError && <div className="p-3 rounded-2xl text-sm font-bold flex items-center gap-2" style={{ background: "#fff0ee", border: `3px solid ${B.red}`, color: B.red }}><Ico name="alert" size={18} /> {emailError}</div>}
                 <button type="submit" disabled={authLoading} className="cc-tile cc-login-btn w-full text-white rounded-full py-3.5 text-lg tracking-wide disabled:opacity-50" style={{ ...CHUNK, boxShadow: `5px 5px 0 ${INK}`, background: B.magenta, ...FH }}>{authLoading ? "Sending Code..." : "Send Login Code"}</button>
@@ -3745,7 +3746,7 @@ export default function ChezaChezaApp() {
               <form onSubmit={handleVerifyCode} className="space-y-4 text-left">
                 <div>
                   <label className="block text-sm font-extrabold mb-1" style={{ ...FB, color: INK }}>Your 6-digit code</label>
-                  <p className="text-xs font-medium mb-3" style={{ color: "#6b6790" }}>Sent to {loginEmail.trim().toLowerCase()}. Check your inbox (and spam folder).</p>
+                  <p className="text-xs font-medium mb-3" style={{ color: "#6b6790" }}>Sent to {completeOrgEmail(loginEmail)}. Check your inbox (and spam folder).</p>
                   <OtpBoxes value={otpCode} onChange={setOtpCode} disabled={authLoading} />
                 </div>
                 {emailError && <div className="p-3 rounded-2xl text-sm font-bold flex items-center gap-2" style={{ background: "#fff0ee", border: `3px solid ${B.red}`, color: B.red }}><Ico name="alert" size={18} /> {emailError}</div>}
@@ -3755,7 +3756,7 @@ export default function ChezaChezaApp() {
             )}
 
 
-              <p className="text-xs font-semibold" style={{ ...FB, color: "#6b6790" }}>Restricted to @chezachezadance.org addresses.</p>
+              <p className="text-xs font-semibold" style={{ ...FB, color: "#6b6790" }}>Just your name: we add @chezachezadance.org for you.</p>
             </div>
           </div>
         </div>
@@ -3944,5 +3945,6 @@ export default function ChezaChezaApp() {
         </>
       )}
     </div>
+    </PeopleContext.Provider>
   )
 }
