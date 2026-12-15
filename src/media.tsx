@@ -211,7 +211,7 @@ export function DeptMedia({ sb, store, meetingId, deptId, deptName, currentUser,
     <div className="space-y-2">
       <div className="flex items-center gap-2">
         <span className="text-xs font-bold flex items-center gap-1.5 mr-auto min-w-0" style={{ ...FB, color: C.indigo }}>
-          <Glyph name="film" size={15} /> <span className="truncate">Photos & videos{mine.length ? ` (${mine.length})` : ""}</span>
+          <Glyph name="film" size={15} /> <span className="truncate">Photos & videos</span>
         </span>
         {!locked && <button type="button" disabled={!!busy} onClick={() => fileRef.current?.click()} className="cc-no-tap" style={iconBtn("#fff")} title="Add photo or video" aria-label="Add photo or video"><Glyph name="camera" size={17} /></button>}
         {!locked && <button type="button" disabled={!!busy} onClick={() => setLinkOpen(v => !v)} className="cc-no-tap" style={iconBtn(linkOpen ? C.cream : "#fff")} title="Add a YouTube or Drive link" aria-label="Add video link"><Glyph name="link" size={17} /></button>}
