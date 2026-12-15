@@ -114,7 +114,7 @@ const FB: React.CSSProperties = { fontFamily: "'Noto Sans', sans-serif" }
 const FM: React.CSSProperties = { fontFamily: "monospace" }
 const FN: React.CSSProperties = { fontFamily: "'Noto Sans', sans-serif", fontWeight: 800 }
 
-const FONT_IMPORT = `@import url('https://fonts.googleapis.com/css2?family=Ranchers&family=Baloo+2:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800;900&family=Quicksand:wght@400;500;600;700&family=Comic+Neue:wght@400;700&display=swap'); .rich-text-edit:empty::before{content:attr(data-placeholder);color:#9ca3af;pointer-events:none;} .rich-text-edit ol{list-style:decimal;margin-left:1.2em;padding-left:0.5em;} .rich-text-edit ul{list-style:disc;margin-left:1.2em;padding-left:0.5em;} .rich-text-edit li{display:list-item;} @keyframes cc-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}} .cc-shake{animation:cc-shake .4s ease-in-out;} @keyframes cc-float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(12px,-16px) scale(1.06)}} .cc-float{animation:cc-float 9s ease-in-out infinite;} .cc-float-slow{animation:cc-float 13s ease-in-out infinite reverse;} @keyframes cc-pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}} .cc-pop{animation:cc-pop .25s ease-out;} .cc-chips::-webkit-scrollbar{display:none;} .cc-chips{scrollbar-width:none;} .cc-tile{transition:transform .15s ease, box-shadow .15s ease;} button.cc-tile:not(:disabled):hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 #433D7B !important;} button.cc-tile:not(:disabled):active{transform:translate(3px,3px);box-shadow:2px 2px 0 #433D7B !important;} .cc-tile:focus-visible{outline:3px solid #C31C6C;outline-offset:4px;} @media (prefers-reduced-motion: reduce){.cc-tile{transition:none;} button.cc-tile:hover{transform:none;}} .cc-app input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),.cc-app textarea,.cc-app select{border:2.5px solid #433D7B;border-radius:14px;} .cc-app input:not([type=checkbox]):not([type=radio]):focus,.cc-app textarea:focus,.cc-app select:focus,.cc-app .rich-text-edit:focus{outline:none;box-shadow:3px 3px 0 #21B8C9;} .cc-app input[type=checkbox]{accent-color:#C31C6C;width:16px;height:16px;} .cc-app button[class*="bg-"][class*="text-white"]:not(.cc-tile):not(.cc-plain){border:2.5px solid #433D7B;border-radius:999px;box-shadow:3px 3px 0 #433D7B;font-weight:800;transition:transform .12s ease,box-shadow .12s ease;} .cc-app button[class*="bg-"][class*="text-white"]:not(.cc-tile):not(.cc-plain):not(:disabled):hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #433D7B;} .cc-app button[class*="bg-"][class*="text-white"]:not(.cc-tile):not(.cc-plain):not(:disabled):active{transform:translate(2px,2px);box-shadow:1px 1px 0 #433D7B;} .cc-app main .rounded-xl.border,.cc-app main .rounded-2xl.border,.cc-app main .rounded-lg.border,.cc-app main .rounded-xl.border-2,.cc-app main .rounded-2xl.border-2,.cc-app .cc-panel .rounded-xl.border,.cc-app .cc-panel .rounded-2xl.border{border:2.5px solid #433D7B;box-shadow:3px 3px 0 #433D7B;} .cc-panel{border:3px solid #433D7B;box-shadow:8px 8px 0 #433D7B !important;} .cc-app button[class*="bg-emerald-"],.cc-app button[class*="bg-green-"],.cc-app button[class*="bg-lime-"]{background-color:#A0BB42 !important;color:#433D7B !important;} .cc-app button[class*="bg-rose-"],.cc-app button[class*="bg-red-"]{background-color:#C53928 !important;color:#fff !important;} .cc-app button[class*="bg-pink-"],.cc-app button[class*="bg-fuchsia-"]{background-color:#C31C6C !important;color:#fff !important;} .cc-app button[class*="bg-indigo-"][class*="text-white"],.cc-app button[class*="bg-blue-"][class*="text-white"],.cc-app button[class*="bg-violet-"][class*="text-white"],.cc-app button[class*="bg-purple-"][class*="text-white"]{background-color:#433D7B !important;color:#fff !important;} .cc-app button[class*="bg-orange-"][class*="text-white"],.cc-app button[class*="bg-amber-"][class*="text-white"],.cc-app button[class*="bg-yellow-"][class*="text-white"]{background-color:#FDBF21 !important;color:#433D7B !important;} .cc-app button[class*="bg-teal-"][class*="text-white"],.cc-app button[class*="bg-cyan-"][class*="text-white"],.cc-app button[class*="bg-sky-"][class*="text-white"]{background-color:#21B8C9 !important;color:#433D7B !important;} .cc-app main [class*="text-emerald-9"],.cc-app main [class*="text-rose-9"],.cc-app main [class*="text-indigo-9"],.cc-app main [class*="text-gray-9"]{color:#433D7B;} @media (prefers-reduced-motion: reduce){.cc-float,.cc-float-slow,.cc-shake,.cc-pop{animation:none;}} .cc-app .text-gray-400,.cc-app .text-gray-300{color:#6b6790 !important;} .cc-app .text-gray-500{color:#5b5688 !important;} .cc-app input::placeholder,.cc-app textarea::placeholder{color:#77739a;opacity:1;} .cc-app button[class*="bg-teal-"][class*="text-white"],.cc-app button[class*="bg-cyan-"][class*="text-white"],.cc-app button[class*="bg-sky-"][class*="text-white"],.cc-app button[class*="bg-emerald-"],.cc-app button[class*="bg-green-"],.cc-app button[class*="bg-lime-"]{color:#2B2659 !important;} @keyframes cc-shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}} .cc-shimmer{background:linear-gradient(90deg,#ece5e1 0%,#f9f5f3 40%,#ece5e1 80%);background-size:800px 100%;animation:cc-shimmer 1.3s linear infinite;border-radius:16px;} @media (prefers-reduced-motion: reduce){.cc-shimmer{animation:none;}} @media (max-width: 639px){.cc-app main p:not([class*="text-xs"]):not([class*="text-[1"]),.cc-app .rich-text-edit,.cc-app main li{font-size:16px;line-height:1.5;} .cc-app [class*="text-[10px]"],.cc-app [class*="text-[11px]"]{font-size:12px !important;} .cc-app button:not(.cc-no-tap){min-height:44px;} .cc-app main button.p-1,.cc-app main button.p-1\.5,.cc-app main button.p-2{min-width:44px;display:inline-flex;align-items:center;justify-content:center;} .cc-app nav.cc-chips button{min-height:44px;} .cc-app main .rounded-xl.border,.cc-app main .rounded-2xl.border,.cc-app main .rounded-lg.border,.cc-app main .rounded-xl.border-2,.cc-app main .rounded-2xl.border-2{border-width:2px;box-shadow:2px 2px 0 #433D7B;} .cc-app main .border .rounded-xl.border,.cc-app main .border .rounded-2xl.border,.cc-app main .border .rounded-lg.border{box-shadow:none;border-width:1.5px;} .cc-app input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),.cc-app textarea,.cc-app select{border-width:2px;font-size:16px;} .cc-app input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;min-width:165px;text-align:left;display:inline-flex;align-items:center;padding-left:34px !important;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23433D7B' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:10px center;background-size:17px 17px;} .cc-app input[type=date]::-webkit-date-and-time-value{text-align:left;} .cc-login-card{box-shadow:5px 5px 0 #433D7B !important;} .cc-login-btn:not(:active){box-shadow:3px 3px 0 #433D7B !important;} .cc-panel{box-shadow:5px 5px 0 #433D7B !important;} .cc-app button.cc-tile:not(.cc-login-btn):not(:active){box-shadow:4px 4px 0 #433D7B !important;}}`
+const FONT_IMPORT = `@import url('https://fonts.googleapis.com/css2?family=Ranchers&family=Baloo+2:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800;900&family=Quicksand:wght@400;500;600;700&family=Comic+Neue:wght@400;700&display=swap'); .rich-text-edit:empty::before{content:attr(data-placeholder);color:#9ca3af;pointer-events:none;} .rich-text-edit ol{list-style:decimal;margin-left:1.2em;padding-left:0.5em;} .rich-text-edit ul{list-style:disc;margin-left:1.2em;padding-left:0.5em;} .rich-text-edit li{display:list-item;} @keyframes cc-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}} .cc-shake{animation:cc-shake .4s ease-in-out;} @keyframes cc-float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(12px,-16px) scale(1.06)}} .cc-float{animation:cc-float 9s ease-in-out infinite;} .cc-float-slow{animation:cc-float 13s ease-in-out infinite reverse;} @keyframes cc-pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}} .cc-pop{animation:cc-pop .25s ease-out;} @keyframes cc-calm-in{0%{opacity:0;transform:translateY(-4px)}100%{opacity:1;transform:none}} .cc-calm-in{animation:cc-calm-in .2s ease-out;} @media (prefers-reduced-motion: reduce){.cc-calm-in{animation:none;}} .cc-chips::-webkit-scrollbar{display:none;} .cc-chips{scrollbar-width:none;} .cc-tile{transition:transform .15s ease, box-shadow .15s ease;} button.cc-tile:not(:disabled):hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 #433D7B !important;} button.cc-tile:not(:disabled):active{transform:translate(3px,3px);box-shadow:2px 2px 0 #433D7B !important;} .cc-tile:focus-visible{outline:3px solid #C31C6C;outline-offset:4px;} @media (prefers-reduced-motion: reduce){.cc-tile{transition:none;} button.cc-tile:hover{transform:none;}} .cc-app input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),.cc-app textarea,.cc-app select{border:2.5px solid #433D7B;border-radius:14px;} .cc-app input:not([type=checkbox]):not([type=radio]):focus,.cc-app textarea:focus,.cc-app select:focus,.cc-app .rich-text-edit:focus{outline:none;box-shadow:3px 3px 0 #21B8C9;} .cc-app input[type=checkbox]{accent-color:#C31C6C;width:16px;height:16px;} .cc-app button[class*="bg-"][class*="text-white"]:not(.cc-tile):not(.cc-plain){border:2.5px solid #433D7B;border-radius:999px;box-shadow:3px 3px 0 #433D7B;font-weight:800;transition:transform .12s ease,box-shadow .12s ease;} .cc-app button[class*="bg-"][class*="text-white"]:not(.cc-tile):not(.cc-plain):not(:disabled):hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #433D7B;} .cc-app button[class*="bg-"][class*="text-white"]:not(.cc-tile):not(.cc-plain):not(:disabled):active{transform:translate(2px,2px);box-shadow:1px 1px 0 #433D7B;} .cc-app main .rounded-xl.border,.cc-app main .rounded-2xl.border,.cc-app main .rounded-lg.border,.cc-app main .rounded-xl.border-2,.cc-app main .rounded-2xl.border-2,.cc-app .cc-panel .rounded-xl.border,.cc-app .cc-panel .rounded-2xl.border{border:2.5px solid #433D7B;box-shadow:3px 3px 0 #433D7B;} .cc-panel{border:3px solid #433D7B;box-shadow:8px 8px 0 #433D7B !important;} .cc-app button[class*="bg-emerald-"],.cc-app button[class*="bg-green-"],.cc-app button[class*="bg-lime-"]{background-color:#A0BB42 !important;color:#433D7B !important;} .cc-app button[class*="bg-rose-"],.cc-app button[class*="bg-red-"]{background-color:#C53928 !important;color:#fff !important;} .cc-app button[class*="bg-pink-"],.cc-app button[class*="bg-fuchsia-"]{background-color:#C31C6C !important;color:#fff !important;} .cc-app button[class*="bg-indigo-"][class*="text-white"],.cc-app button[class*="bg-blue-"][class*="text-white"],.cc-app button[class*="bg-violet-"][class*="text-white"],.cc-app button[class*="bg-purple-"][class*="text-white"]{background-color:#433D7B !important;color:#fff !important;} .cc-app button[class*="bg-orange-"][class*="text-white"],.cc-app button[class*="bg-amber-"][class*="text-white"],.cc-app button[class*="bg-yellow-"][class*="text-white"]{background-color:#FDBF21 !important;color:#433D7B !important;} .cc-app button[class*="bg-teal-"][class*="text-white"],.cc-app button[class*="bg-cyan-"][class*="text-white"],.cc-app button[class*="bg-sky-"][class*="text-white"]{background-color:#21B8C9 !important;color:#433D7B !important;} .cc-app main [class*="text-emerald-9"],.cc-app main [class*="text-rose-9"],.cc-app main [class*="text-indigo-9"],.cc-app main [class*="text-gray-9"]{color:#433D7B;} @media (prefers-reduced-motion: reduce){.cc-float,.cc-float-slow,.cc-shake,.cc-pop{animation:none;}} .cc-app .text-gray-400,.cc-app .text-gray-300{color:#6b6790 !important;} .cc-app .text-gray-500{color:#5b5688 !important;} .cc-app input::placeholder,.cc-app textarea::placeholder{color:#77739a;opacity:1;} .cc-app button[class*="bg-teal-"][class*="text-white"],.cc-app button[class*="bg-cyan-"][class*="text-white"],.cc-app button[class*="bg-sky-"][class*="text-white"],.cc-app button[class*="bg-emerald-"],.cc-app button[class*="bg-green-"],.cc-app button[class*="bg-lime-"]{color:#2B2659 !important;} @keyframes cc-shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}} .cc-shimmer{background:linear-gradient(90deg,#ece5e1 0%,#f9f5f3 40%,#ece5e1 80%);background-size:800px 100%;animation:cc-shimmer 1.3s linear infinite;border-radius:16px;} @media (prefers-reduced-motion: reduce){.cc-shimmer{animation:none;}} @media (max-width: 639px){.cc-app main p:not([class*="text-xs"]):not([class*="text-[1"]),.cc-app .rich-text-edit,.cc-app main li{font-size:16px;line-height:1.5;} .cc-app [class*="text-[10px]"],.cc-app [class*="text-[11px]"]{font-size:12px !important;} .cc-app button:not(.cc-no-tap){min-height:44px;} .cc-app main button.p-1,.cc-app main button.p-1\.5,.cc-app main button.p-2{min-width:44px;display:inline-flex;align-items:center;justify-content:center;} .cc-app nav.cc-chips button{min-height:44px;} .cc-app main .rounded-xl.border,.cc-app main .rounded-2xl.border,.cc-app main .rounded-lg.border,.cc-app main .rounded-xl.border-2,.cc-app main .rounded-2xl.border-2{border-width:2px;box-shadow:2px 2px 0 #433D7B;} .cc-app main .border .rounded-xl.border,.cc-app main .border .rounded-2xl.border,.cc-app main .border .rounded-lg.border{box-shadow:none;border-width:1.5px;} .cc-app input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),.cc-app textarea,.cc-app select{border-width:2px;font-size:16px;} .cc-app input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;min-width:165px;text-align:left;display:inline-flex;align-items:center;padding-left:34px !important;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23433D7B' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E\");background-repeat:no-repeat;background-position:10px center;background-size:17px 17px;} .cc-app input[type=date]::-webkit-date-and-time-value{text-align:left;} .cc-login-card{box-shadow:5px 5px 0 #433D7B !important;} .cc-login-btn:not(:active){box-shadow:3px 3px 0 #433D7B !important;} .cc-panel{box-shadow:5px 5px 0 #433D7B !important;} .cc-app button.cc-tile:not(.cc-login-btn):not(:active){box-shadow:4px 4px 0 #433D7B !important;}}`
 
 // Make any text safe to show as page code (so a chat message can never run code).
 function escapeHtml(s: string): string {
@@ -714,7 +714,7 @@ const WARNING_TOAST_RE = /(cannot|can't|couldn't|incorrect|unavailable|nothing t
 
 // Routine "you typed something" confirmations. Instead of a pop-up on every
 // keystroke, these just flash a small "Saved ✓" sign in the header.
-const QUIET_TOAST_RE = /^(Attendance figures recorded|Consent log updated|New joiners count updated|Department report updated|Action item updated|Happy Schools counter updated|BEAT (Mathare|Kibera) updated|1:1s \((Parents|Children)\) counter updated|Group therapy counter updated|Family therapy counter updated)\.?$/
+const QUIET_TOAST_RE = /^(Attendance figures recorded|Consent log updated|New joiners count updated|Department report updated|Action item updated|Happy Schools counter updated|BEAT (Mathare|Kibera) updated|1:1s \((Parents|Children)\) counter updated|Group therapy counter updated|Family therapy counter updated|Locked\. Edits are paused for now|Open again\. Edit away|PIN saved and locked|New PIN saved and locked|PIN removed\. Open for everyone)\.?$/
 
 function SuccessToast({ message, onClose }: { message: string; onClose: () => void }) {
   useEffect(() => {
@@ -1055,7 +1055,7 @@ function RichTextEditor({ value, onChange, disabled, placeholder, draftKey }: {
         onBlur={() => { isFocusedRef.current = false }}
         suppressContentEditableWarning
         data-placeholder={placeholder}
-        className={`w-full text-sm border rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 ${disabled ? "bg-gray-50 text-gray-500" : "bg-white"} min-h-[120px] rich-text-edit`}
+        className={`w-full text-sm border rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 ${disabled ? "bg-[#FBF8F6]" : "bg-white"} min-h-[120px] rich-text-edit`}
         style={{ borderColor: "#d1d5db", ...FB }}
       />
       {!disabled && (
@@ -1093,8 +1093,14 @@ function LockModal({ deptName, lockPin, isLocked, onClose, onUnlock, onSetPin, o
   const [error, setError] = useState("")
   const [shakeKey, setShakeKey] = useState(0)
 
-  function fail(msg: string) { setError(msg); setShakeKey(k => k + 1) }
+  // Calm version: a wrong PIN shows a soft hint line only (no shaking window).
+  function fail(msg: string) { setError(msg); setShakeKey(0) }
   function switchMode(m: Mode) { setMode(m); setError(""); setPin(""); setConfirmPin(""); setNewPin("") }
+
+  // Unlocking opens by itself as soon as the right PIN is typed.
+  useEffect(() => {
+    if (mode === "unlock" && lockPin && pin === lockPin) { onUnlock(); onClose() }
+  }, [mode, pin, lockPin])
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) { if (e.key === "Escape") onClose() }
@@ -1107,64 +1113,65 @@ function LockModal({ deptName, lockPin, isLocked, onClose, onUnlock, onSetPin, o
     if (mode === "confirmlock") { onLock(); onClose(); return }
     if (mode === "unlock") {
       if (pin === lockPin) { onUnlock(); onClose() }
-      else fail("That PIN doesn't match. Please try again.")
+      else fail("Not that one. Try again, or ask your team lead for the PIN.")
     } else if (mode === "setpin") {
-      if (pin.length < 3) { fail("PIN must be at least 3 digits."); return }
-      if (pin !== confirmPin) { fail("The two PINs don't match."); return }
+      if (pin.length < 3) { fail("Use 3 or more digits."); return }
+      if (pin !== confirmPin) { fail("The two PINs are different. Type them again."); return }
       onSetPin(pin); onClose()
     } else if (mode === "removepin") {
       if (pin === lockPin) { onSetPin(""); onClose() }
-      else fail("That PIN doesn't match, so the lock stays on.")
+      else fail("Not that one, so the PIN stays. Try again.")
     } else if (mode === "changepin") {
-      if (pin !== lockPin) { fail("Your current PIN doesn't match."); return }
-      if (newPin.length < 3) { fail("New PIN must be at least 3 digits."); return }
-      if (newPin !== confirmPin) { fail("The two new PINs don't match."); return }
+      if (pin !== lockPin) { fail("The current PIN is not that one. Try again."); return }
+      if (newPin.length < 3) { fail("Use 3 or more digits for the new PIN."); return }
+      if (newPin !== confirmPin) { fail("The two new PINs are different. Type them again."); return }
       onSetPin(newPin); onClose()
     }
   }
 
   const pinInputCls = "w-full text-lg border-2 rounded-xl px-4 py-2.5 text-center font-bold tracking-[0.4em] focus:outline-none transition-colors"
-  const pinInputStyle: React.CSSProperties = { borderColor: error ? B.red + "88" : "#e4e2f4", ...FN }
-  const focusOn = (e: React.FocusEvent<HTMLInputElement>) => { if (!error) e.target.style.borderColor = B.teal }
-  const focusOff = (e: React.FocusEvent<HTMLInputElement>) => { e.target.style.borderColor = error ? B.red + "88" : "#e4e2f4" }
+  const pinInputStyle: React.CSSProperties = { borderColor: "#e4e2f4", ...FN }
+  const focusOn = (e: React.FocusEvent<HTMLInputElement>) => { e.target.style.borderColor = B.teal }
+  const focusOff = (e: React.FocusEvent<HTMLInputElement>) => { e.target.style.borderColor = "#e4e2f4" }
 
   const heading =
-    mode === "confirmlock" ? "Lock this section?" :
-    mode === "unlock" ? "Unlock this section" :
-    mode === "setpin" ? "Set a PIN to lock" :
+    mode === "confirmlock" ? "Lock for now?" :
+    mode === "unlock" ? "Type the PIN to edit" :
+    mode === "setpin" ? "Choose a PIN" :
     mode === "changepin" ? "Change the PIN" : "Remove the PIN"
 
   const primaryLabel =
-    mode === "confirmlock" ? "Yes, lock it" :
+    mode === "confirmlock" ? "Lock" :
     mode === "unlock" ? "Unlock" :
-    mode === "setpin" ? "Set PIN & lock" :
+    mode === "setpin" ? "Save & lock" :
     mode === "changepin" ? "Save new PIN" : "Remove PIN"
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm" onClick={onClose}>
-      <form key={shakeKey} onSubmit={handleSubmit} className={`cc-pop cc-panel bg-white rounded-3xl max-w-sm w-full mx-4 overflow-hidden ${shakeKey > 0 ? "cc-shake" : ""}`} onClick={e => e.stopPropagation()}>
-        <div className="p-6 space-y-4">
+    <div className="cc-calm-in">
+      <form key={shakeKey} onSubmit={handleSubmit} className="rounded-2xl max-w-md w-full" style={{ background: B.cream, border: `2px solid ${B.indigo}33` }} aria-label={`${heading}: ${deptName}`}>
+        <div className="p-4 space-y-3">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl flex items-center justify-center flex-none" style={{ background: B.gold, color: B.indigo, border: `2.5px solid ${B.indigo}` }}>
-              <Ico name={mode === "unlock" ? "unlock" : mode === "confirmlock" ? "lock" : "key"} size={24} />
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-none" style={{ background: "#fff", color: B.indigo, border: `2px solid ${B.indigo}33` }}>
+              <Ico name={mode === "unlock" ? "unlock" : mode === "confirmlock" ? "lock" : "key"} size={18} />
             </div>
-            <div className="min-w-0">
-              <h3 className="text-xl leading-tight" style={{ ...FH, color: B.indigo }}>{heading}</h3>
+            <div className="min-w-0 flex-1">
+              <h3 className="text-base leading-tight" style={{ ...FH, color: B.indigo }}>{heading}</h3>
               <p className="text-xs text-gray-500 truncate" style={{ ...FB }}>{deptName}</p>
             </div>
+            <button type="button" onClick={onClose} className="cc-no-tap p-1 rounded-lg text-gray-400 hover:text-gray-700" aria-label="Close"><Ico name="close" size={16} /></button>
           </div>
 
           {mode === "confirmlock" && (
             <p className="text-xs text-gray-600 leading-relaxed" style={{ ...FB }}>
-              Locking stops edits to this section for <strong>everyone</strong> on the team until someone unlocks it with the PIN. Nothing that's already written will change.
+              Edits pause for the team until someone types the PIN. Everything already written stays as it is.
             </p>
           )}
           {mode === "setpin" && (
-            <div className="rounded-xl p-3 text-xs font-medium" style={{ background: B.gold + "1f", color: "#7a5a00", ...FB }}>
-              💡 Pick a short number you'll remember (3 or more digits). Anyone who unlocks this section will need it, so share it with your team lead.
-            </div>
+            <p className="text-xs text-gray-600 leading-relaxed" style={{ ...FB }}>
+              A short number you'll remember (3 or more digits). Share it with your team lead.
+            </p>
           )}
-          {mode === "unlock" && <p className="text-xs text-gray-500" style={{ ...FB }}>Enter the section's PIN. Unlocking opens it for the whole team.</p>}
+          {mode === "unlock" && <p className="text-xs text-gray-500" style={{ ...FB }}>It opens by itself once the PIN is right.</p>}
           {mode === "removepin" && <p className="text-xs text-gray-500" style={{ ...FB }}>Enter the current PIN to remove the lock completely.</p>}
           {mode === "changepin" && <p className="text-xs text-gray-500" style={{ ...FB }}>Enter the current PIN, then choose a new one.</p>}
 
@@ -1212,11 +1219,11 @@ function LockModal({ deptName, lockPin, isLocked, onClose, onUnlock, onSetPin, o
             />
           )}
 
-          {error && <p className="text-xs font-bold" style={{ color: B.red, ...FB }} role="alert">{error}</p>}
+          {error && <p className="text-xs font-semibold" style={{ color: B.indigo, ...FB }} role="status">{error}</p>}
 
           <div className="flex gap-2 pt-1">
-            <button type="button" onClick={onClose} className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-2.5 rounded-xl text-xs uppercase tracking-wider transition-colors">Cancel</button>
-            <button type="submit" className="flex-1 text-white font-bold py-2.5 rounded-xl text-xs uppercase tracking-wider transition-all hover:brightness-110" style={{ background: mode === "removepin" ? B.red : B.indigo }}>
+            <button type="button" onClick={onClose} className="flex-1 bg-white hover:bg-gray-50 text-gray-700 font-bold py-2 rounded-xl text-xs uppercase tracking-wider transition-colors" style={{ border: `2px solid ${B.indigo}33` }}>Not now</button>
+            <button type="submit" className="cc-plain flex-1 text-white font-bold py-2 rounded-xl text-xs uppercase tracking-wider transition-all hover:brightness-110" style={{ background: B.indigo }}>
               {primaryLabel}
             </button>
           </div>
@@ -1669,7 +1676,7 @@ function DepartmentSection({ departments, onChange, onViewChange, currentUser, t
 
   function undoDept(deptId: string) {
     const dept = departments.find(d => d.id === deptId)
-    if (dept?.isLocked) { triggerToast("This department is locked. Unlock it first, then Undo."); return }
+    if (dept?.isLocked) { setLockModalDept(dept); return }
     const entry = histories[deptId]
     if (!entry || entry.undo.length === 0) { triggerToast("Nothing to undo yet. Make a change here and Undo will bring it back."); return }
     const prev = entry.undo[entry.undo.length - 1]
@@ -1687,7 +1694,7 @@ function DepartmentSection({ departments, onChange, onViewChange, currentUser, t
 
   function redoDept(deptId: string) {
     const dept = departments.find(d => d.id === deptId)
-    if (dept?.isLocked) { triggerToast("This department is locked. Unlock it first, then Redo."); return }
+    if (dept?.isLocked) { setLockModalDept(dept); return }
     const entry = histories[deptId]
     if (!entry || entry.redo.length === 0) { triggerToast("Nothing to redo. Redo becomes available right after you Undo something."); return }
     const next = entry.redo[entry.redo.length - 1]
@@ -1769,13 +1776,14 @@ function DepartmentSection({ departments, onChange, onViewChange, currentUser, t
   // Every lock or unlock now goes through one calm window that says what will
   // happen, instead of locking instantly on a single tap.
   function handleLockToggle(dept: Dept) {
-    setLockModalDept(dept)
+    // Tapping the lock again closes the PIN box.
+    setLockModalDept(cur => cur?.id === dept.id ? null : dept)
   }
 
   function handleLockNow() {
     if (lockModalDept) {
       updateDept(lockModalDept.id, { isLocked: true })
-      triggerToast("Section locked for the whole team.")
+      triggerToast("Locked. Edits are paused for now.")
     }
   }
 
@@ -1783,10 +1791,10 @@ function DepartmentSection({ departments, onChange, onViewChange, currentUser, t
     if (lockModalDept) {
       if (pin === "") {
         updateDept(lockModalDept.id, { isLocked: false, lockPin: "" })
-        triggerToast("PIN removed. Section is now unlocked.")
+        triggerToast("PIN removed. Open for everyone.")
       } else {
         updateDept(lockModalDept.id, { isLocked: true, lockPin: pin })
-        triggerToast(lockModalDept.lockPin ? "New PIN saved. Section is locked." : "PIN set and section locked.")
+        triggerToast(lockModalDept.lockPin ? "New PIN saved and locked." : "PIN saved and locked.")
       }
     }
   }
@@ -1794,7 +1802,7 @@ function DepartmentSection({ departments, onChange, onViewChange, currentUser, t
   function handleUnlock() {
     if (lockModalDept) {
       updateDept(lockModalDept.id, { isLocked: false })
-      triggerToast("Section unlocked for the whole team.")
+      triggerToast("Open again. Edit away.")
     }
   }
 
@@ -1849,8 +1857,8 @@ function DepartmentSection({ departments, onChange, onViewChange, currentUser, t
                   <span className="text-gray-400 text-xs flex-none">{isExpanded ? "▼" : "▶"}</span>
                   {DEPT_ILLUSTRATED_ICONS[dept.id] ? <img src={DEPT_ILLUSTRATED_ICONS[dept.id]} className="w-5 h-5 object-contain flex-none" alt="" /> : <span className="text-lg flex-none">{dept.iconKey}</span>}
                   <span className="font-extrabold text-indigo-950 text-base truncate" style={{ ...FH }}>{dept.name}</span>
-                  {dept.isLocked && <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 flex-none"><Ico name="lock" size={11} stroke={3} /> Locked</span>}
-                  {dept.lockPin && !dept.isLocked && <span className="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 flex-none"><Ico name="shield" size={11} stroke={3} /> PIN Protected</span>}
+                  {dept.isLocked && <span className="text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 flex-none" style={{ background: B.indigo + "12", color: B.indigo }}><Ico name="lock" size={11} stroke={2.5} /> Read only</span>}
+                  {dept.lockPin && !dept.isLocked && <span className="flex-none" style={{ color: "#8a86ad" }} title="Has a PIN"><Ico name="shield" size={13} /></span>}
                   {!isExpanded && (
                     <span className="hidden md:inline text-[11px] text-gray-400 font-medium truncate" style={{ ...FB }}>
                       · {dept.actionItems?.length || 0} action{(dept.actionItems?.length || 0) === 1 ? "" : "s"}{dept.updatedBy ? ` · last updated by ${firstNameOf(dept.updatedBy)}` : ""}
@@ -1882,13 +1890,31 @@ function DepartmentSection({ departments, onChange, onViewChange, currentUser, t
                     type="button"
                     onClick={() => handleLockToggle(dept)}
                     className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-400 hover:text-gray-700 transition-all hover:scale-110"
-                    title={dept.isLocked ? "Unlock section" : "Lock section with PIN"}
+                    title={dept.isLocked ? "Type the PIN to edit" : "Lock for now"}
+                    aria-expanded={lockModalDept?.id === dept.id}
                   >
-                    {dept.isLocked ? <span className="text-amber-700"><Ico name="lock" size={18} /></span> : <Ico name="unlock" size={18} />}
+                    {dept.isLocked ? <span style={{ color: B.indigo }}><Ico name="lock" size={18} /></span> : <Ico name="unlock" size={18} />}
                   </button>
                 </div>
               </div>
 
+              {lockModalDept?.id === dept.id && (
+                <LockModal
+                  key={`${dept.id}-${dept.isLocked}`}
+                  deptName={dept.name}
+                  lockPin={dept.lockPin}
+                  isLocked={dept.isLocked}
+                  onClose={() => setLockModalDept(null)}
+                  onUnlock={handleUnlock}
+                  onSetPin={handleSetPin}
+                  onLock={handleLockNow}
+                />
+              )}
+              {isExpanded && dept.isLocked && lockModalDept?.id !== dept.id && (
+                <button type="button" onClick={() => setLockModalDept(dept)} className="cc-no-tap w-full text-left text-xs font-medium flex items-center gap-2 px-3 py-2 rounded-xl" style={{ background: B.indigo + "0a", color: "#5b5688", ...FB }}>
+                  <Ico name="lock" size={13} /> Read only for now. <span className="font-bold underline underline-offset-2" style={{ color: B.indigo }}>Type the PIN to edit</span>
+                </button>
+              )}
               {isExpanded && (
               <>
               {dept.id === "happy" && (
@@ -2025,17 +2051,6 @@ function DepartmentSection({ departments, onChange, onViewChange, currentUser, t
         })}
       </div>
 
-      {lockModalDept && (
-        <LockModal
-          deptName={lockModalDept.name}
-          lockPin={lockModalDept.lockPin}
-          isLocked={lockModalDept.isLocked}
-          onClose={() => setLockModalDept(null)}
-          onUnlock={handleUnlock}
-          onSetPin={handleSetPin}
-          onLock={handleLockNow}
-        />
-      )}
     </Section>
   )
 }
