@@ -7,6 +7,7 @@ import mouthIcon from "@/imports/icons/mouth.png"
 import lightbulbIcon from "@/imports/icons/lightbulb.png"
 import sunIcon from "@/imports/icons/sun.png"
 import dancerIcon from "@/imports/icons/dancer.png"
+import { useMeetingMedia, DeptMedia, PresentMode, buildSlides, type PresentDept } from "./media"
 import { computeNeedsYou, computeMyTodo, type NeedsYou, type NeedsOverdue } from "../supabase/functions/_shared/needsYou"
 
 // ─── Brand Theme ─────────────────────────────────────────────────────────────
@@ -1625,6 +1626,16 @@ function DepartmentSection({ departments, onChange, onViewChange, currentUser, t
 }) {
   const [exp, setExp] = useState(true)
   const [lockModalDept, setLockModalDept] = useState<Dept | null>(null)
+  // Photos & videos for the meeting (own table, never app_state).
+  const media = useMeetingMedia(supabase, meeting.id)
+  const [present, setPresent] = useState<{ deptId?: string; mediaId?: string } | null>(null)
+  const presentDepts: PresentDept[] = departments.map(d => {
+    const rn = REGION_COMMUNITY_MAP[d.id]
+    const cm = rn ? impactData.find(c => c.name === rn) : null
+    return { id: d.id, name: d.name, color: cm ? cm.color : (DEPT_COLORS[d.id] || B.indigo), updateHtml: d.update || "" }
+  })
+  const slides = present ? buildSlides(presentDepts, media) : []
+  const presentStart = present ? Math.max(0, slides.findIndex(sl => present.mediaId ? (sl.type === "media" && sl.item.id === present.mediaId) : present.deptId ? sl.dept.id === present.deptId : true)) : 0
   // Per-department Undo/Redo history. It lives on THIS device only (a personal
   // "take that back" safety net), but an undo/redo still saves and syncs like
   // any normal edit, so teammates end up seeing the corrected version too.
@@ -1797,7 +1808,20 @@ function DepartmentSection({ departments, onChange, onViewChange, currentUser, t
 
   return (
     <Section id="sec-departments" title="Departmental Updates & Action Items" icon={<img src={sunIcon} className="w-5 h-5 object-contain" alt="" />} color={B.indigo} expanded={exp} onToggle={() => setExp(!exp)}>
-      <div className="flex justify-end">
+      {present && slides.length > 0 && (
+        <PresentMode slides={slides} store={media} start={presentStart} weekLabel={`Week ${meeting.weekNumber} MMM`} onClose={() => setPresent(null)} />
+      )}
+      <div className="flex justify-end gap-2 flex-wrap">
+        {media.available && (
+          <button
+            onClick={() => { if (buildSlides(presentDepts, media).length) setPresent({}); else triggerToast("Nothing to present yet: add an update, photo or video first.") }}
+            className="text-xs font-bold text-indigo-900 px-3 py-1.5 rounded-lg border border-indigo-200 transition-all hover:scale-105 mb-1"
+            style={{ background: B.gold }}
+            title="Show every department's update, photos and videos full screen"
+          >
+            <span className="inline-flex items-center gap-1.5"><Ico name="spark" size={14} stroke={3} />Present the meeting</span>
+          </button>
+        )}
         <button
           onClick={() => onViewChange(departments.map(d => ({ ...d, expanded: anyCollapsed })))}
           className="text-xs font-bold text-indigo-700 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg border border-indigo-200 transition-all hover:scale-105 mb-1"
@@ -1934,6 +1958,19 @@ function DepartmentSection({ departments, onChange, onViewChange, currentUser, t
                   placeholder="Type department update here... Use the toolbar above for Bold, Italic, Numbered Lists, Colors, and Highlight."
                 />
               </div>
+
+              <DeptMedia
+                sb={supabase}
+                store={media}
+                meetingId={meeting.id}
+                deptId={dept.id}
+                deptName={dept.name}
+                currentUser={currentUser}
+                locked={dept.isLocked}
+                accent={accentColor}
+                onPresent={mediaId => setPresent({ deptId: dept.id, mediaId })}
+                toast={triggerToast}
+              />
 
               {community && (
                 <RegionNumbersBlock
