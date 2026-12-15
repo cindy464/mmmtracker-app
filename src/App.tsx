@@ -2884,7 +2884,7 @@ function NeedsYouCard({ needs, mine, onOpen, onSendBrief, onSetActionDone }: {
       </div>
       {!own && onSendBrief && (
         <div className="px-5 pb-4 -mt-1 flex justify-end">
-          <button type="button" onClick={onSendBrief} className="cc-plain text-xs font-bold underline underline-offset-4 inline-flex items-center gap-1.5" style={{ ...FB, color: INK }}><Ico name="mail" size={14} /> Send me the Monday to-do now</button>
+          <button type="button" onClick={onSendBrief} className="cc-plain text-xs font-bold underline underline-offset-4 inline-flex items-center gap-1.5" style={{ ...FB, color: INK }}><Ico name="mail" size={14} /> Send me my Monday to-do now</button>
         </div>
       )}
     </section>

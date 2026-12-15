@@ -1,4 +1,4 @@
-// monday-brief: the Monday to-do summary for managers (same list as the Home to-do card).
+// monday-brief: each person's own Monday to-do (the same list as "My to-do" on Home).
 // It READS the workspace (app_state) and never changes it. For each person it
 // adds one alert to their bell, sends a phone push, and emails them if the
 // alerts Gmail is set up (GMAIL_USER / GMAIL_APP_PASSWORD secrets).
@@ -6,12 +6,13 @@
 // Two ways in:
 //   { action: "me" }     a signed-in staff member asks for their own summary now
 //   { action: "weekly" } the Monday timer (pg_cron). It must send the header
-//                        x-brief-key matching app_secrets.BRIEF_CRON_KEY, and
-//                        goes to the emails in app_secrets.BRIEF_RECIPIENTS.
+//                        x-brief-key matching app_secrets.BRIEF_CRON_KEY. It goes
+//                        to every staff email that owns an open action item,
+//                        each with their own list. People with nothing open get nothing.
 import { createClient } from "npm:@supabase/supabase-js@2"
 import webpush from "npm:web-push@3.6.7"
 import nodemailer from "npm:nodemailer@6.9.16"
-import { computeNeedsYou, needsYouSummary, type NMeeting } from "../_shared/needsYou.ts"
+import { computeMyTodo, myTodoSummary, todoOwners, type NMeeting } from "../_shared/needsYou.ts"
 
 const APP_URL = "https://mmmtracker-app.vercel.app"
 const cors = {
@@ -41,7 +42,7 @@ Deno.serve(async (req) => {
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!)
     const input = await req.json().catch(() => ({}))
     const { data: secretRows } = await admin.from("app_secrets").select("name, value")
-      .in("name", ["BRIEF_CRON_KEY", "BRIEF_RECIPIENTS", "VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY", "VAPID_SUBJECT"])
+      .in("name", ["BRIEF_CRON_KEY", "VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY", "VAPID_SUBJECT"])
     const secret = (n: string) => Deno.env.get(n) || secretRows?.find((r: { name: string }) => r.name === n)?.value || ""
 
     // Who gets it?
@@ -49,7 +50,6 @@ Deno.serve(async (req) => {
     if (input?.action === "weekly") {
       const key = secret("BRIEF_CRON_KEY")
       if (!key || req.headers.get("x-brief-key") !== key) return json({ error: "not allowed" }, 401)
-      recipients = secret("BRIEF_RECIPIENTS").split(",").map(s => s.trim().toLowerCase()).filter(e => STAFF.test(e))
     } else if (input?.action === "me") {
       const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "")
       const { data: u } = await admin.auth.getUser(jwt)
@@ -57,8 +57,6 @@ Deno.serve(async (req) => {
       if (!STAFF.test(me)) return json({ error: "not allowed" }, 401)
       recipients = [me]
     } else return json({ error: "unknown action" }, 400)
-    if (!recipients.length) return json({ ok: true, sent: 0, note: "no recipients" })
-
     // Read the workspace (read only).
     const { data: row, error } = await admin.from("app_state").select("state").eq("id", 1).maybeSingle()
     if (error || !row?.state?.meetings) return json({ error: "workspace not readable" }, 500)
@@ -66,6 +64,8 @@ Deno.serve(async (req) => {
     const active = meetings.find(m => m.id === row.state.activeMeetingId) || meetings[0]
     if (!active) return json({ ok: true, sent: 0, note: "no weeks" })
     const today = new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10) // Nairobi date
+    if (input?.action === "weekly") recipients = todoOwners(meetings, active).filter(e => STAFF.test(e))
+    if (!recipients.length) return json({ ok: true, sent: 0, note: "no recipients" })
 
     const canPush = !!(secret("VAPID_PUBLIC_KEY") && secret("VAPID_PRIVATE_KEY"))
     if (canPush) webpush.setVapidDetails(secret("VAPID_SUBJECT") || APP_URL, secret("VAPID_PUBLIC_KEY"), secret("VAPID_PRIVATE_KEY"))
@@ -75,7 +75,9 @@ Deno.serve(async (req) => {
     let pushed = 0, emailed = 0
     const gone: string[] = []
     for (const to of recipients) {
-      const { title, body } = needsYouSummary(computeNeedsYou(meetings, active, to, today))
+      const items = computeMyTodo(meetings, active, to, today)
+      if (input?.action === "weekly" && items.length === 0) continue
+      const { title, body } = items.length ? myTodoSummary(items, active.weekNumber) : { title: `Your Week ${active.weekNumber} to-do: all done`, body: "Nothing open on your list. Nice work!" }
       const { data: note } = await admin.from("notifications").insert({
         recipient_email: to, sender_email: "mmm-summary", kind: "brief", title, body, world: "hub",
       }).select("id").single()

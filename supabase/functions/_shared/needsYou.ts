@@ -136,3 +136,27 @@ export function needsYouSummary(n: NeedsYou): { title: string; body: string } {
   if (n.lowHubs.length) lines.push(`Check in on low attendance: ${n.lowHubs.map(h => `${h.hub} ${h.now} (usually ${h.usual})`).join(", ")}`)
   return { title: `Week ${n.weekNumber} to-do: ${n.count} thing${n.count === 1 ? "" : "s"} to tick off`, body: lines.join("\n") }
 }
+
+// Everyone who owns an open action item in the recent weeks (lower-case emails).
+export function todoOwners(meetings: NMeeting[], active: NMeeting): string[] {
+  const live = meetings.filter(m => !m.deleted).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
+  const idx = Math.max(0, live.findIndex(m => m.id === active.id))
+  const out = new Set<string>()
+  for (const m of live.slice(idx, idx + LOOKBACK_WEEKS))
+    for (const d of m.departments || [])
+      for (const a of d.actionItems || [])
+        if (a && plain(a.text) && a.status !== "accomplished" && a.owner) out.add(a.owner.trim().toLowerCase())
+  return [...out]
+}
+
+// Plain-text Monday message for one person's own to-do.
+export function myTodoSummary(items: NeedsOverdue[], weekNumber: number): { title: string; body: string } {
+  const late = items.filter(o => o.daysLate > 0).length
+  const lines = items.slice(0, 8).map(o => {
+    const when = isNaN(o.daysLate) ? "" : o.daysLate > 0 ? `, ${o.daysLate} day${o.daysLate === 1 ? "" : "s"} late` : o.daysLate === 0 ? ", due today" : `, due in ${-o.daysLate} day${o.daysLate === -1 ? "" : "s"}`
+    return `• ${o.text} (${o.dept}${when})`
+  })
+  if (items.length > 8) lines.push(`• and ${items.length - 8} more`)
+  lines.push("", "Open MMM and tick them off on Home.")
+  return { title: `Your Week ${weekNumber} to-do: ${items.length} item${items.length === 1 ? "" : "s"}${late ? `, ${late} late` : ""}`, body: lines.join("\n") }
+}

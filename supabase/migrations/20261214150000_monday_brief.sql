@@ -3,13 +3,11 @@
 create extension if not exists pg_cron;
 create extension if not exists pg_net;
 
--- 2) A private key the timer uses to call the monday-brief function, and who
---    gets the summary (comma-separated staff emails). Server-only table.
+-- 2) A private key the timer uses to call the monday-brief function.
+--    Server-only table. (Who gets it comes from the action items themselves.)
 insert into public.app_secrets (name, value)
 values ('BRIEF_CRON_KEY', replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', ''))
 on conflict (name) do nothing;
--- insert into public.app_secrets (name, value) values ('BRIEF_RECIPIENTS', 'name@chezachezadance.org,other@chezachezadance.org')
---   on conflict (name) do update set value = excluded.value;
 
 -- 3) Every Monday 04:00 UTC = 07:00 in Nairobi.
 select cron.schedule(
