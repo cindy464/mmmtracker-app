@@ -153,6 +153,7 @@ export function DeptMedia({ sb, store, meetingId, deptId, deptName, currentUser,
   const [linkOpen, setLinkOpen] = useState(false)
   const [link, setLink] = useState("")
   const [linkCaption, setLinkCaption] = useState("")
+  const [armed, setArmed] = useState("") // "tap again to remove" (no browser pop-ups)
   if (!store.available) return null
   const mine = store.items.filter(i => i.dept_id === deptId)
   const me = (currentUser || "").toLowerCase()
@@ -195,7 +196,8 @@ export function DeptMedia({ sb, store, meetingId, deptId, deptName, currentUser,
   }
 
   const remove = async (m: MediaItem) => {
-    if (!window.confirm("Remove this from the presentation?")) return
+    if (armed !== m.id) { setArmed(m.id); setTimeout(() => setArmed(a => a === m.id ? "" : a), 3000); return }
+    setArmed("")
     const { error } = await sb.from("meeting_media").delete().eq("id", m.id)
     if (error) { toast("Could not remove it."); return }
     if (m.storage_path) await sb.storage.from(BUCKET).remove([m.storage_path])
@@ -270,8 +272,8 @@ export function DeptMedia({ sb, store, meetingId, deptId, deptName, currentUser,
                   )}
                 </button>
                 {canEdit && (
-                  <button type="button" onClick={() => remove(m)} className="cc-no-tap absolute top-1 right-1 w-7 h-7 rounded-full flex items-center justify-center opacity-90" style={{ background: "#fff", color: C.red, border: `2px solid ${C.indigo}`, minHeight: 0 }} title="Remove">
-                    <Glyph name="trash" size={13} />
+                  <button type="button" onClick={() => remove(m)} className="cc-no-tap absolute top-1 right-1 h-7 px-1.5 min-w-[28px] rounded-full flex items-center justify-center gap-1 text-[11px] font-bold" style={{ background: armed === m.id ? C.red : "#fff", color: armed === m.id ? "#fff" : C.red, border: `2px solid ${C.indigo}`, minHeight: 0 }} title="Remove">
+                    <Glyph name="trash" size={13} />{armed === m.id && "Tap again"}
                   </button>
                 )}
                 {canEdit ? (
