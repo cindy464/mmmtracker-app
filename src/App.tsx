@@ -357,7 +357,35 @@ const SC: Record<string, { label: string; bg: string; border: string; text: stri
   protected:    { label: "Protected",    bg: "#DDF4F7", border: "#21B8C9", text: "#0F6E79", icon: "🛡️" },
 }
 
-type AIPromptCtx = { meeting: Meeting; meetings: Meeting[]; monthLabel: string; currentUser: string }
+type AIPromptCtx = { meeting: Meeting; meetings: Meeting[]; monthLabel: string; currentUser: string; deptId?: string; who?: (v: string) => string; today?: string }
+
+// Shared rules that keep AI summaries accurate, specific and easy to read in the panel.
+const AI_WRITING_RULES = `Rules:
+- Use only the facts in the data above. Never invent numbers, names, events or dates. If something is missing, say so briefly (for example "No update yet").
+- Be specific: name the department, the person and the date. Prefer concrete facts over general praise.
+- Write in clear, warm, professional British English, the way a Kenyan programme manager would brief their leadership.
+- Plain text only: no asterisks, no # symbols, no tables. Put each section title on its own line in capital letters, and start list lines with "- ".`
+
+// One department (or all of them) as plain text for the AI, with people's names instead of emails.
+function aiDeptBlock(d: Dept, who: (v: string) => string, today: string, flagOverdue = true): string {
+  const plainUpdate = (d.update || "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim()
+  const acts = (d.actionItems || []).filter(a => (a.text || "").replace(/<[^>]+>/g, "").trim()).map(a => {
+    const late = flagOverdue && a.status !== "accomplished" && /^\d{4}-\d{2}-\d{2}$/.test(a.deadline || "") && a.deadline < today ? " (OVERDUE)" : ""
+    return `    - [${(a.status || "pending").toUpperCase()}] ${(a.text || "").replace(/<[^>]+>/g, " ").trim()}; owner: ${a.owner ? who(a.owner) : "unassigned"}; due: ${a.deadline || "no date"}${late}`
+  }).join("\n")
+  return `${d.name} (status: ${SC[d.sticker || "pending"]?.label || "Pending"})${d.updatedBy ? `; update typed by ${who(d.updatedBy)}` : ""}\n  Update: ${plainUpdate || "(no update yet)"}\n  Action items:\n${acts || "    (none)"}`
+}
+function aiAttendance(m: Meeting): string {
+  const parts = (m.impactData || []).map(c => {
+    const t = c.hubs.reduce((acc, h) => { const x = sumHub(h); return { total: acc.total + x.total, ns: acc.ns + x.ns } }, { total: 0, ns: 0 })
+    return t.total ? `${c.name} ${t.total}${t.ns ? ` (${t.ns} new)` : ""}` : ""
+  }).filter(Boolean)
+  const total = (m.impactData || []).reduce((acc, c) => acc + c.hubs.reduce((h, hub) => h + sumHub(hub).total, 0), 0)
+  return total ? `Hub attendance: ${total} in total (${parts.join(", ")})` : "Hub attendance: not entered yet"
+}
+function aiPick(m: Meeting, deptId?: string): Dept[] {
+  return deptId && deptId !== "all" ? m.departments.filter(d => d.id === deptId) : m.departments
+}
 
 function firstNameOf(email: string): string {
   const raw = (email || "").split("@")[0].split(".")[0]
@@ -386,18 +414,75 @@ const AI_CATEGORIES = [
     buildPrompt: (ctx: AIPromptCtx) => `Give 3 practical, affordable nutrition tips for ${firstNameOf(ctx.currentUser)}, an active community programme worker in Nairobi. Consider local foods, budget constraints, and busy schedules. Address them by name, keep it positive and realistic.`,
   },
   {
-    key: "weekly", label: "📋 Weekly Summary", tagline: "Executive brief of this week's updates", color: B.teal,
-    buildPrompt: (ctx: AIPromptCtx) => `You are an executive assistant summarising a Monthly Management Meeting (MMM) for ChezaCheza Dance Foundation, a youth dance organisation across Mathare, Kibera, and Eastlands, Nairobi. This summary is being prepared by ${firstNameOf(ctx.currentUser)}.\n\nWeek ${ctx.meeting.weekNumber} department updates:\n\n${plainDeptLines(ctx.meeting)}\n\nWrite a concise 3-5 sentence executive summary for senior leadership. Highlight overall momentum, any departments at risk, and 1-2 wins. Professional tone, no bullet points.`,
+    key: "weekly", label: "📋 Weekly Summary", tagline: "A clear brief of this week's updates", color: B.teal,
+    buildPrompt: (ctx: AIPromptCtx) => {
+      const who = ctx.who || ((v: string) => v)
+      const today = ctx.today || new Date().toISOString().slice(0, 10)
+      const depts = aiPick(ctx.meeting, ctx.deptId)
+      const one = depts.length === 1 && ctx.deptId && ctx.deptId !== "all"
+      const data = depts.map(d => aiDeptBlock(d, who, today)).join("\n\n")
+      const scope = one ? `the ${depts[0].name} department` : "all departments"
+      const shape = one
+        ? `Write a weekly summary of ${depts[0].name} with these sections:
+HEADLINE: one sentence on how the week went.
+WHAT HAPPENED: 2 to 4 lines with the most important facts from the update.
+ACTION ITEMS: every open item with owner and due date, overdue ones first. Say which are done.
+NEEDS ATTENTION: anything at risk, overdue, vague or missing, with one suggested next step. Write "Nothing urgent" if so.
+Keep it under 200 words.`
+        : `Write a weekly summary for leadership with these sections:
+HEADLINE: one sentence on the overall week.
+WINS: 2 or 3 of the strongest, most specific achievements, each naming the department.
+NEEDS ATTENTION: departments marked At Risk, missing updates, and overdue action items (with owner and due date). Write "Nothing urgent" if so.
+NUMBERS: the attendance line below in one sentence, if it was entered.
+NEXT STEPS: the 3 most important things to follow up, each with the person responsible.
+Keep it under 300 words.`
+      return `You are preparing the Week ${ctx.meeting.weekNumber} summary of the MMM (weekly management meeting) of ChezaCheza Dance Foundation, a youth dance and community organisation in Mathare, Kibera and Eastlands, Nairobi. It covers ${scope} and is for ${firstNameOf(ctx.currentUser)}. Today is ${today}.
+
+Week ${ctx.meeting.weekNumber} (${ctx.meeting.date}) data:
+${one ? "" : aiAttendance(ctx.meeting) + "\n\n"}${data}
+
+${shape}
+
+${AI_WRITING_RULES}`
+    },
   },
   {
-    key: "monthly", label: "🗓️ Monthly Report", tagline: "Detailed report combining every week this month", color: B.red,
+    key: "monthly", label: "🗓️ Monthly Report", tagline: "Every week of this month in one report", color: B.red,
     buildPrompt: (ctx: AIPromptCtx) => {
-      const lines = ctx.meetings.map(m => {
-        const total = m.impactData.reduce((acc, c) => acc + c.hubs.reduce((h, hub) => h + sumHub(hub).total, 0), 0)
-        const deptLines = m.departments.map(d => `  - ${d.name} (${(d.sticker || "pending").toUpperCase()}): ${(d.update || "").replace(/<[^>]+>/g, " ").trim() || "no update"}`).join("\n")
-        return `Week ${m.weekNumber} (${m.date}), combined HUB attendance: ${total}\n${deptLines}`
+      const who = ctx.who || ((v: string) => v)
+      const today = ctx.today || new Date().toISOString().slice(0, 10)
+      const weeks = [...ctx.meetings].filter(m => !m.deleted).sort((a, b) => (a.date < b.date ? -1 : 1))
+      const one = !!ctx.deptId && ctx.deptId !== "all"
+      const deptName = one ? (ctx.meeting.departments.find(d => d.id === ctx.deptId)?.name || "this department") : ""
+      const data = weeks.map(m => {
+        const depts = aiPick(m, ctx.deptId)
+        // Only the latest week marks late items: older weeks show where things stood then.
+        const latest = m === weeks[weeks.length - 1]
+        return `WEEK ${m.weekNumber} (${m.date})${one ? "" : "\n" + aiAttendance(m)}\n${depts.map(d => aiDeptBlock(d, who, today, latest)).join("\n\n") || "(no data for this week)"}`
       }).join("\n\n")
-      return `You are an executive assistant writing a detailed MONTHLY report for ChezaCheza Dance Foundation, covering ${ctx.monthLabel}, prepared by ${firstNameOf(ctx.currentUser)}, combining every weekly log logged that month below.\n\n${lines}\n\nWrite a well-structured monthly report for the board: overall attendance trend across the weeks, standout wins, departments needing support, and 2-3 concrete recommendations for next month. Use short headed sections, not one long paragraph.`
+      const shape = one
+        ? `Write a monthly report on ${deptName} with these sections:
+OVERVIEW: 2 or 3 sentences on the month.
+PROGRESS WEEK BY WEEK: one line per week with what changed.
+ACHIEVEMENTS: the most specific wins.
+STILL OPEN: action items not yet done, with owner and due date, overdue first.
+RECOMMENDATIONS: 2 practical next steps.
+Keep it under 350 words.`
+        : `Write a monthly report for the board with these sections:
+OVERVIEW: 3 or 4 sentences on the month as a whole.
+ATTENDANCE: the trend across the weeks, using only the numbers given.
+HIGHLIGHTS: the 3 to 5 strongest achievements, each naming the department.
+CHALLENGES: departments that were At Risk, repeated problems, and missing updates.
+STILL OPEN: overdue or unfinished action items, with owner and due date.
+RECOMMENDATIONS: 3 practical priorities for next month.
+Keep it under 500 words.`
+      return `You are preparing the ${ctx.monthLabel} monthly report of ChezaCheza Dance Foundation, a youth dance and community organisation in Mathare, Kibera and Eastlands, Nairobi, from its weekly MMM logs (${weeks.length} week${weeks.length === 1 ? "" : "s"} so far). It covers ${one ? deptName : "all departments"} and is for ${firstNameOf(ctx.currentUser)}. Today is ${today}.
+
+${data}
+
+${shape}
+
+${AI_WRITING_RULES}`
     },
   },
   {
@@ -1538,20 +1623,26 @@ function AISummaryPanel({ meeting, root, currentUser, onClose }: { meeting: Meet
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
 
-  const showMonthly = isLastWeekOfMonth(meeting.date)
-  const visibleCategories = AI_CATEGORIES.filter(c => c.key !== "monthly" || showMonthly)
+  // Only the two summaries the team uses: weekly and monthly, for one department or all.
+  const visibleCategories = AI_CATEGORIES.filter(c => c.key === "weekly" || c.key === "monthly")
+  const [deptId, setDeptId] = useState("all")
+  const [copied, setCopied] = useState(false)
+  const people = usePeople()
+  const who = (v: string) => (v && v.includes("@") ? nameFor(people, v) : v)
   const activeCat = visibleCategories.find(c => c.key === activeKey) || visibleCategories[0]
   const inMonthMeetings = meetingsInSameMonth(root.meetings, meeting.date)
   const monthLabel = new Date(meeting.date + "T00:00:00").toLocaleDateString("en-US", { month: "long", year: "numeric" })
 
   async function generate() {
-    setLoading(true); setResponse(""); setError(""); setTruncated(false)
+    setLoading(true); setResponse(""); setError(""); setTruncated(false); setCopied(false)
     try {
-      const prompt = activeCat.buildPrompt({ meeting, meetings: inMonthMeetings, monthLabel, currentUser })
+      const today = new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10) // Nairobi date
+      const prompt = activeCat.buildPrompt({ meeting, meetings: inMonthMeetings, monthLabel, currentUser, deptId, who, today })
       const { text, truncated: wasTruncated } = await callAIAssistant(activeCat.key, prompt)
-      setResponse(text); setTruncated(wasTruncated)
+      // Tidy any stray formatting marks so the text reads cleanly and pastes well.
+      setResponse(text.replace(/\*\*/g, "").replace(/^#+\s*/gm, "").trim()); setTruncated(wasTruncated)
     } catch (err: any) {
-      setError(`Something went wrong: ${err?.message || "unknown error"}`)
+      setError(err?.message || "Something went wrong. Please try again.")
     } finally {
       setLoading(false)
     }
@@ -1583,10 +1674,23 @@ function AISummaryPanel({ meeting, root, currentUser, onClose }: { meeting: Meet
                 className="text-xs font-bold px-3.5 py-1.5 rounded-full border transition-all"
                 style={activeKey === cat.key ? { background: cat.color, color: "white", borderColor: cat.color } : { background: "white", color: "#555", borderColor: "#e0dff5" }}
               >
-                {cat.label}
+                <span className="inline-flex items-center gap-1.5"><Ico name={cat.key === "monthly" ? "calendar" : "clock"} size={14} />{cat.label.replace(/^[^A-Za-z]+/, "")}</span>
               </button>
             ))}
           </div>
+
+          <label className="flex items-center gap-2 text-xs font-bold" style={{ color: B.indigo }}>
+            Department
+            <select
+              value={deptId}
+              onChange={e => { setDeptId(e.target.value); setResponse(""); setError("") }}
+              className="flex-1 min-w-0 text-sm font-semibold rounded-xl px-3 py-2 bg-white"
+              style={{ border: `2px solid ${B.indigo}`, color: B.indigo }}
+            >
+              <option value="all">All departments</option>
+              {meeting.departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+            </select>
+          </label>
 
           <p className="text-[11px] text-gray-500 italic -mt-1">
             {activeCat.tagline}{activeCat.key === "monthly" ? ` (combining ${inMonthMeetings.length} week${inMonthMeetings.length === 1 ? "" : "s"} from ${monthLabel})` : ""}
@@ -1604,6 +1708,15 @@ function AISummaryPanel({ meeting, root, currentUser, onClose }: { meeting: Meet
             {response && !loading && (
               <button onClick={generate} className="text-xs underline" style={{ color: activeCat.color }}>Regenerate</button>
             )}
+            {response && !loading && (
+              <button
+                onClick={() => { navigator.clipboard?.writeText(response).then(() => setCopied(true), () => setCopied(false)) }}
+                className="text-xs font-bold px-3 py-1.5 rounded-full ml-auto"
+                style={{ border: `2px solid ${B.indigo}`, color: B.indigo, background: copied ? B.goldLight : "white" }}
+              >
+                {copied ? "Copied" : "Copy"}
+              </button>
+            )}
           </div>
 
           {error && (
@@ -1611,8 +1724,12 @@ function AISummaryPanel({ meeting, root, currentUser, onClose }: { meeting: Meet
           )}
 
           {(response || loading) && (
-            <div className="rounded-xl p-4 text-sm leading-relaxed border bg-white whitespace-pre-wrap" style={{ borderColor: activeCat.color + "30", color: "#1a2340", ...FB }}>
-              {response || <span className="text-gray-400 italic text-xs">Writing…</span>}
+            <div className="rounded-xl p-4 text-sm leading-relaxed border bg-white whitespace-pre-wrap space-y-1" style={{ borderColor: activeCat.color + "30", color: "#1a2340", ...FB }}>
+              {response
+                ? response.split("\n").map((line, i) => /^[A-Z][A-Z &/,'-]{2,}:?$/.test(line.trim())
+                    ? <div key={i} className="font-extrabold tracking-wide text-xs mt-3 first:mt-0" style={{ color: activeCat.color === B.gold ? B.indigo : activeCat.color }}>{line.trim().replace(/:$/, "")}</div>
+                    : line.trim() ? <div key={i}>{line}</div> : null)
+                : <span className="text-gray-400 italic text-xs">Writing…</span>}
             </div>
           )}
           {truncated && !loading && (
