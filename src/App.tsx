@@ -2297,8 +2297,8 @@ function EnhancedAdminPanel({ meeting, onUpdateMeeting, onSpawnWeek, onDeleteMee
 
   function handleUnlock(e: React.FormEvent) {
     e.preventDefault()
-    if (passwordInput === "cheza") { setIsAdminUnlocked(true); setPassError(false); triggerToast("Admin Access Granted!") }
-    else setPassError(true)
+    // No shared password any more: Admin opens only for named admins.
+    setPassError(true)
   }
 
   if (!isAdminUnlocked) {
@@ -2306,8 +2306,8 @@ function EnhancedAdminPanel({ meeting, onUpdateMeeting, onSpawnWeek, onDeleteMee
       <div className="max-w-md mx-auto my-12 p-8 bg-white border border-gray-200 rounded-3xl shadow-md text-center space-y-4">
         <div className="w-12 h-12 bg-indigo-50 border border-indigo-100 text-indigo-700 rounded-2xl mx-auto flex items-center justify-center text-xl"><Ico name="key" size={24} /></div>
         <h3 className="text-2xl text-indigo-950" style={{ ...FH }}>Admin Panel Restricted</h3>
-        <p className="text-xs text-gray-500 font-medium">Enter the admin password to continue.</p>
-        <form onSubmit={handleUnlock} className="space-y-3">
+        <p className="text-xs text-gray-500 font-medium">Admin is only for named admins. Ask an admin if you need access.</p>
+        <form onSubmit={handleUnlock} className="space-y-3 hidden">
           <input type="password" placeholder="Enter password..." className="w-full text-xs border border-gray-300 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 font-bold text-center" value={passwordInput} onChange={e => setPasswordInput(e.target.value)} />
           {passError && <p className="text-xs text-red-600 font-bold">Incorrect password. Please try again.</p>}
           <button type="submit" className="w-full bg-indigo-900 hover:bg-indigo-950 text-white font-bold py-2.5 rounded-xl text-xs uppercase tracking-wider">Unlock Admin Panel</button>
@@ -3141,11 +3141,11 @@ export default function ChezaChezaApp() {
   const [showAlerts, setShowAlerts] = useState(false)
   const unreadAlerts = alerts.filter(a => !a.read_at).length
   // Your role from the profiles table: "admin", "lead" or "staff".
-  // "legacy" = roles aren't set up in the database yet, so the old shared
-  // password screen still guards the Admin view (nothing breaks either way).
+  // "legacy" = your role couldn't be read (e.g. bad connection). Admin stays
+  // hidden then: there is no shared password any more.
   const [myRole, setMyRole] = useState<"loading" | "admin" | "lead" | "staff" | "legacy">("loading")
   const [myFullName, setMyFullName] = useState("")
-  const canSeeAdmin = myRole === "admin" || myRole === "legacy"
+  const canSeeAdmin = myRole === "admin"
   const [toastMessage, setToastMessage] = useState<string | null>(null)
   const [isCheckedIn, setIsCheckedIn] = useState(false)
   const [syncStatus, setSyncStatus] = useState("Connecting to shared workspace...")
