@@ -5,7 +5,9 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // never in this file (this repository is public).
 // Only signed-in @chezachezadance.org staff can use it, and only for the fixed
 // categories below, so nobody else can run up the Gemini quota.
-const MODEL = "gemini-flash-latest";
+// Tried in this order. Google's free tier is often busy ("high demand"), so when
+// one model is busy or slow we move to the next instead of waiting on it.
+const MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3.5-flash-lite"];
 
 const ALLOWED_CATEGORIES = new Set([
   "wellness", "management", "nutrition", "weekly", "monthly",
@@ -14,33 +16,46 @@ const ALLOWED_CATEGORIES = new Set([
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-health-key",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const reply = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS_HEADERS, "Content-Type": "application/json" } });
 
-// Gemini's free tier occasionally returns 503 "model overloaded" during
-// traffic spikes. Retrying here means the person clicking "Generate" doesn't
-// have to click it twice.
-async function callGeminiWithRetry(key: string, prompt: string, attempts = 4): Promise<{ ok: boolean; status: number; data: any }> {
-  let lastStatus = 500;
+// Each try gives up after 35 seconds, and we stop trying after about 2 minutes,
+// before Supabase's 150-second limit, so people always get a clear message.
+async function callGemini(key: string, prompt: string): Promise<{ ok: boolean; status: number; data: any; model?: string }> {
+  let lastStatus = 503;
   let lastData: any = null;
-  for (let i = 0; i < attempts; i++) {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        // 2048 so longer outputs (monthly reports, agendas) don't get cut off.
-        generationConfig: { maxOutputTokens: 2048, temperature: 0.7 },
-      }),
-    });
-    const data = await res.json();
-    if (res.ok) return { ok: true, status: res.status, data };
+  const started = Date.now();
+  const order = [...MODELS, MODELS[0], MODELS[1]];
+  for (let i = 0; i < order.length; i++) {
+    const model = order[i];
+    if (Date.now() - started > 85_000) break;
+    let res: Response;
+    try {
+      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        signal: AbortSignal.timeout(35_000),
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          // 2048 so longer outputs (monthly reports) don't get cut off.
+          generationConfig: { maxOutputTokens: 2048, temperature: 0.7 },
+        }),
+      });
+    } catch (e) {
+      console.error("ai-assistant:", model, "no answer after", Date.now() - started, "ms:", String(e));
+      lastStatus = 504;
+      continue;
+    }
+    const data = await res.json().catch(() => ({}));
+    console.log("ai-assistant:", model, "status", res.status, "after", Date.now() - started, "ms");
+    if (res.ok) return { ok: true, status: res.status, data, model };
     lastStatus = res.status; lastData = data;
-    if (res.status !== 503 || i === attempts - 1) break;
-    await new Promise(r => setTimeout(r, 700 * (i + 1)));
+    // Busy, slow or retired model: try the next one. Anything else (bad key, bad request): stop.
+    if (![429, 500, 503, 504, 404].includes(res.status)) break;
+    if (res.status !== 404) await new Promise(r => setTimeout(r, 800));
   }
   return { ok: false, status: lastStatus, data: lastData };
 }
@@ -50,24 +65,45 @@ Deno.serve(async (req: Request) => {
 
   try {
     // Only signed-in staff. (The public app key alone is not enough.)
+    // The health check can also run a tiny test with its own key.
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-    const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-    const { data: userData } = await admin.auth.getUser(jwt);
-    const caller = userData?.user?.email?.toLowerCase() || "";
-    if (!caller.endsWith("@chezachezadance.org")) return reply({ error: "Sign in with your ChezaCheza email" }, 401);
+    const healthKey = req.headers.get("x-health-key");
+    let isHealth = false;
+    if (healthKey) {
+      const { data: row } = await admin.from("app_secrets").select("value").eq("name", "HEALTH_CRON_KEY").maybeSingle();
+      isHealth = !!row?.value && row.value === healthKey;
+    }
+    if (!isHealth) {
+      const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+      const { data: userData } = await admin.auth.getUser(jwt);
+      const caller = userData?.user?.email?.toLowerCase() || "";
+      if (!caller.endsWith("@chezachezadance.org")) return reply({ error: "Sign in with your ChezaCheza email" }, 401);
+    }
 
+    console.log("ai-assistant: signed in ok", isHealth ? "(health test)" : "");
     const key = Deno.env.get("GEMINI_API_KEY");
-    if (!key) return reply({ error: "The AI helper is not set up yet" }, 503);
+    if (!key) return reply({ error: "The AI helper is not set up yet" });
 
-    const { category, prompt } = await req.json();
+    const body = await req.json();
+    // Health test: check the key and Gemini quickly, never showing the key itself.
+    if (isHealth && body?.action === "diag") {
+      const r = await callGemini(key, "Reply with the single word OK.");
+      const out = { ok: r.ok, status: r.status, model: r.model || null, error: r.data?.error?.message?.slice(0, 160) || null };
+      return reply(out);
+    }
+    const { category, prompt } = body;
     if (!category || !ALLOWED_CATEGORIES.has(category)) return reply({ error: "Unknown or missing category" }, 400);
     if (!prompt || typeof prompt !== "string" || prompt.length > 20000) return reply({ error: "Missing or oversized prompt" }, 400);
 
-    const { ok, status, data } = await callGeminiWithRetry(key, prompt);
+    const { ok, status, data } = await callGemini(key, prompt);
     if (!ok) {
-      const friendly = status === 503 ? "Gemini's free tier is busy right now. Please try Generate again in a moment." : (data?.error?.message || "Gemini API error");
-      console.error("ai-assistant: Gemini error", status, data?.error?.status || "");
-      return reply({ error: friendly }, status);
+      const busy = [429, 500, 503, 504].includes(status);
+      const friendly = busy
+        ? "Google's free AI is very busy right now. Please try Generate again in a minute or two."
+        : "The AI helper couldn't answer (" + (data?.error?.message || "Gemini error " + status) + ").";
+      console.error("ai-assistant: Gemini gave up", status, data?.error?.status || "");
+      // Sent as a normal answer so the app shows this message instead of a technical one.
+      return reply({ error: friendly });
     }
 
     const finishReason = data?.candidates?.[0]?.finishReason;
@@ -75,6 +111,6 @@ Deno.serve(async (req: Request) => {
     return reply({ text, truncated: finishReason === "MAX_TOKENS" });
   } catch (err) {
     console.error("ai-assistant failed", String(err));
-    return reply({ error: "Something went wrong. Please try again." }, 500);
+    return reply({ error: "Something went wrong. Please try again." });
   }
 });
