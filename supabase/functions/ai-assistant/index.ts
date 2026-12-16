@@ -93,8 +93,12 @@ Deno.serve(async (req: Request) => {
       return reply(out);
     }
     const { category, prompt } = body;
-    if (!category || !ALLOWED_CATEGORIES.has(category)) return reply({ error: "Unknown or missing category" }, 400);
-    if (!prompt || typeof prompt !== "string" || prompt.length > 20000) return reply({ error: "Missing or oversized prompt" }, 400);
+    console.log("ai-assistant: request", category, typeof prompt === "string" ? prompt.length : -1, "chars");
+    // Problems are sent as a normal answer (200) so the app shows a clear line, not "non-2xx".
+    if (!category || !ALLOWED_CATEGORIES.has(category)) return reply({ error: "This AI option isn't available. Please refresh the app and try again." });
+    // A month of real updates can be long, so allow up to about 120,000 characters (well within Gemini's limit).
+    if (!prompt || typeof prompt !== "string") return reply({ error: "Nothing to send to the AI. Please try again." });
+    if (prompt.length > 120000) return reply({ error: "This is too much text for the AI at once. Pick one department and try again." });
 
     const { ok, status, data } = await callGemini(key, prompt);
     if (!ok) {
