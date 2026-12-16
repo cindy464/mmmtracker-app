@@ -11,7 +11,7 @@ const MODELS = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-fla
 
 const ALLOWED_CATEGORIES = new Set([
   "wellness", "management", "nutrition", "weekly", "monthly",
-  "donor", "agenda", "atrisk", "recognition", "followup",
+  "donor", "agenda", "atrisk", "recognition", "followup", "chat",
 ]);
 
 const CORS_HEADERS = {

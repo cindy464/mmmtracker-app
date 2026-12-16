@@ -387,6 +387,35 @@ function aiPick(m: Meeting, deptId?: string): Dept[] {
   return deptId && deptId !== "all" ? m.departments.filter(d => d.id === deptId) : m.departments
 }
 
+// Follow-up questions about the same data the summary used (this week, or the month's weeks).
+function aiChatPrompt(ctx: AIPromptCtx, kind: string, summary: string, history: { q: string; a: string }[], question: string): string {
+  const who = ctx.who || ((v: string) => v)
+  const today = ctx.today || new Date().toISOString().slice(0, 10)
+  const one = !!ctx.deptId && ctx.deptId !== "all"
+  let data = ""
+  if (kind === "monthly") {
+    const weeks = [...ctx.meetings].filter(m => !m.deleted).sort((a, b) => (a.date < b.date ? -1 : 1))
+    data = weeks.map(m => `WEEK ${m.weekNumber} (${m.date})${one ? "" : "\n" + aiAttendance(m)}\n${aiPick(m, ctx.deptId).map(d => aiDeptBlock(d, who, today, m === weeks[weeks.length - 1])).join("\n\n") || "(no data for this week)"}`).join("\n\n")
+  } else {
+    data = `WEEK ${ctx.meeting.weekNumber} (${ctx.meeting.date})${one ? "" : "\n" + aiAttendance(ctx.meeting)}\n${aiPick(ctx.meeting, ctx.deptId).map(d => aiDeptBlock(d, who, today)).join("\n\n")}`
+  }
+  const past = history.slice(-4).map(h => `Question: ${h.q}\nAnswer: ${h.a}`).join("\n\n")
+  return `You answer questions from ${firstNameOf(ctx.currentUser)} at ChezaCheza Dance Foundation, a youth dance and community organisation in Mathare, Kibera and Eastlands, Nairobi, about their MMM (weekly management meeting) records. Today is ${today}.
+
+Records (${kind === "monthly" ? ctx.monthLabel : "Week " + ctx.meeting.weekNumber}):
+${data}
+${summary ? `\nSummary already written:\n${summary}\n` : ""}${past ? `\nEarlier in this chat:\n${past}\n` : ""}
+New question: ${question}
+
+How to answer:
+- Answer the new question directly, like a helpful colleague in a chat, in under 120 words. No headings or section titles.
+- Use only the records above. Never invent numbers, names or dates. If the records don't say, say so plainly and suggest who to ask.
+- "Update typed by" only shows who wrote the update, not who did the work.
+- When asked for a list, use short lines starting with "- ". Otherwise write plain sentences.
+- When asked to draft a message, write only the message, ready to paste, warm and specific, thanking or mentioning only real achievements in the records.
+- Clear, warm British English. Plain text only: no asterisks, no # symbols, no tables.`
+}
+
 function firstNameOf(email: string): string {
   const raw = (email || "").split("@")[0].split(".")[0]
   return raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : "there"
@@ -1627,6 +1656,12 @@ function AISummaryPanel({ meeting, root, currentUser, onClose }: { meeting: Meet
   const visibleCategories = AI_CATEGORIES.filter(c => c.key === "weekly" || c.key === "monthly")
   const [deptId, setDeptId] = useState("all")
   const [copied, setCopied] = useState(false)
+  // Follow-up chat: questions and answers about the same records, each answer with its own Copy icon.
+  const [chat, setChat] = useState<{ q: string; a: string; err?: boolean }[]>([])
+  const [question, setQuestion] = useState("")
+  const [asking, setAsking] = useState(false)
+  const [copiedIdx, setCopiedIdx] = useState(-1)
+  const chatEndRef = useRef<HTMLDivElement>(null)
   const people = usePeople()
   const who = (v: string) => (v && v.includes("@") ? nameFor(people, v) : v)
   const activeCat = visibleCategories.find(c => c.key === activeKey) || visibleCategories[0]
@@ -1647,6 +1682,29 @@ function AISummaryPanel({ meeting, root, currentUser, onClose }: { meeting: Meet
       setLoading(false)
     }
   }
+
+  async function ask(q?: string) {
+    const text = (q ?? question).trim()
+    if (!text || asking) return
+    setQuestion(""); setAsking(true)
+    const history = chat.filter(c => !c.err)
+    setChat(c => [...c, { q: text, a: "" }])
+    try {
+      const today = new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10)
+      const prompt = aiChatPrompt({ meeting, meetings: inMonthMeetings, monthLabel, currentUser, deptId, who, today }, activeCat.key, response, history, text)
+      const { text: ans } = await callAIAssistant("chat", prompt)
+      const clean = ans.replace(/\*\*/g, "").replace(/^#+\s*/gm, "").trim() || "No answer came back. Please try again."
+      setChat(c => c.map((m, i) => (i === c.length - 1 ? { ...m, a: clean } : m)))
+    } catch (err: any) {
+      setChat(c => c.map((m, i) => (i === c.length - 1 ? { ...m, a: err?.message || "Something went wrong. Please try again.", err: true } : m)))
+    } finally {
+      setAsking(false)
+    }
+  }
+  function copyText(text: string, idx: number) {
+    navigator.clipboard?.writeText(text).then(() => { setCopiedIdx(idx); setTimeout(() => setCopiedIdx(-1), 1500) }, () => {})
+  }
+  useEffect(() => { chatEndRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }) }, [chat.length, asking])
 
   useEffect(() => {
     const prevOverflow = document.body.style.overflow
@@ -1670,7 +1728,7 @@ function AISummaryPanel({ meeting, root, currentUser, onClose }: { meeting: Meet
             {visibleCategories.map(cat => (
               <button
                 key={cat.key}
-                onClick={() => { setActiveKey(cat.key); setResponse(""); setError("") }}
+                onClick={() => { setActiveKey(cat.key); setResponse(""); setError(""); setChat([]) }}
                 className="text-xs font-bold px-3.5 py-1.5 rounded-full border transition-all"
                 style={activeKey === cat.key ? { background: cat.color, color: "white", borderColor: cat.color } : { background: "white", color: "#555", borderColor: "#e0dff5" }}
               >
@@ -1683,7 +1741,7 @@ function AISummaryPanel({ meeting, root, currentUser, onClose }: { meeting: Meet
             Department
             <select
               value={deptId}
-              onChange={e => { setDeptId(e.target.value); setResponse(""); setError("") }}
+              onChange={e => { setDeptId(e.target.value); setResponse(""); setError(""); setChat([]) }}
               className="flex-1 min-w-0 text-sm font-semibold rounded-xl px-3 py-2 bg-white"
               style={{ border: `2px solid ${B.indigo}`, color: B.indigo }}
             >
@@ -1711,10 +1769,11 @@ function AISummaryPanel({ meeting, root, currentUser, onClose }: { meeting: Meet
             {response && !loading && (
               <button
                 onClick={() => { navigator.clipboard?.writeText(response).then(() => setCopied(true), () => setCopied(false)) }}
-                className="text-xs font-bold px-3 py-1.5 rounded-full ml-auto"
+                className="text-xs font-bold px-3 py-1.5 rounded-full ml-auto inline-flex items-center gap-1.5"
                 style={{ border: `2px solid ${B.indigo}`, color: B.indigo, background: copied ? B.goldLight : "white" }}
+                aria-label="Copy summary"
               >
-                {copied ? "Copied" : "Copy"}
+                <Ico name={copied ? "check" : "copy"} size={14} />{copied ? "Copied" : "Copy"}
               </button>
             )}
           </div>
@@ -1735,6 +1794,51 @@ function AISummaryPanel({ meeting, root, currentUser, onClose }: { meeting: Meet
           {truncated && !loading && (
             <div className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 font-medium">Response was cut short for length. Click Regenerate for a tighter version, or ask again to continue.</div>
           )}
+
+          <div className="rounded-2xl p-3 space-y-2.5" style={{ background: B.cream, border: `2px solid ${B.indigo}` }}>
+            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide" style={{ color: B.indigo }}><Ico name="chat" size={15} /> Ask about {activeCat.key === "monthly" ? monthLabel : `Week ${meeting.weekNumber}`}</div>
+            {chat.length === 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {(deptId === "all"
+                  ? ["Which departments need help most?", "What is overdue, and who owns it?", "Draft a thank-you message to the team"]
+                  : ["What is still open here?", "What should we discuss in the meeting?", "Draft a short update for the team"]
+                ).map(s => (
+                  <button key={s} onClick={() => ask(s)} disabled={asking} className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white disabled:opacity-60" style={{ border: `1.5px solid ${B.indigo}`, color: B.indigo }}>{s}</button>
+                ))}
+              </div>
+            )}
+            {chat.map((m, i) => (
+              <div key={i} className="space-y-1.5">
+                <div className="ml-8 rounded-2xl rounded-br-md px-3 py-2 text-sm text-white" style={{ background: B.indigo, ...FB }}>{m.q}</div>
+                <div className={`mr-4 rounded-2xl rounded-bl-md px-3 py-2 text-sm bg-white whitespace-pre-wrap ${m.err ? "text-red-700" : ""}`} style={{ border: "1.5px solid #e0dff5", color: m.err ? undefined : "#1a2340", ...FB }}>
+                  {m.a
+                    ? <>
+                        {m.a.split("\n").filter(l => l.trim()).map((l, j) => <div key={j}>{l}</div>)}
+                        {!m.err && (
+                          <button onClick={() => copyText(m.a, i)} className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-bold" style={{ color: B.indigo }} aria-label="Copy answer">
+                            <Ico name={copiedIdx === i ? "check" : "copy"} size={13} />{copiedIdx === i ? "Copied" : "Copy"}
+                          </button>
+                        )}
+                      </>
+                    : <span className="text-gray-400 italic text-xs">Thinking…</span>}
+                </div>
+              </div>
+            ))}
+            <div ref={chatEndRef} />
+            <form className="flex items-center gap-2" onSubmit={e => { e.preventDefault(); ask() }}>
+              <input
+                value={question}
+                onChange={e => setQuestion(e.target.value)}
+                placeholder="Type a question…"
+                maxLength={500}
+                className="flex-1 min-w-0 rounded-xl px-3 py-2 bg-white"
+                style={{ border: `2px solid ${B.indigo}`, color: "#1a2340", fontSize: 16 }}
+              />
+              <button type="submit" disabled={asking || !question.trim()} className="w-10 h-10 rounded-xl flex items-center justify-center text-white flex-none disabled:opacity-50" style={{ background: B.teal, border: `2px solid ${B.indigo}` }} aria-label="Send question">
+                <Ico name="send" size={17} />
+              </button>
+            </form>
+          </div>
         </div>
       )}
       </div>
@@ -2706,7 +2810,7 @@ function SunMark({ cx, cy, r, fill, stroke }: { cx: number; cy: number; r: numbe
 }
 
 // Icon set drawn in the same chunky line style (replaces emoji icons).
-type IcoName = "refresh" | "spark" | "shield" | "people" | "logout" | "lock" | "unlock" | "key" | "trash" | "close" | "plus" | "calendar" | "clock" | "check" | "alert" | "bulb" | "mail" | "download" | "history" | "star" | "trophy" | "undo" | "redo" | "down" | "up" | "userplus" | "userminus" | "hub" | "layers" | "chart" | "megaphone" | "chat" | "pulse" | "font" | "palette" | "marker" | "back" | "sun" | "bell" | "play" | "menu"
+type IcoName = "refresh" | "spark" | "shield" | "people" | "logout" | "lock" | "unlock" | "key" | "trash" | "close" | "plus" | "calendar" | "clock" | "check" | "alert" | "bulb" | "mail" | "download" | "history" | "star" | "trophy" | "undo" | "redo" | "down" | "up" | "userplus" | "userminus" | "hub" | "layers" | "chart" | "megaphone" | "chat" | "pulse" | "font" | "palette" | "marker" | "back" | "sun" | "bell" | "play" | "menu" | "copy" | "send"
 function Ico({ name, size = 18, className = "", stroke = 2.4 }: { name: IcoName; size?: number; className?: string; stroke?: number }) {
   const p: Record<IcoName, React.ReactNode> = {
     refresh: <><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" /><path d="M4 3v5h5" /><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" /><path d="M20 21v-5h-5" /></>,
@@ -2747,6 +2851,8 @@ function Ico({ name, size = 18, className = "", stroke = 2.4 }: { name: IcoName;
     marker: <><path d="M14.5 4.5l5 5L10 19H5v-5z" /><path d="M12 7l5 5" /><path d="M4 21h8" /></>,
     back: <><path d="M10 6l-6 6 6 6" /><path d="M4 12h16" /></>,
     bell: <><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /><path d="M12 3v2" /></>,
+    copy: <><rect x="8.5" y="8.5" width="12" height="12" rx="2" /><path d="M15.5 8.5V5a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 5v9A1.5 1.5 0 0 0 5 15.5h3.5" /></>,
+    send: <><path d="M21 3L10 14" /><path d="M21 3l-6.5 18-4.5-7-7-4.5z" /></>,
     menu: <><path d="M4 6.5h16" /><path d="M4 12h16" /><path d="M4 17.5h16" /></>,
     play: <><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M10 7.5v5l4-2.5z" /><path d="M12 16v4" /><path d="M8 20h8" /></>,
     sun: <><circle cx="12" cy="12" r="4.5" /><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" /></>,
