@@ -7,7 +7,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // categories below, so nobody else can run up the Gemini quota.
 // Tried in this order. Google's free tier is often busy ("high demand"), so when
 // one model is busy or slow we move to the next instead of waiting on it.
-const MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3.5-flash-lite"];
+const MODELS = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"];
 
 const ALLOWED_CATEGORIES = new Set([
   "wellness", "management", "nutrition", "weekly", "monthly",
@@ -22,20 +22,20 @@ const CORS_HEADERS = {
 const reply = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS_HEADERS, "Content-Type": "application/json" } });
 
-// Each try gives up after 35 seconds, and we stop trying after about 2 minutes,
+// Each try gives up after 30 seconds, and we stop trying after about 2 minutes,
 // before Supabase's 150-second limit, so people always get a clear message.
 async function callGemini(key: string, prompt: string): Promise<{ ok: boolean; status: number; data: any; model?: string }> {
   let lastStatus = 503;
   let lastData: any = null;
   const started = Date.now();
-  const order = [...MODELS, MODELS[0], MODELS[1]];
+  const order = [...MODELS, ...MODELS];
   for (let i = 0; i < order.length; i++) {
     const model = order[i];
     if (Date.now() - started > 85_000) break;
     let res: Response;
     try {
       res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        signal: AbortSignal.timeout(35_000),
+        signal: AbortSignal.timeout(30_000),
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify({
@@ -87,8 +87,9 @@ Deno.serve(async (req: Request) => {
     const body = await req.json();
     // Health test: check the key and Gemini quickly, never showing the key itself.
     if (isHealth && body?.action === "diag") {
-      const r = await callGemini(key, "Reply with the single word OK.");
-      const out = { ok: r.ok, status: r.status, model: r.model || null, error: r.data?.error?.message?.slice(0, 160) || null };
+      const r = await callGemini(key, typeof body.prompt === "string" ? body.prompt.slice(0, 20000) : "Reply with the single word OK.");
+      const text = r.data?.candidates?.[0]?.content?.parts?.map((p: any) => p.text || "").join("") || "";
+      const out = { ok: r.ok, status: r.status, model: r.model || null, error: r.data?.error?.message?.slice(0, 160) || null, text: body.prompt ? text : undefined };
       return reply(out);
     }
     const { category, prompt } = body;
