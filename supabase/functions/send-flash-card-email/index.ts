@@ -7,7 +7,7 @@ import nodemailer from "npm:nodemailer@6.9.16";
 //   GMAIL_USER          the alerts Gmail address
 //   GMAIL_APP_PASSWORD  its 16-letter app password
 // Supabase blocks ports 25 and 587, so we use Gmail's SSL port 465.
-// If the Gmail secrets are missing it falls back to Resend (RESEND_API_KEY secret).
+// Order: Brevo (BREVO_API_KEY + BREVO_SENDER), then Gmail, then Resend (RESEND_API_KEY).
 const APP_URL = "https://mmmtracker-app.vercel.app";
 
 const CORS_HEADERS = {
@@ -58,6 +58,20 @@ Deno.serve(async (req: Request) => {
     const html = renderFlashCardHtml({ heading, body, footer: footer || "", accentColor: accentColor || "#C31C6C" });
     const subj = subject || heading;
     const text = `${heading}\n\n${body}\n\n${footer || ""}\n\nOpen MMM: ${APP_URL}`;
+
+    // Brevo (free, 300/day): needs BREVO_API_KEY and BREVO_SENDER (a sender address verified in Brevo).
+    const brevoKey = Deno.env.get("BREVO_API_KEY");
+    const brevoSender = Deno.env.get("BREVO_SENDER");
+    if (brevoKey && brevoSender) {
+      const r = await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: { "api-key": brevoKey, "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ sender: { name: "ChezaCheza MMM", email: brevoSender }, to: [{ email: recipient }], replyTo: { email: caller }, subject: subj, htmlContent: html, textContent: text }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { console.error("brevo failed", r.status, JSON.stringify(d)); return reply({ error: d?.message || "Brevo error" }, r.status); }
+      return reply({ success: true, id: d?.messageId, via: "brevo" });
+    }
 
     const gmailUser = Deno.env.get("GMAIL_USER");
     const gmailPass = Deno.env.get("GMAIL_APP_PASSWORD");
